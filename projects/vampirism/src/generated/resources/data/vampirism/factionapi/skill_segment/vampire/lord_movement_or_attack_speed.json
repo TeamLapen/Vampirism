@@ -1,14 +1,14 @@
 {
   "parents": [
-    "vampirism:vampire/lord_root"
+    "vampirism:vampire/vampire_lord_root"
   ],
   "placement": {
     "type": "after",
-    "segment": "vampirism:vampire/better_minions"
+    "segment": "vampirism:vampire/vampire_better_minions"
   },
   "skills": [
-    "vampirism:lord_speed",
-    "vampirism:lord_attack_speed"
+    "factionapi:lord_speed",
+    "factionapi:lord_attack_speed"
   ],
   "tree": "vampirism:vampire/lord"
 }

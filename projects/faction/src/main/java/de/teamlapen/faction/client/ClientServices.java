@@ -8,7 +8,6 @@ import de.teamlapen.faction.client.gui.screens.ScreenEventHandler;
 import de.teamlapen.faction.client.world.ClientConnectionEventHandler;
 import de.teamlapen.faction.common.core.FactionKeys;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 public class ClientServices extends Services {
@@ -19,13 +18,14 @@ public class ClientServices extends Services {
     private final ClientConnectionEventHandler worldEventHandler = new ClientConnectionEventHandler();
     private final ClientEventHandler entityEventHandler = new ClientEventHandler();
     private final DescriptionTooltips descriptionTooltips = new DescriptionTooltips();
-
-    public ClientServices(ModContainer container) {
-        super(container);
-    }
+    private final ItemBars itemBars = new ItemBars();
 
     public CustomBossEventOverlay bossInfoOverlay() {
         return bossInfoOverlay;
+    }
+
+    public ItemBars itemBars() {
+        return itemBars;
     }
 
     public FactionKeys modKeys() {
@@ -43,8 +43,12 @@ public class ClientServices extends Services {
         bus.addListener(FactionScreens::registerScreenOverlays);
         bus.addListener(FactionItemRenderer::registerColors);
         bus.addListener(FactionBlockRenderer::registerBlockEntityRenderers);
-        bus.addListener(FMLClientSetupEvent.class, x -> FactionAppearanceScreens.init());
+        bus.addListener(FMLClientSetupEvent.class, _ -> {
+            FactionAppearanceScreens.init();
+            this.itemBars.init();
+        });
         bus.addListener(FactionParticleFactories::registerFactories);
+        bus.addListener(FactionEntitiesRenderer::onRegisterLayers);
     }
 
     @Override

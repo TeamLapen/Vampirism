@@ -63,8 +63,8 @@ public class VampireBeaconMenu extends BaseContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player player, int slotIndex) {
         ItemStack clicked = ItemStack.EMPTY;
-        Slot slot = (Slot)this.slots.get(slotIndex);
-        if (slot != null && slot.hasItem()) {
+        Slot slot = this.slots.get(slotIndex);
+        if (slot.hasItem()) {
             ItemStack stack = slot.getItem();
             clicked = stack.copy();
             if (slotIndex == 0) {
@@ -132,7 +132,14 @@ public class VampireBeaconMenu extends BaseContainerMenu {
     }
 
     public boolean isUpgraded() {
-        return this.beaconData.get(VampireBeaconBlockEntity.DATA_UPGRADED) > 0;
+        return getUpgradeLevel() > 0;
+    }
+
+    /**
+     * @return the amplifier bonus from the beacon base (0 = normal, 1 = enhanced, 2 = refined blocks)
+     */
+    public int getUpgradeLevel() {
+        return this.beaconData.get(VampireBeaconBlockEntity.DATA_UPGRADED);
     }
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")

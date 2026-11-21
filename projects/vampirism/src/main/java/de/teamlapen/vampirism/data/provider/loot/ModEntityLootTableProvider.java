@@ -4,9 +4,9 @@ import de.teamlapen.vampirism.api.world.items.components.IBottleBlood;
 import de.teamlapen.vampirism.common.core.ModBlocks;
 import de.teamlapen.vampirism.common.core.ModFactions;
 import de.teamlapen.vampirism.common.core.ModItems;
-import de.teamlapen.vampirism.data.loot.conditions.AdjustableLevelCondition;
+import de.teamlapen.faction.data.loot.conditions.AdjustableLevelCondition;
 import de.teamlapen.vampirism.data.loot.conditions.StakeCondition;
-import de.teamlapen.vampirism.data.loot.functions.RefinementSetFunction;
+import de.teamlapen.faction.data.loot.functions.RefinementSetFunction;
 import de.teamlapen.vampirism.data.loot.functions.SetBloodFunction;
 import de.teamlapen.vampirism.data.loot.functions.SetVampireBookFunction;
 import net.minecraft.core.HolderLookup;
@@ -102,7 +102,7 @@ public class ModEntityLootTableProvider extends EntityLootSubProvider {
         this.add(ADVANCED_HUNTER_IMOB.get(), advancedHunter);
         this.add(DRACULA.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
-                        .add(LootItem.lootTableItem(ModItems.DRACULAS_BLOOD).apply(SetItemCountFunction.setCount(UniformGenerator.between(15, 48))))
+                        .add(LootItem.lootTableItem(ModItems.SOVEREIGN_BLOOD).apply(SetItemCountFunction.setCount(UniformGenerator.between(15, 48))))
                 ));
 
         // No loot table
@@ -113,7 +113,7 @@ public class ModEntityLootTableProvider extends EntityLootSubProvider {
                 DUMMY_CREATURE,
                 HUNTER_TRAINER,
                 VILLAGER_ANGRY,
-                VILLAGER_CONVERTED,
+                CONVERTED_VILLAGER,
                 TASK_MASTER_VAMPIRE,
                 TASK_MASTER_HUNTER,
                 VAMPIRE_MINION,

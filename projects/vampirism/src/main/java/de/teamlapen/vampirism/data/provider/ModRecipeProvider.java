@@ -13,13 +13,16 @@ import de.teamlapen.vampirism.common.util.ItemDataUtils;
 import de.teamlapen.vampirism.common.util.RegUtil;
 import de.teamlapen.vampirism.common.world.entity.player.hunter.skills.HunterSkills;
 import de.teamlapen.vampirism.common.world.items.PureBloodItem;
+import de.teamlapen.vampirism.common.world.items.RitualKnifeItem;
 import de.teamlapen.vampirism.common.world.items.VampireCloakItem;
 import de.teamlapen.vampirism.common.world.items.component.PureLevel;
+import de.teamlapen.vampirism.common.world.items.component.RitualKnifeType;
 import de.teamlapen.vampirism.common.world.items.recipes.*;
 import de.teamlapen.vampirism.data.ModBlockFamilies;
 import de.teamlapen.vampirism.data.provider.base.VampirismRecipeProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
@@ -28,10 +31,10 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
@@ -595,6 +598,14 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .requires(ModItems.OBI_BELT)
                 .unlockedBy("has_obi_belt", has(ModItems.OBI_BELT))
                 .save(output, modString("leather_from_obi_belt"));
+        shaped(RecipeCategory.FOOD, ModItems.GOLDEN_HEART)
+                .define('#', Items.GOLD_INGOT)
+                .define('X', ModItems.HUMAN_HEART.get())
+                .pattern("###")
+                .pattern("#X#")
+                .pattern("###")
+                .unlockedBy("has_gold_ingot", this.has(Items.GOLD_INGOT))
+                .save(this.output);
     }
 
     private void recipesToolsAndArmor() {
@@ -701,6 +712,38 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 vampireCloak(cloakItem, woolItem);
             }
         });
+        shaped(RecipeCategory.COMBAT, ModItems.RITUAL_KNIFE)
+                .pattern("X")
+                .pattern("Y")
+                .define('X', Items.IRON_INGOT)
+                .define('Y', Items.STICK)
+                .unlockedBy("has_ingor", has(Items.IRON_INGOT))
+                .save(output);
+        Ingredient plainRitualKnife = DataComponentIngredient.of(false, DataComponentPatch.builder().remove(ModDataComponents.RITUAL_KNIFE_TYPE.get()).build(), ModItems.RITUAL_KNIFE.get());
+        ritualKnife(RitualKnifeType.SEEKING, plainRitualKnife, Items.RECOVERY_COMPASS, Items.AMETHYST_SHARD, Items.SCULK_SHRIEKER);
+        ritualKnife(RitualKnifeType.PASSAGE, plainRitualKnife, Items.DRAGON_BREATH, Items.ENDER_PEARL, Items.END_STONE);
+        ritualKnife(RitualKnifeType.ANCHORING, plainRitualKnife, Items.WITHER_ROSE, Items.GHAST_TEAR, Items.LODESTONE);
+    }
+
+    /**
+     * Shaped recipe with the knife in the center, the corner item in all four corners, the top item above and the bottom item below the knife
+     */
+    private void ritualKnife(RitualKnifeType type, Ingredient knife, Item top, Item corner, Item bottom) {
+        shaped(RecipeCategory.MISC, RitualKnifeItem.template(type))
+                .pattern("CTC")
+                .pattern(" K ")
+                .pattern("CBC")
+                .define('K', knife)
+                .define('T', top)
+                .define('C', corner)
+                .define('B', bottom)
+                .unlockedBy("has_ritual_knife", has(ModItems.RITUAL_KNIFE))
+                .unlockedBy("has_" + BuiltInRegistries.ITEM.getKey(top).getPath(), has(top))
+                .save(output, ritualKnifeId(type));
+    }
+
+    private static ResourceKey<Recipe<?>> ritualKnifeId(RitualKnifeType type) {
+        return ResourceKey.create(Registries.RECIPE, VIdentifier.mod("ritual_knife_" + type.getSerializedName()));
     }
 
     protected void vampireCloak(Item item, Item wool) {
@@ -771,19 +814,20 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
         alchemyTable(ModOils.VAMPIRE_BLOOD)
                 .plantOilIngredient()
                 .input(Ingredient.of(ModItems.VAMPIRE_BLOOD_BOTTLE))
-                .unlockedBy("has_wheat_seeds", has(ModItems.VAMPIRE_BLOOD_BOTTLE))
+                .unlockedBy("has_vampire_blood", has(ModItems.VAMPIRE_BLOOD_BOTTLE))
                 .save(output);
-        alchemyTable(ModOils.DRACULA_BLOOD)
+        alchemyTable(ModOils.SOVEREIGN_BLOOD)
                 .plantOilIngredient()
-                .input(Ingredient.of(ModItems.DRACULAS_BLOOD))
-                .unlockedBy("has_wheat_seeds", has(ModItems.VAMPIRE_BLOOD_BOTTLE))
+                .input(Ingredient.of(ModItems.SOVEREIGN_BLOOD))
+                .withSkills(HunterSkills.MASTER_ALCHEMIST)
+                .unlockedBy("has_sovereign_blood", has(ModItems.SOVEREIGN_BLOOD))
                 .save(output);
         alchemyTable(ModOils.HEALING)
                 .bloodOilIngredient()
                 .input(potion(Potions.HEALING, Potions.STRONG_HEALING))
                 .save(output);
         alchemyTable(ModOils.HEALING_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.HEALING, Potions.STRONG_HEALING))
                 .save(output);
         alchemyTable(ModOils.POISON)
@@ -791,7 +835,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.POISON, Potions.LONG_POISON, Potions.STRONG_POISON))
                 .save(output);
         alchemyTable(ModOils.POISON_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.POISON, Potions.LONG_POISON, Potions.STRONG_POISON))
                 .save(output);
         alchemyTable(ModOils.WEAKNESS)
@@ -799,7 +843,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.WEAKNESS, Potions.LONG_WEAKNESS))
                 .save(output);
         alchemyTable(ModOils.WEAKNESS_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.WEAKNESS, Potions.LONG_WEAKNESS))
                 .save(output);
         alchemyTable(ModOils.SLOWNESS)
@@ -807,7 +851,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.SLOWNESS, Potions.STRONG_SLOWNESS, Potions.LONG_SLOWNESS))
                 .save(output);
         alchemyTable(ModOils.SLOWNESS_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.SLOWNESS, Potions.STRONG_SLOWNESS, Potions.LONG_SLOWNESS))
                 .save(output);
         alchemyTable(ModOils.FIRE_RESISTANCE)
@@ -815,7 +859,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.FIRE_RESISTANCE, Potions.LONG_FIRE_RESISTANCE))
                 .save(output);
         alchemyTable(ModOils.FIRE_RESISTANCE_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.FIRE_RESISTANCE, Potions.LONG_FIRE_RESISTANCE))
                 .save(output);
         alchemyTable(ModOils.SWIFTNESS)
@@ -823,7 +867,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.SWIFTNESS, Potions.LONG_SWIFTNESS, Potions.STRONG_SWIFTNESS))
                 .save(output);
         alchemyTable(ModOils.SWIFTNESS_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.SWIFTNESS, Potions.LONG_SWIFTNESS, Potions.STRONG_SWIFTNESS))
                 .save(output);
         alchemyTable(ModOils.REGENERATION)
@@ -831,7 +875,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.REGENERATION, Potions.LONG_REGENERATION, Potions.STRONG_REGENERATION))
                 .save(output);
         alchemyTable(ModOils.REGENERATION_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.REGENERATION, Potions.LONG_REGENERATION, Potions.STRONG_REGENERATION))
                 .save(output);
         alchemyTable(ModOils.NIGHT_VISION)
@@ -839,7 +883,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.NIGHT_VISION, Potions.LONG_NIGHT_VISION))
                 .save(output);
         alchemyTable(ModOils.NIGHT_VISION_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.NIGHT_VISION, Potions.LONG_NIGHT_VISION))
                 .save(output);
         alchemyTable(ModOils.STRENGTH)
@@ -847,7 +891,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.STRENGTH, Potions.STRONG_STRENGTH, Potions.LONG_STRENGTH))
                 .save(output);
         alchemyTable(ModOils.STRENGTH_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.STRENGTH, Potions.STRONG_STRENGTH, Potions.LONG_STRENGTH))
                 .save(output);
         alchemyTable(ModOils.JUMP)
@@ -855,7 +899,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.LEAPING, Potions.LONG_LEAPING, Potions.STRONG_LEAPING))
                 .save(output);
         alchemyTable(ModOils.JUMP_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.LEAPING, Potions.LONG_LEAPING, Potions.STRONG_LEAPING))
                 .save(output);
         alchemyTable(ModOils.WATER_BREATHING)
@@ -863,7 +907,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.WATER_BREATHING, Potions.LONG_WATER_BREATHING))
                 .save(output);
         alchemyTable(ModOils.WATER_BREATHING_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.WATER_BREATHING, Potions.LONG_WATER_BREATHING))
                 .save(output);
         alchemyTable(ModOils.INVISIBILITY)
@@ -871,7 +915,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.INVISIBILITY, Potions.LONG_INVISIBILITY))
                 .save(output);
         alchemyTable(ModOils.INVISIBILITY_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.INVISIBILITY, Potions.LONG_INVISIBILITY))
                 .save(output);
         alchemyTable(ModOils.SLOW_FALLING)
@@ -879,7 +923,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.SLOW_FALLING, Potions.LONG_SLOW_FALLING))
                 .save(output);
         alchemyTable(ModOils.SLOW_FALLING_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.SLOW_FALLING, Potions.LONG_SLOW_FALLING))
                 .save(output);
         alchemyTable(ModOils.LUCK)
@@ -887,7 +931,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(potion(Potions.LUCK))
                 .save(output);
         alchemyTable(ModOils.LUCK_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(potion(Potions.LUCK))
                 .save(output);
         alchemyTable(ModOils.SMELT)
@@ -895,7 +939,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(Ingredient.of(ModItems.ALCHEMICAL_FIRE))
                 .save(output);
         alchemyTable(ModOils.SMELT_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(Ingredient.of(ModItems.ALCHEMICAL_FIRE))
                 .save(output);
         alchemyTable(ModOils.TELEPORT)
@@ -907,7 +951,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .input(Ingredient.of(Items.HONEY_BOTTLE))
                 .save(output);
         alchemyTable(ModOils.EVASION_STRONG)
-                .draculaOilIngredient()
+                .sovereignOilIngredient()
                 .input(Ingredient.of(Items.HONEY_BOTTLE))
                 .save(output);
         alchemyTable(ModOils.GARLIC)
@@ -932,7 +976,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
         cauldronRecipe(ModItems.PURE_SALT, 4)
                 .withIngredient(GARLIC)
                 .withFluid(new FluidStackTemplate(Fluids.WATER, FluidType.BUCKET_VOLUME))
-                .withSkills(HunterSkills.BASIC_ALCHEMY)
+                .withSkills(HunterSkills.APPRENTICE_ALCHEMY)
                 .cookTime(1200)
                 .save(output);
         cauldronRecipe(ModItems.ALCHEMICAL_FIRE, 4)
@@ -950,24 +994,24 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
         cauldronRecipe(ModItems.GARLIC_DIFFUSER_CORE)
                 .withIngredient(WOOL)
                 .withFluid(GARLIC)
-                .withSkills(HunterSkills.GARLIC_DIFFUSER)
+                .withSkills(HunterSkills.VAMPIRE_REPELLING)
                 .save(output);
         cauldronRecipe(ModItems.GARLIC_DIFFUSER_CORE_STRONG)
                 .withIngredient(ModItems.GARLIC_DIFFUSER_CORE)
                 .withFluid(ModItems.HOLY_WATER_BOTTLE_ULTIMATE)
-                .withSkills(HunterSkills.GARLIC_DIFFUSER_IMPROVED)
+                .withSkills(HunterSkills.AUGMENTED_DIFFUSERS)
                 .experience(2.0f)
                 .save(output);
         cauldronRecipe(ModItems.GARLIC_DIFFUSER_CORE_LONG)
                 .withIngredient(WOOL)
                 .withFluid(PURIFIED_GARLIC)
-                .withSkills(HunterSkills.GARLIC_DIFFUSER_IMPROVED)
+                .withSkills(HunterSkills.AUGMENTED_DIFFUSERS)
                 .experience(2.0f)
                 .save(output);
         cauldronRecipe(ModItems.PURIFIED_GARLIC, 2)
                 .withIngredient(GARLIC)
                 .withFluid(HOLY_WATER)
-                .withSkills(HunterSkills.PURIFIED_GARLIC)
+                .withSkills(HunterSkills.REFINED_GARLIC)
                 .save(output);
         cauldronRecipe(ModItems.BLOOD_INFUSED_IRON_BLOCK)
                 .withFluid(ModItems.PURE_BLOOD_0)
@@ -1000,17 +1044,17 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .experience(0.3f)
                 .save(output, modString("blood_infused_enhanced_iron_ingot_from_pure_blood_4"));
         cauldronRecipe(ModItems.BLOOD_INFUSED_REFINED_IRON_BLOCK)
-                .withFluid(ModItems.DRACULAS_BLOOD)
+                .withFluid(ModItems.SOVEREIGN_BLOOD)
                 .withIngredient(Items.IRON_BLOCK)
                 .cookTime(450)
                 .experience(1f)
-                .save(output, modString("blood_infused_refined_iron_ingot_from_dracula_blood"));
+                .save(output, modString("blood_infused_refined_iron_ingot_from_sovereign_blood"));
     }
 
     private void recipesWeaponTable() {
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.ARMOR_OF_SWIFTNESS_CHEST_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("XZZX")
                 .pattern("XXXX")
                 .pattern("XYYX")
@@ -1051,7 +1095,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .save(output);
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.ARMOR_OF_SWIFTNESS_FEET_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("XZZX")
                 .pattern("XYYX")
                 .pattern("XXXX")
@@ -1089,7 +1133,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .save(output);
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.ARMOR_OF_SWIFTNESS_HEAD_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("XXXX")
                 .pattern("XYYX")
                 .pattern("XZZX")
@@ -1127,7 +1171,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .save(output);
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.ARMOR_OF_SWIFTNESS_LEGS_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("XXXX")
                 .pattern("XYYX")
                 .pattern("XZZX")
@@ -1173,7 +1217,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
 
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.HUNTER_COAT_CHEST_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("XWWX")
                 .pattern("XZZX")
                 .pattern("XZZX")
@@ -1217,7 +1261,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .save(output);
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.HUNTER_COAT_LEGS_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("XYYX")
                 .pattern("XZZX")
                 .pattern("XZZX")
@@ -1258,7 +1302,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .save(output);
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.HUNTER_COAT_HEAD_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("XYYX")
                 .pattern("XZZX")
                 .pattern("XZZX")
@@ -1299,7 +1343,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .save(output);
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.HUNTER_COAT_FEET_NORMAL)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("    ")
                 .pattern("X  X")
                 .pattern("XZZX")
@@ -1346,7 +1390,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
 
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.BASIC_CROSSBOW)
                 .lava(1)
-                .skills(HunterSkills.WEAPON_TABLE)
+                .skills(HunterSkills.BASIC_TECHNOLOGY)
                 .pattern("YXXY")
                 .pattern(" ZZ ")
                 .pattern(" ZZ ")
@@ -1357,7 +1401,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .save(output);
         shapedWeaponTable(RecipeCategory.COMBAT, ModItems.BASIC_DOUBLE_CROSSBOW)
                 .lava(2)
-                .skills(HunterSkills.WEAPON_TABLE, HunterSkills.DOUBLE_IT)
+                .skills(HunterSkills.BASIC_TECHNOLOGY, HunterSkills.DOUBLE_IT)
                 .pattern("YXXY")
                 .pattern("YXXY")
                 .pattern(" ZZ ")
@@ -1517,7 +1561,7 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
                 .unlockedBy("gold", has(GOLD_BLOCK))
                 .unlockedBy("holy_water", has(ModItems.HOLY_WATER_BOTTLE_ENHANCED))
                 .unlockedBy("stake", has(ModItems.STAKE))
-                .skills(HunterSkills.ULTIMATE_CRUCIFIX)
+                .skills(HunterSkills.CRUCIFIXION)
                 .save(output);
 
         quarrelRecipe(ModItems.QUARREL_TELEPORT, ModOils.TELEPORT, 1);
@@ -1611,16 +1655,6 @@ public class ModRecipeProvider extends VampirismRecipeProvider {
         for (int i = 0; i < 6; i++) {
             smithingPure(ModItems.HEART_SEEKER_ENHANCED, i, ModItems.HEART_SEEKER_ULTIMATE);
             smithingPure(ModItems.HEART_STRIKER_ENHANCED, i, ModItems.HEART_STRIKER_ULTIMATE);
-        }
-
-        for (int i = 0; i < 4; i++) {
-            infuser(new ItemStackTemplate(ModItems.RITUAL_KNIFE, DataComponentPatch.builder().set(ModDataComponents.CHARGED_RITUAL_KNIFE.get(), true).build()))
-                    .ingredient(i, Ingredient.of(ModItems.MOTHER_CORE))
-                    .input(Ingredient.of(ModItems.RITUAL_KNIFE))
-                    .burnTime(600)
-                    .unlockedBy("has_mother_core", has(ModItems.MOTHER_CORE))
-                    .unlockedBy("has_ritual_knife", has(ModItems.RITUAL_KNIFE))
-                    .save(this.output, ResourceKey.create(Registries.RECIPE, getDefaultRecipeId(new ItemStackTemplate(ModItems.RITUAL_KNIFE)).identifier().withSuffix("_charged_" + i)));
         }
     }
 

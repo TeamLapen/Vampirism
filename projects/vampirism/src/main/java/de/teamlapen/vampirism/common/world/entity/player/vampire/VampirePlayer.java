@@ -15,11 +15,14 @@ import de.teamlapen.faction.common.world.entities.appearance.IAppearanceHolder;
 import de.teamlapen.faction.misc.extensions.IEffectInstanceWithSource;
 import de.teamlapen.vampirism.REFERENCE;
 import de.teamlapen.vampirism.VampirismMod;
-import de.teamlapen.vampirism.api.EnumStrength;
+import de.teamlapen.vampirism.api.VampirismEffects;
+import de.teamlapen.library.api.world.EnumStrength;
 import de.teamlapen.vampirism.api.VReference;
+import de.teamlapen.vampirism.api.VampirismApi;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
 import de.teamlapen.vampirism.api.util.VIdentifier;
-import de.teamlapen.vampirism.api.util.VampirismEventFactory;
+import de.teamlapen.library.api.world.items.IItemWithTier;
+import de.teamlapen.vampirism.common.events.VampirismEventFactory;
 import de.teamlapen.vampirism.api.world.entity.IBiteableEntity;
 import de.teamlapen.vampirism.api.world.entity.IExtendedCreatureVampirism;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.*;
@@ -32,20 +35,20 @@ import de.teamlapen.vampirism.common.integration.PlayerReviveHelper;
 import de.teamlapen.vampirism.common.network.packets.server.ServerboundSimpleInputEvent;
 import de.teamlapen.vampirism.common.particles.FlyingBloodEntityParticleOptions;
 import de.teamlapen.vampirism.common.particles.GenericParticleOptions;
+import de.teamlapen.vampirism.common.tags.ModActionTags;
 import de.teamlapen.vampirism.common.util.*;
 import de.teamlapen.vampirism.common.world.attachments.ModDamageSources;
 import de.teamlapen.vampirism.common.world.effects.SanguinareMobEffect;
 import de.teamlapen.vampirism.common.world.entity.ExtendedCreature;
 import de.teamlapen.vampirism.common.world.entity.dracula.DraculaFightData;
 import de.teamlapen.vampirism.common.world.entity.player.CommonFactionPlayer;
-import de.teamlapen.vampirism.common.world.entity.player.LevelAttributeModifier;
+import de.teamlapen.faction.common.world.entities.player.LevelAttributeModifier;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.actions.VampireActions;
 import de.teamlapen.vampirism.common.world.heritage.HeritageManager;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.properties.Customization;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.properties.VampireDisguise;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.properties.VisionStatus;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.skills.VampirePlayerSkillProperties;
-import de.teamlapen.vampirism.common.world.entity.player.vampire.skills.VampireSkills;
 import de.teamlapen.vampirism.common.world.entity.vampire.DrinkBloodContext;
 import de.teamlapen.vampirism.common.world.items.HunterArmorItem;
 import net.minecraft.core.BlockPos;
@@ -61,6 +64,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -78,6 +82,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -116,6 +121,8 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
     private boolean wasDead = false;
     private int feed_victim = -1;
     private int crucifixTicks = 0;
+    /** Highest crucifix tier (ordinal of {@link IItemWithTier.Tier}) the player is currently suppressed by */
+    private int crucifixTier = 0;
     /** Holds a sound reference (client side only) for the feeding sound while feed_victim!=-1 */
     private @Nullable ISoundReference feedingSoundReference;
     private @Nullable BITE_TYPE feed_victim_bite_type;
@@ -236,7 +243,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
      */
     public void biteBlock(BlockPos pos, Direction side) {
         if (player.isSpectator()) {
-            LOGGER.warn("Player can't bite in spectator mode");
+            LOGGER.warn("Player can't drink from blocks in spectator mode");
             return;
         }
         double dist = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE).getValue() + 1;
@@ -263,7 +270,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
             LOGGER.warn("Player can't bite in spectator mode");
             return;
         }
-        if (getActionHandler().isActionActive(VampireActions.BAT)) {
+        if (getActionHandler().isActionActive(VampireActions.BAT_FORM)) {
             LOGGER.warn("Cannot bite in bat mode");
             return;
         }
@@ -521,7 +528,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
     @Override
     public boolean isGettingSundamage(LevelAccessor iWorld, boolean forcerefresh) {
         if (forcerefresh) {
-            sunDamageCache = !getSkillProperties().mist && Helper.gettingSunDamage(player, iWorld) && ModItems.UMBRELLA.get() != player.getMainHandItem().getItem();
+            sunDamageCache = !getSkillProperties().mist && VampirismApi.services().sunDamageRegistry().isGettingSundamage(player, iWorld) && ModItems.UMBRELLA.get() != player.getMainHandItem().getItem();
         }
         return sunDamageCache;
     }
@@ -612,7 +619,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
     @Override
     public void onDeath(DamageSource src) {
         super.onDeath(src);
-        if (this.getActionHandler().isActionActive(VampireActions.BAT) && src.getDirectEntity() instanceof Projectile) {
+        if (this.getActionHandler().isActionActive(VampireActions.BAT_FORM) && src.getDirectEntity() instanceof Projectile) {
             if (player instanceof ServerPlayer) {
                 ModAdvancements.TRIGGER_VAMPIRE_ACTION.get().trigger((ServerPlayer) player, VampireActionCriterionTrigger.Action.SNIPED_IN_BAT);
             }
@@ -646,11 +653,11 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
         }
         endFeeding(true);
         if (getSkillProperties().half_invulnerable) {
-            if (amt >= asEntity().getMaxHealth() * (this.getRefinementHandler().isRefinementEquipped(ModRefinements.HALF_INVULNERABLE) ? ModConfig.balance().vrHalfInvulnerableThresholdMod.get() : 1) * ModConfig.balance().vaHalfInvulnerableThreshold.get() && amt < 999) { //Make sure "instant kills" are not blocked by this
-                if (useBlood(ModConfig.balance().vaHalfInvulnerableBloodCost.get(), false)) {
+            if (amt >= asEntity().getMaxHealth() * (this.getRefinementHandler().isRefinementEquipped(ModRefinements.HALF_INVULNERABLE) ? ModConfig.balance().vrHalfInvulnerableThresholdMod.get() : 1) * ModConfig.balance().vaDamageLimiterThreshold.get() && amt < 999) { //Make sure "instant kills" are not blocked by this
+                if (useBlood(ModConfig.balance().vaDamageLimiterBloodCost.get(), false)) {
                     return true;
                 } else {
-                    this.getActionHandler().deactivateAction(VampireActions.HALF_INVULNERABLE);
+                    this.getActionHandler().deactivateAction(VampireActions.DAMAGE_LIMITER);
                 }
             }
         }
@@ -695,7 +702,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
     public void leaveFaction() {
         this.removeEntityAttributes();
         this.vision.deactivate();
-        IEffectInstanceWithSource.removePotionEffect(player, MobEffects.NIGHT_VISION, VReference.VAMPIRE_NIGHT_VISION_EFFECT);
+        IEffectInstanceWithSource.removePotionEffect(player, MobEffects.NIGHT_VISION, VampirismEffects.VAMPIRE_NIGHT_VISION_EFFECT);
         if (this.player instanceof ServerPlayer serverPlayer) {
             HeritageManager.leaveHeritage(serverPlayer);
         }
@@ -888,7 +895,14 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
         if (crucifixTicks > 0) {
             --crucifixTicks;
             if (this.player.tickCount % 10 == 8 && crucifixTicks > 30) {
-                this.player.addEffect(new MobEffectInstance(ModEffects.CRUCIFIX_SUPPRESSION, 20));
+                this.player.addEffect(new MobEffectInstance(ModEffects.CRUCIFIX_SUPPRESSION, 20, crucifixTier));
+                var disabledActions = ModActionTags.disabledByCrucifix(crucifixTier);
+                var actionHandler = getActionHandler();
+                //noinspection rawtypes,unchecked
+                actionHandler.getActiveActions().stream().filter(action -> action.is((TagKey) disabledActions)).toList().forEach(actionHandler::deactivateAction);
+            }
+            if (crucifixTicks == 0) {
+                crucifixTier = 0;
             }
         }
     }
@@ -902,7 +916,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
             }
 
             //Update blood stats
-            if (getLevel() > 0 && !isDBNO()) {
+            if (getLevel() > 0 && !isDBNO() && !player.isSpectator()) {
                 this.bloodStats.onUpdate();
             }
 
@@ -921,7 +935,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
     }
 
     private boolean isSensitiveToSun() {
-        return getLevel() > 0 && !skillProperties.mist;
+        return getLevel() > 0 && !skillProperties.mist && asEntity().level().dimensionType().skybox() == DimensionType.Skybox.OVERWORLD;
     }
 
     /**
@@ -939,8 +953,26 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
         this.customization.setFangType(fangType);
     }
 
+    public int getEyePosition() {
+        return this.customization.eyePosition();
+    }
+
+    public int getFangPosition() {
+        return this.customization.fangPosition();
+    }
+
+    public void setEyePosition(int position) {
+        this.customization.setEyePosition(position);
+    }
+
+    public void setFangPosition(int position) {
+        this.customization.setFangPosition(position);
+    }
+
     public static final AppearanceKey<Identifier> FangType = AppearancePacket.register(VIdentifier.mod("fang_type"), Identifier.STREAM_CODEC);
     public static final AppearanceKey<Identifier> EyeType = AppearancePacket.register(VIdentifier.mod("eye_type"), Identifier.STREAM_CODEC);
+    public static final AppearanceKey<Integer> EyePosition = AppearancePacket.register(VIdentifier.mod("eye_position"), ByteBufCodecs.VAR_INT);
+    public static final AppearanceKey<Integer> FangPosition = AppearancePacket.register(VIdentifier.mod("fang_position"), ByteBufCodecs.VAR_INT);
     public static final AppearanceKey<Boolean> GlowingEye = AppearancePacket.register(VIdentifier.mod("glowing_eye"), ByteBufCodecs.BOOL);
     public static final AppearanceKey<IPlayableFaction.TitleGender> TitleGenderType = AppearancePacket.register(VIdentifier.mod("title_gender_type"), NeoForgeStreamCodecs.enumCodec(IPlayableFaction.TitleGender.class));
     public static final AppearanceKey<IWingsEntity.Texture> WingsTexture = AppearancePacket.register(VIdentifier.mod("wings_texure"), NeoForgeStreamCodecs.enumCodec(IWingsEntity.Texture.class));
@@ -952,6 +984,10 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
             setFangType((Identifier) data);
         } else if (id.equals(EyeType)) {
             setEyeType((Identifier) data);
+        } else if (id.equals(EyePosition)) {
+            setEyePosition((Integer) data);
+        } else if (id.equals(FangPosition)) {
+            setFangPosition((Integer) data);
         } else if (id.equals(GlowingEye)) {
             setGlowingEyes((Boolean) data);
         } else if (id.equals(TitleGenderType)) {
@@ -1341,8 +1377,12 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
         }
     }
 
-    public void effectCrucifixSuppression() {
-        this.crucifixTicks = Math.max(this.crucifixTicks + 15, 45);
+    /**
+     * @param tier the tier of the crucifix, determines which actions are disabled. See {@link ModActionTags#disabledByCrucifix(int)}
+     */
+    public void effectCrucifixSuppression(IItemWithTier.Tier tier) {
+        this.crucifixTicks = Math.clamp(this.crucifixTicks + 15, 0, 45);
+        this.crucifixTier = Math.max(this.crucifixTier, tier.ordinal());
     }
 
     public static double getNaturalArmorValue(int lvl) {

@@ -1,26 +1,24 @@
 package de.teamlapen.vampirism.common.network;
 
-import de.teamlapen.vampirism.REFERENCE;
 import de.teamlapen.vampirism.client.network.ClientPayloadHandler;
 import de.teamlapen.vampirism.common.network.packets.client.*;
-import de.teamlapen.vampirism.common.network.packets.common.PlayerOwnedBlockEntityLockPacket;
 import de.teamlapen.vampirism.common.network.packets.server.*;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class ModPacketDispatcher {
 
-    private static final String PROTOCOL_VERSION = Integer.toString(2);
+    private static final String PROTOCOL_VERSION = String.format("%s/%s", de.teamlapen.faction.api.util.REFERENCE.MOD_ID, 2);
+
 
     public static void registerHandler(RegisterPayloadHandlersEvent event) {
-        registerPackets(event.registrar(REFERENCE.MODID).versioned(PROTOCOL_VERSION));
+        registerPackets(event.registrar(PROTOCOL_VERSION));
     }
 
     @SuppressWarnings("Convert2MethodRef")
     public static void registerPackets(PayloadRegistrar registrar) {
         registrar.playToClient(ClientboundOpenVampireBookPacket.TYPE, ClientboundOpenVampireBookPacket.CODEC, (p, l) -> ClientPayloadHandler.handleVampireBookPacket(p, l));
         registrar.playToClient(ClientboundPlayEventPacket.TYPE, ClientboundPlayEventPacket.CODEC, (msg, context) -> ClientPayloadHandler.handlePlayEventPacket(msg, context));
-        registrar.playToClient(ClientboundSundamagePacket.TYPE, ClientboundSundamagePacket.CODEC, (msg, context) -> ClientPayloadHandler.handleSundamageData(msg, context));
         registrar.playToClient(ClientboundBossEventSoundPacket.TYPE, ClientboundBossEventSoundPacket.CODEC, (msg, context) -> ClientPayloadHandler.handleBossEventSound(msg, context));
         registrar.playToClient(ClientboundUpdateGarlicEmitterPacket.TYPE, ClientboundUpdateGarlicEmitterPacket.CODEC, (msg, context) -> ClientPayloadHandler.handleUpdateGarlicEmitterPacket(msg, context));
         registrar.playToClient(ClientboundAddGarlicEmitterPacket.TYPE, ClientboundAddGarlicEmitterPacket.CODEC, (msg, context) -> ClientPayloadHandler.handleAddGarlicEmitterPacket(msg, context));
@@ -46,7 +44,6 @@ public class ModPacketDispatcher {
         registrar.playToServer(ServerboundTakeLecternBookPacket.TYPE, ServerboundTakeLecternBookPacket.CODEC, (msg, context) -> ServerPayloadHandler.handleTakeLecternBookPacket(msg, context));
         registrar.playToServer(ServerboundRunAwayPacket.TYPE, ServerboundRunAwayPacket.CODEC, (msg, context) -> ServerPayloadHandler.handleRunAwayPacket(msg, context));
 
-        registrar.playBidirectional(PlayerOwnedBlockEntityLockPacket.TYPE, PlayerOwnedBlockEntityLockPacket.CODEC, (msg, context) -> CommonPayloadHandler.handlePlayerOwnedBlockEntityLockPacket(msg, context), (msg, context) -> CommonPayloadHandler.handlePlayerOwnedBlockEntityLockPacket(msg, context));
 
     }
 

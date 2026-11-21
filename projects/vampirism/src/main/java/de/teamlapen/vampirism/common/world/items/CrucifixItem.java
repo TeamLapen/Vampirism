@@ -6,7 +6,7 @@ import de.teamlapen.faction.api.world.IDescriptionProvider;
 import de.teamlapen.faction.common.components.FactionRestriction;
 import de.teamlapen.vampirism.api.VampirismTags;
 import de.teamlapen.vampirism.api.util.VIdentifier;
-import de.teamlapen.vampirism.api.world.items.IItemWithTier;
+import de.teamlapen.library.api.world.items.IItemWithTier;
 import de.teamlapen.vampirism.common.core.ModFactions;
 import de.teamlapen.vampirism.common.core.ModRefinements;
 import de.teamlapen.vampirism.common.util.Helper;
@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -47,7 +48,7 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
     private static final Identifier COOLDOWN_GROUP = VIdentifier.mod("crucifix");
 
     public CrucifixItem(Tier tier, Properties properties) {
-        super(FactionRestriction.builder(VampirismTags.Factions.IS_HUNTER).skill(tier == Tier.ULTIMATE ? HunterSkills.ULTIMATE_CRUCIFIX : HunterSkills.CRUCIFIX_WIELDER).message(HolyWaterBottleItem.MASSAGE_RESTRICTION_HOLY).apply(properties).stacksTo(1).factions$withShiftDescriptionWithId("crucifix").component(DataComponents.USE_COOLDOWN, new UseCooldown( switch (tier) {
+        super(FactionRestriction.builder(VampirismTags.Factions.IS_HUNTER).skill(tier == Tier.ULTIMATE ? HunterSkills.CRUCIFIXION : HunterSkills.CRUCIFIX_WIELDER).message(HolyWaterBottleItem.MASSAGE_RESTRICTION_HOLY).apply(properties).stacksTo(1).factions$withShiftDescriptionWithId("crucifix").component(DataComponents.USE_COOLDOWN, new UseCooldown( switch (tier) {
             case NORMAL -> 7;
             case ENHANCED -> 5;
             case ULTIMATE -> 3;
@@ -56,7 +57,7 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
     }
 
     @Override
-    public Tier getVampirismTier() {
+    public Tier getTier() {
         return tier;
     }
 
@@ -68,7 +69,7 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (Helper.isHunter(player)) {
-            if (ISkillHandler.isSkillEnabled(player, HunterSkills.CRUCIFIX_REPEL)) {
+            if (ISkillHandler.isSkillEnabled(player, HunterSkills.CRUCIFIX_REPELLING)) {
                 ItemStack itemStack = player.getItemInHand(hand);
                 if (level instanceof ServerLevel serverLevel) {
                     activePush(serverLevel, player, itemStack);
@@ -99,7 +100,7 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         Helper.handleHeldNonVampireItem(stack, entity, slot);
         if (entity instanceof LivingEntity livingEntity && slot != null && slot.getType() == EquipmentSlot.Type.HAND) {
-            if (livingEntity instanceof Player player && player.getCooldowns().isOnCooldown(stack) && ISkillHandler.isSkillEnabled(player, HunterSkills.CRUCIFIX_REPEL)) {
+            if (livingEntity instanceof Player player && player.getCooldowns().isOnCooldown(stack) && ISkillHandler.isSkillEnabled(player, HunterSkills.CRUCIFIX_REPELLING)) {
                 passivePush(level, player, stack, true);
             }
         }
@@ -204,7 +205,7 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
 
     protected void applyEffect(LivingEntity owner, ServerLevel level, LivingEntity entity, ItemStack stack) {
         if (entity instanceof Player player && Helper.isVampire(player)) {
-            Tier tier = getVampirismTier();
+            Tier tier = getTier();
             if (IRefinementHandler.get(player).filter(s -> s.isRefinementEquipped(ModRefinements.CRUCIFIX_RESISTANT)).isPresent()) {
                 int i = UtilLib.indexOf(Tier.values(), tier);
                 if (i > 0) {
@@ -214,16 +215,16 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
                 }
             }
             var viewVector = owner.getViewVector(1.0F).normalize();
-            var targetVector = owner.position().subtract(entity.position());
+            var targetVector = entity.getBoundingBox().getCenter().subtract(owner.getEyePosition()); // from the crucifix holder towards the vampire
             double distance = targetVector.lengthSqr();
-            double degrees = Math.toDegrees(Math.cos(viewVector.dot(targetVector.normalize())));
+            double degrees = Math.toDegrees(Math.acos(Mth.clamp(viewVector.dot(targetVector.normalize()), -1, 1)));
             boolean effect = switch (tier) {
                 case ULTIMATE -> (distance < 100 && degrees < 20) || (distance < 56 && degrees < 55) || (distance < 25 && degrees < 70);
                 case ENHANCED -> (distance < 56 && degrees < 45) || (distance < 25 && degrees < 55);
                 case NORMAL -> (distance < 25 && degrees < 45);
             };
             if (effect) {
-                VampirePlayer.get(player).effectCrucifixSuppression();
+                VampirePlayer.get(player).effectCrucifixSuppression(tier);
             }
         }
     }

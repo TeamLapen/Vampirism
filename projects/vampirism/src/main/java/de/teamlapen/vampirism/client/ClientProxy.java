@@ -1,6 +1,7 @@
 package de.teamlapen.vampirism.client;
 
 import de.teamlapen.faction.client.gui.screens.ILastScreenProvider;
+import de.teamlapen.faction.client.gui.screens.MinionStatsScreen;
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.client.gui.screens.*;
 import de.teamlapen.vampirism.client.resources.sounds.SphereSoundInstance;
@@ -17,6 +18,7 @@ import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -35,6 +37,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import static de.teamlapen.vampirism.common.world.blocks.TentBlock.FACING;
@@ -64,23 +67,23 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void displayVampireMinionAppearanceScreen(VampireMinionEntity entity) {
-        openScreen(new VampireMinionAppearanceScreen(entity, ILastScreenProvider.current()));
+    public void displayVampireMinionAppearanceScreen(VampireMinionEntity entity, Runnable back) {
+        openScreen(new VampireMinionAppearanceScreen(entity, back::run));
     }
 
     @Override
-    public void displayVampireMinionStatsaScreen(VampireMinionEntity entity) {
-        openScreen(new VampireMinionStatsScreen(entity, ILastScreenProvider.current()));
+    public void displayVampireMinionStatsScreen(VampireMinionEntity entity, Runnable back) {
+        openScreen(new MinionStatsScreen<>(entity, back::run));
     }
 
     @Override
-    public void displayHunterMinionAppearanceScreen(HunterMinionEntity entity) {
-        openScreen(new HunterMinionAppearanceScreen(entity, ILastScreenProvider.current()));
+    public void displayHunterMinionAppearanceScreen(HunterMinionEntity entity, Runnable back) {
+        openScreen(new HunterMinionAppearanceScreen(entity, back::run));
     }
 
     @Override
-    public void displayHunterMinionStatsScreen(HunterMinionEntity entity) {
-        openScreen(new HunterMinionStatsScreen(entity, ILastScreenProvider.current()));
+    public void displayHunterMinionStatsScreen(HunterMinionEntity entity, Runnable back) {
+        openScreen(new MinionStatsScreen<>(entity, back::run));
     }
 
     @Nullable
@@ -113,6 +116,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void sendToServer(CustomPacketPayload packetPayload) {
+        //noinspection DataFlowIssue
         Minecraft.getInstance().getConnection().send(packetPayload);
     }
 
@@ -184,4 +188,8 @@ public class ClientProxy extends CommonProxy {
         return language != null ? language.name() : LanguageManager.DEFAULT_LANGUAGE.name();
     }
 
+    @Override
+    public RegistryAccess registryAccess() {
+        return Objects.requireNonNull(Minecraft.getInstance().level, "Level not loaded").registryAccess();
+    }
 }

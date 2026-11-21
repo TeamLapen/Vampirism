@@ -2,6 +2,7 @@ package de.teamlapen.vampirism.data.provider.loot;
 
 import de.teamlapen.faction.common.core.FactionItems;
 import de.teamlapen.faction.common.util.MapUtil;
+import de.teamlapen.faction.data.loot.functions.RefinementSetFunction;
 import de.teamlapen.vampirism.api.world.items.components.IBottleBlood;
 import de.teamlapen.vampirism.common.core.*;
 import de.teamlapen.vampirism.common.tags.ModStructureTags;
@@ -171,9 +172,6 @@ public record ModChestLootTableProvider(HolderLookup.Provider holderProvider) im
                         .add(LootItem.lootTableItem(Items.GOLD_INGOT).setWeight(10))
                         .add(LootItem.lootTableItem(Items.RAW_GOLD).setWeight(10))
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET).setWeight(5)))
-                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
-                        .add(LootItem.lootTableItem(Items.NETHERITE_INGOT).setWeight(1))
-                        .add(EmptyLootItem.emptyItem().setWeight(19)))
                 .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(2, 4))
                         .add(LootItem.lootTableItem(Items.LAVA_BUCKET).setWeight(10))
                         .add(LootItem.lootTableItem(Items.BUCKET).setWeight(5))

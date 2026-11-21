@@ -2,9 +2,10 @@ package de.teamlapen.vampirism.common.world.entity.converted;
 
 import de.teamlapen.faction.api.factions.IFactionPredicate;
 import de.teamlapen.vampirism.REFERENCE;
-import de.teamlapen.vampirism.api.EnumStrength;
+import de.teamlapen.library.api.world.EnumStrength;
+import de.teamlapen.vampirism.api.VampirismApi;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
-import de.teamlapen.vampirism.api.util.VampirismEventFactory;
+import de.teamlapen.vampirism.common.events.VampirismEventFactory;
 import de.teamlapen.vampirism.api.world.entity.convertible.ICurableConvertedCreature;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDrinkBloodContext;
 import de.teamlapen.vampirism.common.core.*;
@@ -16,7 +17,6 @@ import de.teamlapen.vampirism.common.world.entity.QuarrelEntity;
 import de.teamlapen.vampirism.common.world.entity.SoulOrbEntity;
 import de.teamlapen.vampirism.common.world.entity.ai.goals.AttackMeleeNoSunGoal;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.RandomSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -79,7 +79,7 @@ public interface CurableConvertedCreature<T extends PathfinderMob, Z extends Pat
     @SuppressWarnings("JavadocReference")
     default InteractionResult mobInteractC(@NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.getItem() == Items.GOLDEN_APPLE) {
+        if (stack.getItem() == Items.GOLDEN_APPLE || stack.getItem() == ModItems.GOLDEN_HEART.get()) {
             return interactWithCureItem(player, stack, ((PathfinderMob) this));
         }
         return mobInteractSuper(player, hand);
@@ -130,7 +130,7 @@ public interface CurableConvertedCreature<T extends PathfinderMob, Z extends Pat
         if (!forceRefresh) {
             return data().sundamageCache;
         }
-        return (data().sundamageCache = Helper.gettingSunDamage(((PathfinderMob) this), iWorld));
+        return (data().sundamageCache = VampirismApi.services().sunDamageRegistry().isGettingSundamage(((PathfinderMob) this), iWorld));
     }
 
     @Override
@@ -276,8 +276,8 @@ public interface CurableConvertedCreature<T extends PathfinderMob, Z extends Pat
         entity.goalSelector.addGoal(15, new RandomLookAroundGoal(entity));
 
         entity.targetSelector.addGoal(1, new HurtByTargetGoal(entity));
-        entity.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(entity, Player.class, 5, true, false, IFactionPredicate.builder(getFaction()).onlyPlayer().build()));
-        entity.targetSelector.addGoal(6, new NearestAttackableTargetGoal<>(entity, PathfinderMob.class, 5, true, false, IFactionPredicate.builder(getFaction()).notNeutral().build()));
+        entity.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(entity, Player.class, 5, true, false, IFactionPredicate.defaultTargets(getFaction()).onlyPlayer().build()));
+        entity.targetSelector.addGoal(6, new NearestAttackableTargetGoal<>(entity, PathfinderMob.class, 5, true, false, IFactionPredicate.defaultTargets(getFaction()).notNeutral().build()));
     }
 
     @Override

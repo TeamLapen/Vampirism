@@ -1,5 +1,7 @@
 package de.teamlapen.vampirism.client.core;
 
+import com.mojang.math.Axis;
+import de.teamlapen.faction.client.core.FactionEntitiesRenderer;
 import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.client.models.armor.*;
 import de.teamlapen.vampirism.client.models.blocks.BloodSphereModel;
@@ -55,7 +57,6 @@ public class ModEntitiesRender {
     public static final ModelLayerLocation HUNTER_HAT_BROAD = new ModelLayerLocation(VIdentifier.mod("hunter_hat_broad"), "main");
     public static final ModelLayerLocation HUNTER_EQUIPMENT = new ModelLayerLocation(VIdentifier.mod("hunter_equipment"), "main");
     public static final ModelLayerLocation VILLAGER_WITH_ARMS = new ModelLayerLocation(VIdentifier.mod("villager_with_arms"), "main");
-    public static final ModelLayerLocation TASK_MASTER = new ModelLayerLocation(VIdentifier.mod("task_master"), "main");
     public static final ModelLayerLocation REMAINS_DEFENDER = new ModelLayerLocation(VIdentifier.mod("remains_defender"), "main");
     public static final ModelLayerLocation GHOST = new ModelLayerLocation(VIdentifier.mod("ghost"), "main");
     public static final ModelLayerLocation DARK_SPRUCE_BOAT = new ModelLayerLocation(VIdentifier.mod("boat/dark_spruce"), "main");
@@ -82,7 +83,7 @@ public class ModEntitiesRender {
         event.registerEntityRenderer(ModEntities.ADVANCED_HUNTER_IMOB.get(), AdvancedHunterRenderer::new);
         event.registerEntityRenderer(ModEntities.ADVANCED_VAMPIRE.get(), AdvancedVampireRenderer::new);
         event.registerEntityRenderer(ModEntities.ADVANCED_VAMPIRE_IMOB.get(), AdvancedVampireRenderer::new);
-        event.registerEntityRenderer(ModEntities.VILLAGER_CONVERTED.get(), convertedRenderer(VillagerRenderer::new));
+        event.registerEntityRenderer(ModEntities.CONVERTED_VILLAGER.get(), convertedRenderer(VillagerRenderer::new));
         event.registerEntityRenderer(ModEntities.VILLAGER_ANGRY.get(), HunterVillagerRenderer::new);
         event.registerEntityRenderer(ModEntities.QUARREL.get(), (QuarrelRenderer::new));
         event.registerEntityRenderer(ModEntities.PARTICLE_CLOUD.get(), (NoopRenderer::new));
@@ -125,7 +126,6 @@ public class ModEntitiesRender {
         event.registerLayerDefinition(HUNTER_HAT_TALL, VampirismArmorLayerDefinitions::hunterTallHatDefinition);
         event.registerLayerDefinition(HUNTER_HAT_BROAD, VampirismArmorLayerDefinitions::hunterBroadHatLayer);
         event.registerLayerDefinition(VILLAGER_WITH_ARMS, () -> VillagerWithArmsModel.createLayer(0));
-        event.registerLayerDefinition(TASK_MASTER, () -> LayerDefinition.create(VillagerModel.createBodyModel(), 64, 64));
         event.registerLayerDefinition(REMAINS_DEFENDER, RemainsDefenderModel::createBodyLayer);
         event.registerLayerDefinition(GHOST, GhostModel::createMesh);
         LayerDefinition boatDefinition = BoatModel.createBoatModel();
@@ -156,6 +156,10 @@ public class ModEntitiesRender {
                 LivingEntityRenderer<S, T, PlayerModel> renderPlayer2 = (LivingEntityRenderer<S, T, PlayerModel>) renderPlayer;
                 renderPlayer2.addLayer(new VampirePlayerHeadLayer<>(renderPlayer2));
                 renderPlayer.addLayer(new WingsLayer<>(renderPlayer, event.getEntityModels(), (state, poseStack) -> {
+                    if (state.isCrouching) {
+                        poseStack.translate(0,0.32f,0);
+                        poseStack.mulPose(Axis.XP.rotation(0.5f));
+                    }
                     poseStack.translate(0,-11/16f,2/16f);
                 }));
             }

@@ -18,10 +18,7 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "type_specific": {
-              "type": "factionapi:faction",
-              "faction": "vampirism:vampire"
-            }
+            "type": "#vampirism:vampire"
           }
         }
       },
@@ -34,10 +31,7 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "type_specific": {
-              "type": "factionapi:faction",
-              "faction": "vampirism:vampire"
-            }
+            "type": "#vampirism:vampire"
           }
         }
       }

@@ -38,10 +38,6 @@ public class ClientPayloadHandler {
         });
     }
 
-    public static void handleSundamageData(ClientboundSundamagePacket msg, IPayloadContext context) {
-        context.enqueueWork(() -> VampirismMod.services().sunDamageRegistry().applyNetworkData(msg));
-    }
-
     private static void openScreen(Screen screen) {
         Minecraft.getInstance().setScreen(screen);
     }
@@ -77,8 +73,6 @@ public class ClientPayloadHandler {
                 return;
 
             final Set<ResourceKey<Level>> dimensionList = player.connection.levels();
-            if (dimensionList == null)
-                return;
 
             Consumer<ResourceKey<Level>> keyConsumer = msg.add()
                     ? dimensionList::add

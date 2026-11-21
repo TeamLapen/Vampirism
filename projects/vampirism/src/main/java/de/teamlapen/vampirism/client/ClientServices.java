@@ -14,11 +14,11 @@ import de.teamlapen.vampirism.client.renderer.AuraOfDarknessStateTracker;
 import de.teamlapen.vampirism.client.renderer.MistStateTracker;
 import de.teamlapen.vampirism.client.renderer.MistRenderer;
 import de.teamlapen.vampirism.client.renderer.RenderHandler;
+import de.teamlapen.vampirism.client.renderer.VampireFaceOverlay;
 import de.teamlapen.vampirism.client.renderer.VelmorraCollapseHandler;
 import de.teamlapen.vampirism.common.util.PlayerSkinHelper;
 import de.teamlapen.vampirism.data.reloadlistener.vampirebook.VampireBooks;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 public class ClientServices extends Services {
@@ -44,10 +44,6 @@ public class ClientServices extends Services {
     private final AuraOfDarknessStateTracker auraOfDarknessStateTracker = new AuraOfDarknessStateTracker();
 
     //</editor-fold>
-
-    public ClientServices(ModContainer container) {
-        super(container);
-    }
 
     //<editor-fold desc="Getters" >
 
@@ -114,6 +110,7 @@ public class ClientServices extends Services {
     @Override
     protected void registerModBus(IEventBus bus) {
         bus.register(this.vampireBooks);
+        bus.addListener(VampireFaceOverlay::registerReloadListener);
         bus.addListener(this.clientTooltips::registerTooltipRenderer);
         bus.addListener(this.modKeys::registerKeyMapping);
         bus.addListener(ModEntitiesRender::onRegisterRenderers);
@@ -132,6 +129,7 @@ public class ClientServices extends Services {
         bus.addListener(ClientEventHandler::onModelRegistry);
         bus.addListener(ModDebugEntries::registerDebugEntries);
         bus.addListener(ModItemsRender::registerItemDecorator);
+        bus.addListener(ModItemsRender::registerItemBars);
         bus.addListener(ModClientEffects::registerClientExtensions);
         bus.addListener(ModBlocksRender::registerClientExtensions);
         bus.addListener(ModClientFluids::registerClientExtensions);

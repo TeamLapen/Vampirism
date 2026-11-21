@@ -1,7 +1,7 @@
 package de.teamlapen.vampirism.client;
 
+import de.teamlapen.faction.client.config.ConfigFilter;
 import de.teamlapen.vampirism.REFERENCE;
-import de.teamlapen.vampirism.client.config.ConfigFilter;
 import de.teamlapen.vampirism.client.renderer.items.BatCageSpecialRenderer;
 import de.teamlapen.vampirism.client.renderer.items.BloodContainerRenderer;
 import de.teamlapen.vampirism.client.renderer.items.MotherTrophyRenderer;
@@ -28,7 +28,7 @@ public class VampirismModClient {
     private static ClientServices SERVICES;
 
     public VampirismModClient(IEventBus modEventBus, ModContainer modContainer) {
-        SERVICES = new ClientServices(modContainer);
+        SERVICES = new ClientServices();
         SERVICES.register(modEventBus);
 
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> new ConfigurationScreen(container, parent, new ConfigFilter()));

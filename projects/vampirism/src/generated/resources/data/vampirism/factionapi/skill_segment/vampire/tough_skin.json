@@ -1,0 +1,10 @@
+{
+  "parents": [
+    "vampirism:vampire/art_of_the_cut",
+    "vampirism:vampire/art_of_the_draw"
+  ],
+  "skills": [
+    "vampirism:tough_skin"
+  ],
+  "tree": "vampirism:vampire/level"
+}

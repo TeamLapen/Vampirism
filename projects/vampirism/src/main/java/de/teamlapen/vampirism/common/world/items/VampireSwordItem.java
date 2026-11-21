@@ -10,7 +10,7 @@ import de.teamlapen.vampirism.api.VampirismTags;
 import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampirePlayer;
 import de.teamlapen.vampirism.api.world.items.IBloodChargeable;
-import de.teamlapen.vampirism.api.world.items.IItemWithTier;
+import de.teamlapen.library.api.world.items.IItemWithTier;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.core.ModParticles;
@@ -27,8 +27,13 @@ import de.teamlapen.vampirism.common.world.entity.player.vampire.skills.VampireS
 import de.teamlapen.vampirism.common.world.items.component.BloodCharged;
 import de.teamlapen.vampirism.common.world.items.component.PureLevel;
 import de.teamlapen.vampirism.common.world.items.component.SwordTraining;
-import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -38,20 +43,32 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public abstract class VampireSwordItem extends VampirismSwordItem implements IItemWithTier, IBloodChargeable {
@@ -63,25 +80,46 @@ public abstract class VampireSwordItem extends VampirismSwordItem implements IIt
     private final float trainedAttackSpeedIncrease;
 
     public VampireSwordItem(ToolMaterial material, IItemWithTier.Tier tier, int attackDamage, float trainSpeedIncrease, Item.Properties prop) {
-        super(material, attackDamage, material.speed(), FactionRestriction.builder(VampirismTags.Factions.IS_VAMPIRE).minLevel(getMinLevel(tier)).apply(prop).component(ModDataComponents.BLOOD_CHARGED, new BloodCharged(0)));
+        super(swordProperties(material, attackDamage, material.speed(), FactionRestriction.builder(VampirismTags.Factions.IS_VAMPIRE).minLevel(getMinLevel(tier)).apply(prop).component(ModDataComponents.BLOOD_CHARGED, new BloodCharged(0))));
         this.tier = tier;
         this.trainedAttackSpeedIncrease = trainSpeedIncrease;
     }
 
+    /**
+     * Same as {@link ToolMaterial#applySwordProperties(Item.Properties, float, float)} but without durability and repair components
+     */
+    private static Item.Properties swordProperties(ToolMaterial material, float attackDamage, float attackSpeed, Item.Properties properties) {
+        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+        return properties
+                .stacksTo(1)
+                .enchantable(material.enchantmentValue())
+                .component(DataComponents.TOOL, new Tool(List.of(Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F), Tool.Rule.overrideSpeed(registrationLookup.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE), Tool.Rule.overrideSpeed(registrationLookup.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F)), 1.0F, 2, false))
+                .attributes(ItemAttributeModifiers.builder()
+                        .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage + material.attackDamageBonus(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                        .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                        .build())
+                .component(DataComponents.WEAPON, new Weapon(0));
+    }
+
+    /**
+     * Vampire swords have no durability, so enchantments that only affect durability (e.g. unbreaking, mending) are not supported
+     */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        int level = stack.getOrDefault(ModDataComponents.PURE_LEVEL, PureLevel.LOW).level();
-        tooltipComponents.accept(Component.translatable("tooltip.vampirism.purity", level + 1).withStyle(level == 5 ? ChatFormatting.DARK_PURPLE : ChatFormatting.DARK_RED));
-        float charged = getChargePercentage(stack);
-        float trained = getTrained(stack, FactionsMod.proxy.getClientPlayer());
-        tooltipComponents.accept(Component.translatable("tooltip.vampirism.sword_charged").append(Component.literal(" " + ((int) Math.ceil(charged * 100f)) + "%")).withStyle(ChatFormatting.DARK_AQUA));
-        if (trained < 1) {
-            tooltipComponents.accept(Component.translatable("tooltip.vampirism.sword_trained").append(Component.literal(" " + ((int) Math.ceil(trained * 100f)) + "%")).withStyle(ChatFormatting.DARK_AQUA));
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        DataComponentMap effects = enchantment.value().effects();
+        if (effects.has(EnchantmentEffectComponents.ITEM_DAMAGE) || effects.has(EnchantmentEffectComponents.REPAIR_WITH_XP)) {
+            return false;
         }
+        return super.supportsEnchantment(stack, enchantment);
     }
 
     @Override
-    public IItemWithTier.Tier getVampirismTier() {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.accept(stack.getOrDefault(ModDataComponents.PURE_LEVEL, PureLevel.EMPTY).getPurityTooltip());
+    }
+
+    @Override
+    public IItemWithTier.Tier getTier() {
         return tier;
     }
 
@@ -95,7 +133,7 @@ public abstract class VampireSwordItem extends VampirismSwordItem implements IIt
         float factor = getChargingFactor(stack);
         float charge = getChargePercentage(stack);
         float actual = Math.min(factor * amount, 1f - charge);
-        this.setCharged(stack, charge + actual);
+        setCharged(stack, charge + actual);
         return (int) (actual / factor);
     }
 
@@ -134,10 +172,10 @@ public abstract class VampireSwordItem extends VampirismSwordItem implements IIt
             double relTh = 0;
             ISkillHandler<IVampirePlayer> skillHandler = VampirePlayer.get(player).getSkillHandler();
             IRefinementAccess refinementHandler = VampirePlayer.get(player).getRefinementHandler();
-            if (skillHandler.isSkillEnabled(VampireSkills.SWORD_FINISHER) && !(target instanceof Player) || ModConfig.balance().vsSwordFinisherOnPlayer.get()) {
+            if (skillHandler.isSkillEnabled(VampireSkills.FINISHER) && !(target instanceof Player) || ModConfig.balance().vsSwordFinisherOnPlayer.get()) {
                 relTh = ModConfig.balance().vsSwordFinisherMaxHealth.get() * (refinementHandler.isRefinementEquipped(ModRefinements.SWORD_FINISHER) ? ModConfig.balance().vrSwordFinisherThresholdMod.get() : 1d);
             }
-            List<IItemWithTier.Tier> hunterCoatArmor = Arrays.stream(EquipmentSlot.values()).filter(EquipmentSlot::isArmor).map(target::getItemBySlot).filter(s -> s.getItem() instanceof HunterCoatItem).map(s -> ((HunterCoatItem) s.getItem()).getVampirismTier()).toList();
+            List<IItemWithTier.Tier> hunterCoatArmor = Arrays.stream(EquipmentSlot.values()).filter(EquipmentSlot::isArmor).map(target::getItemBySlot).filter(s -> s.getItem() instanceof HunterCoatItem).map(s -> ((HunterCoatItem) s.getItem()).getTier()).toList();
             if (hunterCoatArmor.size() == 4) {
                 var level = hunterCoatArmor.stream().min(Comparator.comparingInt(IItemWithTier.Tier::ordinal)).orElse(IItemWithTier.Tier.NORMAL);
                 relTh *= (1- switch (level) {
@@ -228,6 +266,17 @@ public abstract class VampireSwordItem extends VampirismSwordItem implements IIt
      */
     public void setTrained(ItemStack stack, LivingEntity player, float value) {
         stack.set(ModDataComponents.VAMPIRE_SWORD, stack.getOrDefault(ModDataComponents.VAMPIRE_SWORD, SwordTraining.EMPTY).addTraining(player.getUUID(), value));
+    }
+
+    public static ItemStack createTrainedAndChargedClient(ItemLike item, int purity) {
+        ItemStack stack = PureLevel.pureBlood(item, purity);
+        stack.set(ModDataComponents.BLOOD_CHARGED, new BloodCharged(1.0f));
+        Player player = FactionsMod.proxy.getClientPlayer();
+        if (player != null) {
+            stack.set(ModDataComponents.VAMPIRE_SWORD, new SwordTraining(Map.of(player.getUUID(), 1.0f)));
+        }
+
+        return stack;
     }
 
     /**

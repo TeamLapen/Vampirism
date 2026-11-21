@@ -4,6 +4,7 @@ import de.teamlapen.vampirism.common.world.blockentity.AltarInfusionBlockEntity;
 import de.teamlapen.vampirism.common.world.entity.minion.HunterMinionEntity;
 import de.teamlapen.vampirism.common.world.entity.minion.VampireMinionEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -64,16 +65,16 @@ public interface IProxy {
 
     }
 
-    default void displayVampireMinionAppearanceScreen(VampireMinionEntity entity) {
+    default void displayVampireMinionAppearanceScreen(VampireMinionEntity entity, Runnable back) {
     }
 
-    default void displayVampireMinionStatsaScreen(VampireMinionEntity entity) {
+    default void displayVampireMinionStatsScreen(VampireMinionEntity entity, Runnable back) {
     }
 
-    default void displayHunterMinionAppearanceScreen(HunterMinionEntity entity) {
+    default void displayHunterMinionAppearanceScreen(HunterMinionEntity entity, Runnable back) {
     }
 
-    default void displayHunterMinionStatsScreen(HunterMinionEntity entity) {
+    default void displayHunterMinionStatsScreen(HunterMinionEntity entity, Runnable back) {
 
     }
 
@@ -91,4 +92,6 @@ public interface IProxy {
     default String getActiveLanguageName(){
         return "English";
     }
+
+    RegistryAccess registryAccess();
 }

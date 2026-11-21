@@ -2,33 +2,33 @@ package de.teamlapen.vampirism.common.world.entity.vampire;
 
 import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.IFactionPredicate;
-import de.teamlapen.faction.api.factions.skills.ISkillPlayer;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
 import de.teamlapen.faction.api.world.entities.IEntityLeader;
 import de.teamlapen.faction.common.core.FactionDataComponents;
 import de.teamlapen.faction.common.core.FactionMinionTasks;
 import de.teamlapen.faction.common.factions.FactionPlayerHandler;
+import de.teamlapen.faction.common.factions.minions.MinionData;
 import de.teamlapen.faction.common.factions.minions.MinionWorldData;
 import de.teamlapen.faction.common.util.SpawnUtil;
 import de.teamlapen.faction.common.world.effects.FactionBadOmenMobEffect;
+import de.teamlapen.faction.common.world.entities.goals.AttackVillageGoal;
+import de.teamlapen.faction.common.world.entities.goals.DefendVillageGoal;
 import de.teamlapen.faction.common.world.entities.goals.LookAtClosestVisibleGoal;
-import de.teamlapen.vampirism.api.difficulty.Difficulty;
+import de.teamlapen.library.api.difficulty.Difficulty;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
-import de.teamlapen.vampirism.api.util.VampirismEventFactory;
+import de.teamlapen.vampirism.common.events.VampirismEventFactory;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDrinkBloodContext;
-import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampirePlayer;
 import de.teamlapen.vampirism.api.world.entity.vampire.IBasicVampire;
-import de.teamlapen.vampirism.client.renderer.entities.state.AvatarLikeRenderState;
+import de.teamlapen.library.client.renderer.entities.state.AvatarLikeRenderState;
 import de.teamlapen.vampirism.common.config.BalanceMobProps;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.*;
 import de.teamlapen.vampirism.common.util.UtilLib;
-import de.teamlapen.vampirism.common.util.VampireVillage;
 import de.teamlapen.vampirism.common.world.entity.IEntityFollower;
 import de.teamlapen.vampirism.common.world.entity.ai.goals.*;
 import de.teamlapen.vampirism.common.world.entity.hunter.HunterBaseEntity;
 import de.teamlapen.vampirism.common.world.entity.minion.VampireMinionEntity;
-import de.teamlapen.vampirism.common.world.entity.player.vampire.skills.VampireSkills;
+import de.teamlapen.vampirism.common.world.entity.player.vampire.VampirePlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -154,7 +154,8 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
         FactionPlayerHandler.get(player).getPlayerLord().filter(x -> x.getMaxMinions() > 0).filter(x -> IFaction.is(x.getFaction(), getFaction())).ifPresentOrElse(lord -> {
             MinionWorldData.getData(player.level()).map(w -> w.getOrCreateController(lord)).ifPresent(controller -> {
                 if (controller.hasFreeMinionSlot()) {
-                    VampireMinionEntity.VampireMinionData data = new VampireMinionEntity.VampireMinionData(lord, this);
+                    MinionData data = (MinionData) ModFactions.VAMPIRE_MINION.get().createData(VampirePlayer.get(player), ModFactions.VAMPIRE_MINION.get());
+                    data.set(FactionDataComponents.MINION_SKIN, getEntityTextureType());
                     TagValueOutput withContext = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, lord.registryAccess());
                     this.serializeAttachments(withContext);
                     data.updateEntityCaps(withContext.buildResult());
@@ -168,7 +169,7 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
                     minion.claimMinionSlot(id, controller);
                     minion.copyPosition(this);
                     minion.markAsConverted();
-                    controller.activateTask(0, FactionMinionTasks.STAY.get());
+                    controller.activateTask(0, FactionMinionTasks.STAY);
                     SpawnUtil.replaceEntity(this, minion);
                 } else {
                     LOGGER.warn("No free slot");
@@ -201,7 +202,7 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T extends LivingEntity & IEntityLeader> T getLeader() {
+    public <T extends LivingEntity & IEntityLeader> @Nullable T getLeader() {
         return (T) this.advancedLeader;
     }
 
@@ -448,8 +449,8 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
         this.targetSelector.addGoal(3, new VampireHurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(4, new AttackVillageGoal<>(this));
         this.targetSelector.addGoal(4, new DefendVillageGoal<>(this));//Should automatically be mutually exclusive with  attack village
-        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false, IFactionPredicate.builder(getFaction()).onlyPlayer().build()));
-        this.targetSelector.addGoal(6, new NearestAttackableTargetGoal<>(this, PathfinderMob.class, 5, true, false, IFactionPredicate.builder(getFaction()).notNeutral().onlyNonPlayers().build()));
+        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false, IFactionPredicate.defaultTargets(getFaction()).onlyPlayer().build()));
+        this.targetSelector.addGoal(6, new NearestAttackableTargetGoal<>(this, PathfinderMob.class, 5, true, false, IFactionPredicate.defaultTargets(getFaction()).notNeutral().onlyNonPlayers().build()));
         this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, PatrollingMonster.class, 5, true, true, (living, level) -> UtilLib.isInsideStructure(living, StructureTags.VILLAGE)));
         this.targetSelector.addGoal(8, new DefendLeaderGoal<>(this));
     }

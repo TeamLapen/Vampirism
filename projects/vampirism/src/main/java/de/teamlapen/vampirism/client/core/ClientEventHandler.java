@@ -7,7 +7,7 @@ import de.teamlapen.vampirism.common.network.packets.server.ServerboundReadLecte
 import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.tags.ModItemTags;
 import de.teamlapen.vampirism.common.util.Helper;
-import de.teamlapen.vampirism.common.world.entity.player.LevelAttributeModifier;
+import de.teamlapen.faction.common.world.entities.player.LevelAttributeModifier;
 import de.teamlapen.vampirism.common.world.items.component.AppliedOilContent;
 import de.teamlapen.vampirism.common.world.potions.BasePotion;
 import net.minecraft.ChatFormatting;
@@ -63,6 +63,7 @@ public class ClientEventHandler {
     public void onFovOffsetUpdate(@NotNull ComputeFovModifierEvent event) {
         if (!ModConfig.client().correctVampireFOV.get() && Helper.isVampire(event.getPlayer())) {
             AttributeInstance speed = event.getPlayer().getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed == null) return;
             AttributeModifier vampirespeed = speed.getModifier(LevelAttributeModifier.ID);
             if (vampirespeed == null) {
                 return;
@@ -78,7 +79,7 @@ public class ClientEventHandler {
         List<Component> tooltip = event.getToolTip();
         Player player = event.getEntity();
 
-        AppliedOilContent.addTooltipIfExist(player, stack, tooltip, event.getFlags());
+        AppliedOilContent.addTooltipIfExist(player, stack, event.getContext(), tooltip, event.getFlags());
 
         ItemStackTemplate containedProjectiles = stack.get(ModDataComponents.CONTAINED_PROJECTILES.get());
         if (containedProjectiles != null) {

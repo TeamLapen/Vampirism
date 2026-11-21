@@ -2,11 +2,13 @@ package de.teamlapen.faction.client.gui.screens;
 
 import de.teamlapen.faction.FactionsMod;
 import de.teamlapen.faction.api.util.FIdentifier;
+import de.teamlapen.faction.api.world.entities.minion.IMinionData;
+import de.teamlapen.faction.client.IMinecraftAccessor;
 import de.teamlapen.faction.client.gui.screens.taskboard.SeparatorWidget;
 import de.teamlapen.faction.common.core.FactionItems;
 import de.teamlapen.faction.common.factions.minions.MinionData;
 import de.teamlapen.faction.common.factions.minions.MinionEntity;
-import de.teamlapen.faction.common.factions.minions.stats.MinionStat;
+import de.teamlapen.faction.api.world.entities.minion.MinionStat;
 import de.teamlapen.faction.common.network.packets.server.ServerboundResetMinionStatPacket;
 import de.teamlapen.faction.common.network.packets.server.ServerboundUpgradeMinionStatPacket;
 import de.teamlapen.faction.common.world.inventory.InventoryHelper;
@@ -14,10 +16,12 @@ import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
@@ -25,10 +29,9 @@ import org.jetbrains.annotations.UnknownNullability;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 
-public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEntity<T>> extends Screen {
+public class MinionStatsScreen<Q extends MinionEntity> extends Screen implements IMinecraftAccessor {
 
     private static final Identifier BACKGROUND = FIdentifier.mod("background/default");
     protected static final WidgetSprites RESET = new WidgetSprites(FIdentifier.mod("widget/reset"), FIdentifier.mod("widget/reset_disabled"), FIdentifier.mod("widget/reset_highlighted"));
@@ -38,7 +41,7 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
     @Nullable
     protected final ILastScreenProvider backScreen;
     private Button reset;
-    protected T minionData;
+    protected IMinionData minionData;
 
     private final GridLayout layout = new GridLayout();
     @UnknownNullability
@@ -49,7 +52,7 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
     private StringWidget skillPointWidget;
     private final List<StatRow> statRows = new ArrayList<>();
 
-    protected MinionStatsScreen(Q entity, @Nullable ILastScreenProvider backScreen) {
+    public MinionStatsScreen(Q entity, @Nullable ILastScreenProvider backScreen) {
         super(Component.translatable("gui.factionapi.minion.stats"));
         this.entity = entity;
         this.minionData = entity.getMinionData().orElseThrow();
@@ -58,13 +61,23 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
     }
 
 
-    protected abstract void initStatRows();
+    protected void initStatRows() {
+        for (MinionStat minionStat : this.minionData.getMinionEntry().minionStats()) {
+            addStatRow(minionStat);
+        }
+    }
 
-    protected abstract int getRemainingStatPoints();
+    protected int getRemainingStatPoints() {
+        return this.minionData.getRemainingStatPoints();
+    }
 
-    protected abstract int getLevel();
+    protected int getLevel() {
+        return this.minionData.getLevel();
+    }
 
-    protected abstract int getMaxLevel();
+    protected int getMaxLevel() {
+        return this.minionData.getMaxLevel();
+    }
 
     protected void updateStats() {
         this.statRows.forEach(row -> row.update(this.entity, this.minionData));
@@ -77,7 +90,7 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
         updateStats();
     }
 
-    protected void addStatRow(MinionStat<T> stat) {
+    protected void addStatRow(MinionStat stat) {
         this.statRows.add(new StatRow(this.entity, this.minionData, stat));
     }
 
@@ -101,7 +114,7 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
                 .spacing(10);
 
         layout.addChild(new StringWidget(this.title, this.font),0,0);
-        this.reset = layout.addChild(new ImageButton(18,18, RESET, s -> {
+        this.reset = layout.addChild(new ImageButton(18,18, RESET, _ -> {
             FactionsMod.proxy.sendToServer(new ServerboundResetMinionStatPacket(entity.getId()));
             getOblivionPotion().ifPresent(stack -> stack.shrink(1));//server syncs after the screen is closed
         }, Component.translatable("gui.factionapi.minion_screen.reset_stats")) {
@@ -131,7 +144,7 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
         GridLayout buttonsLayout = layout.addChild(new GridLayout(),2,0,1,2, layout.newCellSettings().alignHorizontallyCenter());
         buttonsLayout.columnSpacing(20);
         buttonsLayout.addChild(new ExtendedButton(0,0, 80, 20,  Component.translatable("gui.back"), x -> {
-            if (this.minecraft != null && this.backScreen != null) {
+            if (this.backScreen != null) {
                 this.backScreen.returnToLastScreen();
             }
         }), 0, 0, buttonsLayout.newCellSettings().alignHorizontallyCenter());
@@ -153,14 +166,14 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
     }
 
     private @NotNull Optional<ItemStack> getOblivionPotion() {
-        return Optional.ofNullable(entity.getMinionData().flatMap(data -> Optional.ofNullable(InventoryHelper.getFirst(data.getInventory(), FactionItems.OBLIVION_POTION.get()))).orElse(InventoryHelper.getFirst(this.minecraft.player.getInventory(), FactionItems.OBLIVION_POTION.get())));
+        return Optional.ofNullable(entity.getMinionData().flatMap(data -> Optional.ofNullable(InventoryHelper.getFirst(data.getInventory(), FactionItems.OBLIVION_POTION.get()))).orElse(InventoryHelper.getFirst(player().getInventory(), FactionItems.OBLIVION_POTION.get())));
     }
 
     private void createStatRow(GridLayout layout, int row, StatRow statRow) {
         layout.addChild(new StringWidget(statRow.name, font), row, 0);
         var value = layout.addChild(new StringWidget(Component.empty(), font), row, 1);
         var level = layout.addChild(new StringWidget(Component.empty(), font), row, 2);
-        var button = layout.addChild(new ImageButton(18,18, ADD, s -> updateStat(statRow), Component.empty()) {
+        var button = layout.addChild(new ImageButton(18,18, ADD, _ -> updateStat(statRow), Component.empty()) {
             @Override
             public boolean shouldTakeFocusAfterInteraction() {
                 return false;
@@ -178,20 +191,20 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
 
         private final Component name;
         @NotNull
-        private final MinionStat<?> stat;
+        private final MinionStat stat;
         private final int totalLevels;
         private String value = "";
         private int currentLevel;
         @Nullable
         private Runnable onChange;
 
-        public StatRow(MinionEntity<?> entity, MinionData data, MinionStat<?> stat) {
+        public StatRow(MinionEntity entity, IMinionData data, MinionStat stat) {
             this.totalLevels = stat.getMaxLevel();
             this.name = stat.getDescription();
             this.stat = stat;
         }
 
-        public Identifier id() {
+        public DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> id() {
             return this.stat.getIdentifier();
         }
 
@@ -203,7 +216,7 @@ public abstract class MinionStatsScreen<T extends MinionData, Q extends MinionEn
             this.onChange = onChange;
         }
 
-        public void update(MinionEntity<?> entity, MinionData data) {
+        public void update(MinionEntity entity, IMinionData data) {
             this.value = this.stat.currentValue(entity, data);
             this.currentLevel = this.stat.currentLevel(data);
             if (onChange != null) {

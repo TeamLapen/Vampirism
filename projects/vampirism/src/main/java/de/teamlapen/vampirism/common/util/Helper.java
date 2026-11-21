@@ -6,7 +6,7 @@ import de.teamlapen.faction.api.factions.skills.ISkill;
 import de.teamlapen.faction.api.factions.skills.ISkillHandler;
 import de.teamlapen.faction.api.world.entities.player.IFactionPlayer;
 import de.teamlapen.faction.common.factions.FactionPlayerHandler;
-import de.teamlapen.vampirism.api.EnumStrength;
+import de.teamlapen.library.api.world.EnumStrength;
 import de.teamlapen.vampirism.api.VampirismApi;
 import de.teamlapen.vampirism.api.world.entity.hunter.IHunterMob;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampirePlayer;
@@ -57,18 +57,8 @@ public class Helper {
 
 
     /**
-     * Checks if the entity can get sundamage at its current position.
-     * It is recommended to cache the value for a few ticks.
-     */
-    public static boolean gettingSunDamage(LivingEntity entity, LevelAccessor world) {
-        if (entity instanceof Player && entity.isSpectator()) return false;
-        if (entity.hasEffect(ModEffects.AURA_OF_DARKNESS)) return false;
-        return world instanceof Level level && hasLevelSunDamage(level, entity.blockPosition()) && !entity.isInRain() && VampirismApi.services().sunDamageRegistry().hasSunDamage(world, entity.blockPosition());
-    }
-
-    /**
      * Checks if the entity is currently being burned by the sun.
-     * Unlike {@link #gettingSunDamage(LivingEntity, LevelAccessor)}, this uses the cached state of the vampire itself and
+     * Unlike {@link de.teamlapen.vampirism.common.world.entity.SundamageRegistry#isGettingSundamage(LivingEntity, LevelAccessor)}, this uses the cached state of the vampire itself and
      * respects the safe period players get before they start taking damage.
      */
     public static boolean isBurningInSun(LivingEntity entity) {
@@ -80,8 +70,8 @@ public class Helper {
 
     public static boolean hasLevelSunDamage(Level level, BlockPos pos) {
         return level.dimensionType().hasSkyLight()
-                && level.environmentAttributes().getValue(ModEnvironmentAttributes.SUN_DAMAGE.get(), pos)
-                && isDay( level, pos);
+                && isDay(level, pos)
+                && level.environmentAttributes().getValue(ModEnvironmentAttributes.SUN_DAMAGE.get(), pos);
     }
 
     public static boolean isDay(LevelAccessor level, BlockPos pos) {

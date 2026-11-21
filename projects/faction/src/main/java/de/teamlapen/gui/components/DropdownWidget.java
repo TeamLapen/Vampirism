@@ -36,7 +36,7 @@ public class DropdownWidget<TData> extends AbstractWidget implements IRenderLast
     private final BiConsumer<TData, Boolean> onHover;
 
     private boolean expanded = false;
-    private int selectedIndex = 0;
+    private int selectedIndex;
     private int hoveredIndex = -1;
     private int scrollOffset = 0;
 
@@ -234,7 +234,9 @@ public class DropdownWidget<TData> extends AbstractWidget implements IRenderLast
 
             if (mouseX >= this.getX() && mouseX < this.getX() + this.getWidth()
                     && mouseY >= listY && mouseY < listY + listHeight) {
-                scrollOffset = Math.max(0, Math.min(entries.size() - maxVisibleItems, scrollOffset - (int) scrollY));
+                // scroll at least one entry per event, fractional deltas (e.g. touchpads) would otherwise truncate to 0
+                int delta = (int) Math.signum(scrollY) * Math.max(1, (int) Math.abs(scrollY));
+                scrollOffset = Math.max(0, Math.min(entries.size() - maxVisibleItems, scrollOffset - delta));
                 return true;
             }
         }

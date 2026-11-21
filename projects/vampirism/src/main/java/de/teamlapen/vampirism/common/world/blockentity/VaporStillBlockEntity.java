@@ -81,6 +81,7 @@ public class VaporStillBlockEntity extends BaseContainerBlockEntity implements W
     private int fuel;
     private Item ingredientID = Items.AIR;
     private Item extraIngredientID = Items.AIR;
+    private int maxBrewTime = 0;
 
     protected final ContainerData syncedProperties = new ContainerData() {
         @Override
@@ -88,7 +89,7 @@ public class VaporStillBlockEntity extends BaseContainerBlockEntity implements W
             return switch (index) {
                 case 0 -> brewTime;
                 case 1 -> fuel;
-                case 2 -> getMaxBrewTime();
+                case 2 -> maxBrewTime;
                 default -> 0;
             };
         }
@@ -155,7 +156,8 @@ public class VaporStillBlockEntity extends BaseContainerBlockEntity implements W
             }
         }
 
-        boolean canBrew  = blockEntity.canBrew();
+        var brewData  = blockEntity.canBrew();
+        boolean canBrew = brewData != null;
         boolean isBrewing = blockEntity.brewTime > 0;
 
         if (isBrewing) {
@@ -170,7 +172,7 @@ public class VaporStillBlockEntity extends BaseContainerBlockEntity implements W
             }
         } else if (canBrew && blockEntity.fuel > 0) {
             blockEntity.fuel--;
-            blockEntity.brewTime = blockEntity.getMaxBrewTime();
+            blockEntity.brewTime = blockEntity.maxBrewTime = blockEntity.getMaxBrewTime() * (brewData.efficient() ? 2 : 1);
             blockEntity.ingredientID = blockEntity.brewingItemStacks.get(2).getItem();
             blockEntity.extraIngredientID = blockEntity.brewingItemStacks.get(1).getItem();
             blockEntity.setChanged();
@@ -362,9 +364,10 @@ public class VaporStillBlockEntity extends BaseContainerBlockEntity implements W
         return stack;
     }
 
-    private boolean canBrew() {
+    @Nullable
+    private IExtendedBrewingRecipeRegistry.BrewingData canBrew() {
         ItemStack ingredient = this.brewingItemStacks.get(2);
-        if (ingredient.isEmpty()) return false;
+        if (ingredient.isEmpty()) return null;
         ItemStack extraIngredient = this.brewingItemStacks.get(1);
         int[] outputSlots = this.config.multiTaskBrewing ? OUTPUT_SLOTS_EXTENDED : OUTPUT_SLOTS;
         return VampirismApi.services().extendedBrewingRecipeRegistry().canBrew(this.level, this.brewingItemStacks, ingredient, extraIngredient, this.config, outputSlots);
@@ -392,39 +395,43 @@ public class VaporStillBlockEntity extends BaseContainerBlockEntity implements W
         boolean masterBrewing;
         boolean efficientBrewing;
         boolean multiTaskBrewing;
+        boolean ultimateBrewing;
 
         public void deriveFromHunter(IHunterPlayer player) {
             ISkillHandler<IHunterPlayer> skills = player.getSkillHandler();
             durableBrewing = skills.isSkillEnabled(HunterSkills.DURABLE_BREWING) || skills.isSkillEnabled(HunterSkills.CONCENTRATED_DURABLE_BREWING);
             concentratedBrewing = skills.isSkillEnabled(HunterSkills.CONCENTRATED_BREWING) || skills.isSkillEnabled(HunterSkills.CONCENTRATED_DURABLE_BREWING);
             swiftBrewing = skills.isSkillEnabled(HunterSkills.SWIFT_BREWING);
-            masterBrewing = skills.isSkillEnabled(HunterSkills.MASTER_BREWER);
+            masterBrewing = skills.isSkillEnabled(HunterSkills.FORGOTTEN_FORMULARY);
             efficientBrewing = skills.isSkillEnabled(HunterSkills.EFFICIENT_BREWING);
             multiTaskBrewing = skills.isSkillEnabled(HunterSkills.MULTITASK_BREWING);
+            ultimateBrewing = skills.isSkillEnabled(HunterSkills.ULTIMATE_BREWER);
         }
 
         public void fromByte(byte d) {
-            durableBrewing = (d & 0b000001) != 0;
-            concentratedBrewing = (d & 0b000010) != 0;
-            swiftBrewing = (d & 0b000100) != 0;
-            masterBrewing = (d & 0b001000) != 0;
-            efficientBrewing = (d & 0b010000) != 0;
-            multiTaskBrewing = (d & 0b100000) != 0;
+            durableBrewing = (d & 0b0000001) != 0;
+            concentratedBrewing = (d & 0b0000010) != 0;
+            swiftBrewing = (d & 0b0000100) != 0;
+            masterBrewing = (d & 0b0001000) != 0;
+            efficientBrewing = (d & 0b0010000) != 0;
+            multiTaskBrewing = (d & 0b0100000) != 0;
+            ultimateBrewing = (d & 0b1000000) != 0;
         }
 
         public byte toByte() {
             byte d = 0;
-            if (durableBrewing) d |= 0b000001;
-            if (concentratedBrewing) d |= 0b000010;
-            if (swiftBrewing) d |= 0b000100;
-            if (masterBrewing) d |= 0b001000;
-            if (efficientBrewing) d |= 0b010000;
-            if (multiTaskBrewing) d |= 0b100000;
+            if (durableBrewing) d |= 0b0000001;
+            if (concentratedBrewing) d |= 0b0000010;
+            if (swiftBrewing) d |= 0b0000100;
+            if (masterBrewing) d |= 0b0001000;
+            if (efficientBrewing) d |= 0b0010000;
+            if (multiTaskBrewing) d |= 0b0100000;
+            if (ultimateBrewing) d |= 0b1000000;
             return d;
         }
 
         public void reset() {
-            durableBrewing = concentratedBrewing = swiftBrewing = masterBrewing  = efficientBrewing = multiTaskBrewing = false;
+            durableBrewing = concentratedBrewing = swiftBrewing = masterBrewing  = efficientBrewing = multiTaskBrewing = ultimateBrewing = false;
         }
 
         @Override
@@ -455,6 +462,11 @@ public class VaporStillBlockEntity extends BaseContainerBlockEntity implements W
         @Override
         public boolean hasSwiftBrewing() {
             return swiftBrewing;
+        }
+
+        @Override
+        public boolean hasUltimateBrewing() {
+            return ultimateBrewing;
         }
     }
 }

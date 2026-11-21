@@ -18,6 +18,7 @@ public class ModRegistryManager {
         FactionEntities.register(bus);
         FactionItems.register(bus);
         FactionMenus.register(bus);
+        FactionMinionTaskCategories.register(bus);
         FactionMinionTasks.register(bus);
         FactionParticles.register(bus);
         FactionSounds.register(bus);
@@ -25,9 +26,13 @@ public class ModRegistryManager {
         FactionTasks.register(bus);
         FactionCommands.register(bus);
         FactionAttachments.register(bus);
+        FactionActions.register(bus);
         FactionSkills.register(bus);
         FactionSkillPointProvider.register(bus);
         FactionConsumer.register(bus);
+        FactionLootContextParamSets.register();
+        FactionAttributes.register(bus);
+        FactionLoot.register(bus);
 
         registerModEventHandler(bus);
     }

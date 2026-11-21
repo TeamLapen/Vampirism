@@ -4,15 +4,15 @@ import de.teamlapen.faction.common.factions.minions.MinionEntity;
 import de.teamlapen.faction.common.util.TotemHelper;
 import de.teamlapen.faction.common.world.blockentity.TotemBlockEntity;
 import de.teamlapen.vampirism.api.VEnums;
-import de.teamlapen.vampirism.api.difficulty.Difficulty;
-import de.teamlapen.vampirism.api.difficulty.IAdjustableLevel;
+import de.teamlapen.library.api.difficulty.Difficulty;
+import de.teamlapen.library.api.difficulty.IAdjustableLevel;
 import de.teamlapen.vampirism.api.world.entity.IExtendedCreatureVampirism;
 import de.teamlapen.vampirism.api.world.items.oil.IWeaponOil;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.*;
 import de.teamlapen.vampirism.common.tags.ModBlockTags;
 import de.teamlapen.vampirism.common.tags.ModDamageTypeTags;
-import de.teamlapen.vampirism.common.util.DifficultyCalculator;
+import de.teamlapen.library.common.difficulty.DifficultyCalculator;
 import de.teamlapen.vampirism.common.util.Helper;
 import de.teamlapen.vampirism.common.util.OilUtils;
 import de.teamlapen.vampirism.common.world.entity.ai.goals.AvoidBlockGoal;
@@ -24,6 +24,7 @@ import de.teamlapen.vampirism.common.world.items.HunterAxeItem;
 import de.teamlapen.vampirism.common.world.items.VampireSwordItem;
 import de.teamlapen.vampirism.common.world.items.crossbow.HunterCrossbowItem;
 import de.teamlapen.vampirism.common.world.items.oil.EvasionOil;
+import de.teamlapen.vampirism.data.ModDataPacks;
 import de.teamlapen.vampirism.misc.extension.INearestTargetGoal;
 import de.teamlapen.vampirism.misc.mixin.accessor.NearestAttackableTargetGoalAccessor;
 import it.unimi.dsi.fastutil.objects.Object2BooleanArrayMap;
@@ -34,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -213,11 +215,18 @@ public class ModEntityEventHandler {
     }
 
     @SubscribeEvent
+    public void checkUndeadVampireEffect(MobEffectEvent.Applicable event) {
+        if (event.getEffectSource() instanceof Player player && ModDataPacks.isEnabled(ModDataPacks.UNDEAD_VAMPIRES) && Helper.isVampire(player) && (event.getEffectInstance().is(MobEffects.REGENERATION) || event.getEffectInstance().is(MobEffects.POISON))) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
+    @SubscribeEvent
     public void onEntityVisibilityCheck(LivingEvent.LivingVisibilityEvent event) {
         if (event.getEntity() instanceof Player player) {
             HunterPlayer hunter = HunterPlayer.get(player);
             if (hunter.isDisguised()) {
-                event.modifyVisibility((hunter.getSpecialAttributes().fullHunterCoat != null ? 0.5 : 1) * ModConfig.balance().haDisguiseVisibilityMod.get());
+                event.modifyVisibility((hunter.getSpecialAttributes().fullHunterCoat != null ? 0.5 : 1) * ModConfig.balance().haCamouflageVisibilityMod.get());
             }
         }
     }
@@ -232,7 +241,7 @@ public class ModEntityEventHandler {
                     event.setResultStack(new ItemStack(Items.GLASS_BOTTLE));
                     return;
                 }
-                ((MinionEntity<?>) event.getEntity()).getInventory().ifPresent(inv -> inv.addItemStack(new ItemStack(Items.GLASS_BOTTLE)));
+                ((MinionEntity) event.getEntity()).getInventory().ifPresent(inv -> inv.addItemStack(new ItemStack(Items.GLASS_BOTTLE)));
             }
         }
     }
@@ -292,9 +301,9 @@ public class ModEntityEventHandler {
             });
             if (Helper.isHunter(player) && Helper.isVampire(event.getEntity())) {
                 Item item = stack.getItem();
-                if (item instanceof HunterAxeItem && HunterPlayer.get(player).getSkillHandler().isSkillEnabled(HunterSkills.AXE2)) {
+                if (item instanceof HunterAxeItem && HunterPlayer.get(player).getSkillHandler().isSkillEnabled(HunterSkills.HOW_TO_ACTUALLY_USE_AXE)) {
                     event.getEntity().addEffect(new MobEffectInstance(ModEffects.BLEEDING, 20, 0, false, false, true));
-                } else if (item == ModItems.STAKE.get() && HunterPlayer.get(player).getSkillHandler().isSkillEnabled(HunterSkills.STAKE2)) {
+                } else if (item == ModItems.STAKE.get() && HunterPlayer.get(player).getSkillHandler().isSkillEnabled(HunterSkills.HOW_TO_ACTUALLY_USE_STAKE)) {
                     event.getEntity().addEffect(new MobEffectInstance(ModEffects.BLEEDING, 40, 0, false, false, true));
                 }
             }
@@ -321,6 +330,20 @@ public class ModEntityEventHandler {
         if (exposed != null) {
             float multiplier = 1.0f + (float) ModConfig.balance().efExposedPerLevelMultiplier.getAsDouble() * (exposed.getAmplifier() + 1);
             event.setAmount(event.getAmount() * multiplier);
+        }
+    }
+
+    @SubscribeEvent
+    public void onChangeTarget(LivingChangeTargetEvent event) {
+        if (event.getNewAboutToBeSetTarget() != null && event.getEntity().hasEffect(ModEffects.DISORIENTATION)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onDisorientedDamage(LivingIncomingDamageEvent event) {
+        if (!event.getSource().is(ModDamageTypeTags.KEEPS_DISORIENTATION) && event.getEntity().hasEffect(ModEffects.DISORIENTATION)) {
+            event.getEntity().removeEffect(ModEffects.DISORIENTATION);
         }
     }
 }
