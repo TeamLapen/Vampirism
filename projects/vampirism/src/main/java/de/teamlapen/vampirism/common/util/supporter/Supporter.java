@@ -93,18 +93,23 @@ public record Supporter(Identifier faction, Component name, String player, Map<S
         }
     }
 
-    public record Member(String id, Optional<Component> name, Optional<String> parent, boolean lostHistory) {
+    /**
+     * @param face sprite below {@code vampirism:heritage/face/} shown for members that are not supporters. Without it the member is shown as unknown.
+     */
+    public record Member(String id, Optional<Component> name, Optional<String> parent, boolean lostHistory, Optional<String> face) {
         public static final Codec<Member> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("id").forGetter(Member::id),
                 ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(Member::name),
                 Codec.STRING.optionalFieldOf("parent").forGetter(Member::parent),
-                Codec.BOOL.optionalFieldOf("lost_history", false).forGetter(Member::lostHistory)
+                Codec.BOOL.optionalFieldOf("lost_history", false).forGetter(Member::lostHistory),
+                Codec.STRING.optionalFieldOf("face").forGetter(Member::face)
         ).apply(instance, Member::new));
         public static final StreamCodec<RegistryFriendlyByteBuf, Member> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Member::id,
                 ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), Member::name,
                 ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), Member::parent,
                 ByteBufCodecs.BOOL, Member::lostHistory,
+                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), Member::face,
                 Member::new
         );
 
@@ -112,6 +117,11 @@ public record Supporter(Identifier faction, Component name, String player, Map<S
             if (id.isBlank()) {
                 throw new IllegalArgumentException("Heritage member id cannot be blank");
             }
+            face.ifPresent(path -> {
+                if (path.isBlank() || !Identifier.isValidPath(path)) {
+                    throw new IllegalArgumentException("Heritage member " + id + " has an invalid face " + path);
+                }
+            });
         }
     }
 }

@@ -4,6 +4,7 @@ import de.teamlapen.faction.api.util.FIdentifier;
 import de.teamlapen.faction.client.gui.GuiRenderer;
 import de.teamlapen.faction.client.gui.screens.ILastScreenProvider;
 import de.teamlapen.vampirism.VampirismMod;
+import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.client.VampirismModClient;
 import de.teamlapen.vampirism.common.network.packets.client.ClientboundHeritagePacket;
@@ -391,10 +392,12 @@ public class HeritageScreen extends Screen {
         @Nullable Identifier skinTexture = this.getSkinTexture(node);
 
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, node.frame, left, node.y, NODE_SIZE, NODE_SIZE);
-        if (skinTexture == null) {
-            ((IGuiGraphicsExtractor) graphics).vampirism$centeredText(this.font, Component.literal("?"), node.x, node.y + 9, 0xff000000, false);
-        } else {
+        if (skinTexture != null) {
             this.drawFace(graphics, skinTexture, left + 5, node.y + 5);
+        } else if (node.face != null) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, node.face, left + 5, node.y + 5, 16, 16);
+        } else {
+            ((IGuiGraphicsExtractor) graphics).vampirism$centeredText(this.font, Component.literal("?"), node.x, node.y + 9, 0xff000000, false);
         }
     }
 
@@ -496,7 +499,7 @@ public class HeritageScreen extends Screen {
         this.heritage.staticMembers().stream()
                 .sorted(Comparator.comparing(ClientboundHeritagePacket.StaticMember::name, String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(ClientboundHeritagePacket.StaticMember::id))
-                .forEach(member -> staticNodesById.put(member.id(), new Node(null, member.id(), member.name(), null, member.parentId(), member.lostHistory())));
+                .forEach(member -> staticNodesById.put(member.id(), new Node(null, member.id(), member.name(), null, member.parentId(), member.lostHistory(), faceSprite(member.face()), false)));
 
         Map<UUID, Node> playerNodesById = new HashMap<>();
         this.heritage.members().stream()
@@ -643,6 +646,7 @@ public class HeritageScreen extends Screen {
         private final @Nullable UUID parentPlayerId;
         private final @Nullable String parentStaticId;
         private final boolean lostHistory;
+        private final @Nullable Identifier face;
         private final boolean lostHistoryNode;
         private final List<Node> children = new ArrayList<>();
         private final Identifier frame = HERITAGE_FRAMES.get(RANDOM.nextInt(HERITAGE_FRAMES.size()));
@@ -651,21 +655,22 @@ public class HeritageScreen extends Screen {
         private int y;
 
         private Node(@Nullable UUID playerId, @Nullable String staticId, String name, @Nullable UUID parentPlayerId, @Nullable String parentStaticId, boolean lostHistory) {
-            this(playerId, staticId, name, parentPlayerId, parentStaticId, lostHistory, false);
+            this(playerId, staticId, name, parentPlayerId, parentStaticId, lostHistory, null, false);
         }
 
-        private Node(@Nullable UUID playerId, @Nullable String staticId, String name, @Nullable UUID parentPlayerId, @Nullable String parentStaticId, boolean lostHistory, boolean lostHistoryNode) {
+        private Node(@Nullable UUID playerId, @Nullable String staticId, String name, @Nullable UUID parentPlayerId, @Nullable String parentStaticId, boolean lostHistory, @Nullable Identifier face, boolean lostHistoryNode) {
             this.playerId = playerId;
             this.staticId = staticId;
             this.name = name;
             this.parentPlayerId = parentPlayerId;
             this.parentStaticId = parentStaticId;
             this.lostHistory = lostHistory;
+            this.face = face;
             this.lostHistoryNode = lostHistoryNode;
         }
 
         private static Node lostHistory() {
-            return new Node(null, null, "", null, null, false, true);
+            return new Node(null, null, "", null, null, false, null, true);
         }
 
         private String name() {
@@ -682,6 +687,10 @@ public class HeritageScreen extends Screen {
             return "founder:" + this.name;
         }
 
+    }
+
+    private static @Nullable Identifier faceSprite(@Nullable String face) {
+        return face == null ? null : Identifier.tryBuild(VReference.MODID, "heritage/face/" + face);
     }
 
     private static String toRomanNumeral(int number) {

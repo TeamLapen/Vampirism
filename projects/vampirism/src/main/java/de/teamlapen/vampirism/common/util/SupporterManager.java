@@ -97,7 +97,7 @@ public class SupporterManager {
                     }
 
                     List<PredefinedHeritageMember> members = heritage.members().stream()
-                            .map(member -> new PredefinedHeritageMember(member.id(), resolveHeritageMemberName(member, supportersByPlayer), member.parent().orElse(null), member.lostHistory()))
+                            .map(member -> new PredefinedHeritageMember(member.id(), resolveHeritageMemberName(member, supportersByPlayer), member.parent().orElse(null), member.lostHistory(), resolveHeritageMemberFace(member, supportersByPlayer)))
                             .toList();
                     PredefinedHeritage predefinedHeritage = new PredefinedHeritage(supporter.player(), members);
                     heritagesById.put(supporter.player(), predefinedHeritage);
@@ -148,13 +148,20 @@ public class SupporterManager {
         return supporter.name().getString();
     }
 
+    private static @Nullable String resolveHeritageMemberFace(Supporter.Member member, Map<String, Supporter> supportersByPlayer) {
+        if (member.face().isPresent() && supportersByPlayer.containsKey(member.id())) {
+            throw new IllegalStateException("Heritage member " + member.id() + " must use its supporter skin instead of defining a face");
+        }
+        return member.face().orElse(null);
+    }
+
     public record PredefinedHeritage(String id, List<PredefinedHeritageMember> members) {
         public PredefinedHeritage {
             members = List.copyOf(members);
         }
     }
 
-    public record PredefinedHeritageMember(String id, String name, @Nullable String parentId, boolean lostHistory) {
+    public record PredefinedHeritageMember(String id, String name, @Nullable String parentId, boolean lostHistory, @Nullable String face) {
     }
 
 }

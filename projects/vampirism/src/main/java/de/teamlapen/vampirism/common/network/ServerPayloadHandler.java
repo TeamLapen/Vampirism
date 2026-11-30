@@ -264,7 +264,7 @@ public class ServerPayloadHandler {
                 .toList();
         var staticMembers = predefinedHeritage.stream()
                 .flatMap(heritage -> heritage.members().stream())
-                .map(member -> new ClientboundHeritagePacket.StaticMember(member.id(), member.name(), member.parentId(), member.lostHistory()))
+                .map(member -> new ClientboundHeritagePacket.StaticMember(member.id(), member.name(), member.parentId(), member.lostHistory(), member.face()))
                 .toList();
         String founderName = predefinedHeritage.isPresent() ? null : namedNpc;
         if (founderName != null) {
