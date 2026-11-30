@@ -1,6 +1,7 @@
 package de.teamlapen.vampirism.common.network.packets.client;
 
 import de.teamlapen.vampirism.api.util.VIdentifier;
+import de.teamlapen.vampirism.common.world.heritage.HeritageName;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -24,7 +25,7 @@ public record ClientboundHeritagePacket(@Nullable String founderName, List<Stati
     public static final Type<ClientboundHeritagePacket> TYPE = new Type<>(VIdentifier.mod("heritage"));
     private static final StreamCodec<RegistryFriendlyByteBuf, StaticMember> STATIC_MEMBER_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, StaticMember::id,
-            ByteBufCodecs.STRING_UTF8, StaticMember::name,
+            HeritageName.STREAM_CODEC, StaticMember::name,
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), member -> Optional.ofNullable(member.parentId()),
             ByteBufCodecs.BOOL, StaticMember::lostHistory,
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), member -> Optional.ofNullable(member.face()),
@@ -63,7 +64,7 @@ public record ClientboundHeritagePacket(@Nullable String founderName, List<Stati
         return TYPE;
     }
 
-    public record StaticMember(String id, String name, @Nullable String parentId, boolean lostHistory, @Nullable String face) {
+    public record StaticMember(String id, HeritageName name, @Nullable String parentId, boolean lostHistory, @Nullable String face) {
     }
 
     public record Member(UUID playerId, String playerName, @Nullable UUID parentPlayerId, @Nullable String parentNpcId) {

@@ -8,6 +8,7 @@ import com.mojang.serialization.JsonOps;
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.common.util.supporter.Supporter;
+import de.teamlapen.vampirism.common.world.heritage.HeritageName;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
@@ -134,18 +135,31 @@ public class SupporterManager {
         return Optional.ofNullable(this.heritagesById.get(id));
     }
 
-    private static String resolveHeritageMemberName(Supporter.Member member, Map<String, Supporter> supportersByPlayer) {
+    private static HeritageName resolveHeritageMemberName(Supporter.Member member, Map<String, Supporter> supportersByPlayer) {
         Supporter supporter = supportersByPlayer.get(member.id());
         if (member.name().isPresent()) {
             if (supporter != null) {
                 throw new IllegalStateException("Heritage member " + member.id() + " must use its supporter name instead of defining a duplicate name");
             }
-            return member.name().orElseThrow().getString();
+            return parseHeritageName(member.name().orElseThrow().getString(), "Heritage member " + member.id());
         }
         if (supporter == null) {
             throw new IllegalStateException("Heritage member " + member.id() + " must define a name because it is not a supporter");
         }
-        return supporter.name().getString();
+        return HeritageName.literal(supporter.name().getString());
+    }
+
+    private static HeritageName parseHeritageName(String text, String owner) {
+        HeritageName name;
+        try {
+            name = HeritageName.parse(text);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException(owner + " has an invalid name: " + e.getMessage(), e);
+        }
+        if (name.plain().isBlank()) {
+            throw new IllegalStateException(owner + " has a blank name");
+        }
+        return name;
     }
 
     private static @Nullable String resolveHeritageMemberFace(Supporter.Member member, Map<String, Supporter> supportersByPlayer) {
@@ -161,7 +175,7 @@ public class SupporterManager {
         }
     }
 
-    public record PredefinedHeritageMember(String id, String name, @Nullable String parentId, boolean lostHistory, @Nullable String face) {
+    public record PredefinedHeritageMember(String id, HeritageName name, @Nullable String parentId, boolean lostHistory, @Nullable String face) {
     }
 
 }

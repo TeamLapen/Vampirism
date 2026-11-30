@@ -7,15 +7,19 @@ import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.client.VampirismModClient;
+import de.teamlapen.vampirism.client.gui.components.HeritageNameRenderer;
+import de.teamlapen.vampirism.client.renderer.tooltips.HeritageNameTooltip;
 import de.teamlapen.vampirism.common.network.packets.client.ClientboundHeritagePacket;
 import de.teamlapen.vampirism.common.network.packets.server.ServerboundRequestHeritagePacket;
 import de.teamlapen.vampirism.common.network.packets.server.ServerboundTakeLecternBookPacket;
+import de.teamlapen.vampirism.common.world.heritage.HeritageName;
 import de.teamlapen.vampirism.misc.extension.client.IGuiGraphicsExtractor;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -36,6 +40,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -83,6 +88,8 @@ public class HeritageScreen extends Screen {
     );
     private static final RandomSource RANDOM = RandomSource.create();
     private static final Component TITLE = Component.translatable("gui.vampirism.heritage.title");
+    private static final String TITLE_OF_KEY = "gui.vampirism.heritage.title_of";
+    private static final String TITLE_NAME_PLACEHOLDER = "";
 
     private final ILastScreenProvider backScreen;
     private final @Nullable String targetName;
@@ -114,6 +121,7 @@ public class HeritageScreen extends Screen {
      * Names the founder of the shown heritage, if it has exactly one
      */
     private Component title = TITLE;
+    private @Nullable HeritageName titleName;
 
     public HeritageScreen(ILastScreenProvider backScreen) {
         this(backScreen, null);
@@ -253,7 +261,7 @@ public class HeritageScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         this.extractContents(graphics, mouseX, mouseY);
         GuiRenderer.blit(graphics, WINDOW_LOCATION, this.guiLeft, this.guiTop, SCREEN_WIDTH, SCREEN_HEIGHT);
-        graphics.text(this.font, this.title, this.guiLeft + 8, this.guiTop + 6, 0xff000000, false);
+        this.drawTitle(graphics, this.guiLeft + 8, this.guiTop + 6);
         int index = this.getShownHeritageIndex();
         if (this.availableHeritageIds.size() > 1 && index >= 0) {
             String number = toRomanNumeral(index + 1);
@@ -262,8 +270,29 @@ public class HeritageScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         if (this.hoveredNode != null) {
-            graphics.setTooltipForNextFrame(this.font, Component.literal(this.hoveredNode.name), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(this.font, List.of(), Optional.of(new HeritageNameTooltip(this.hoveredNode.displayName)), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, false, null);
         }
+    }
+
+    /**
+     * Draws the title with the founder's name including its ink blots and corruption.
+     */
+    private void drawTitle(GuiGraphicsExtractor graphics, int x, int y) {
+        if (this.titleName == null) {
+            graphics.text(this.font, this.title, x, y, 0xff000000, false);
+            return;
+        }
+        String format = Component.translatable(TITLE_OF_KEY, TITLE_NAME_PLACEHOLDER).getString();
+        int split = format.indexOf(TITLE_NAME_PLACEHOLDER);
+        String prefix = split < 0 ? format : format.substring(0, split);
+        String suffix = split < 0 ? "" : format.substring(split + TITLE_NAME_PLACEHOLDER.length());
+        graphics.text(this.font, prefix, x, y, 0xff000000, false);
+        x += this.font.width(prefix);
+        if (split >= 0) {
+            HeritageNameRenderer.draw(graphics, this.font, this.titleName, x, y, 0xff000000, false, HeritageNameRenderer.Ink.PAPER);
+            x += HeritageNameRenderer.width(this.font, this.titleName);
+        }
+        graphics.text(this.font, suffix, x, y, 0xff000000, false);
     }
 
     private void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -497,7 +526,7 @@ public class HeritageScreen extends Screen {
     private void rebuildTree() {
         Map<String, Node> staticNodesById = new HashMap<>();
         this.heritage.staticMembers().stream()
-                .sorted(Comparator.comparing(ClientboundHeritagePacket.StaticMember::name, String.CASE_INSENSITIVE_ORDER)
+                .sorted(Comparator.comparing((ClientboundHeritagePacket.StaticMember member) -> member.name().plain(), String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(ClientboundHeritagePacket.StaticMember::id))
                 .forEach(member -> staticNodesById.put(member.id(), new Node(null, member.id(), member.name(), null, member.parentId(), member.lostHistory(), faceSprite(member.face()), false)));
 
@@ -546,7 +575,8 @@ public class HeritageScreen extends Screen {
             graphicalNodes.add(founder);
             roots = List.of(founder);
         }
-        this.title = roots.size() == 1 ? Component.translatable("gui.vampirism.heritage.title_of", roots.getFirst().name()) : TITLE;
+        this.titleName = roots.size() == 1 ? roots.getFirst().displayName : null;
+        this.title = this.titleName != null ? Component.translatable(TITLE_OF_KEY, this.titleName.plain()) : TITLE;
 
         List<Node> lostHistoryNodes = new ArrayList<>();
         for (Node root : roots) {
@@ -642,6 +672,7 @@ public class HeritageScreen extends Screen {
 
         private final @Nullable UUID playerId;
         private final @Nullable String staticId;
+        private final HeritageName displayName;
         private final String name;
         private final @Nullable UUID parentPlayerId;
         private final @Nullable String parentStaticId;
@@ -655,13 +686,14 @@ public class HeritageScreen extends Screen {
         private int y;
 
         private Node(@Nullable UUID playerId, @Nullable String staticId, String name, @Nullable UUID parentPlayerId, @Nullable String parentStaticId, boolean lostHistory) {
-            this(playerId, staticId, name, parentPlayerId, parentStaticId, lostHistory, null, false);
+            this(playerId, staticId, HeritageName.literal(name), parentPlayerId, parentStaticId, lostHistory, null, false);
         }
 
-        private Node(@Nullable UUID playerId, @Nullable String staticId, String name, @Nullable UUID parentPlayerId, @Nullable String parentStaticId, boolean lostHistory, @Nullable Identifier face, boolean lostHistoryNode) {
+        private Node(@Nullable UUID playerId, @Nullable String staticId, HeritageName displayName, @Nullable UUID parentPlayerId, @Nullable String parentStaticId, boolean lostHistory, @Nullable Identifier face, boolean lostHistoryNode) {
             this.playerId = playerId;
             this.staticId = staticId;
-            this.name = name;
+            this.displayName = displayName;
+            this.name = displayName.plain();
             this.parentPlayerId = parentPlayerId;
             this.parentStaticId = parentStaticId;
             this.lostHistory = lostHistory;
@@ -670,7 +702,7 @@ public class HeritageScreen extends Screen {
         }
 
         private static Node lostHistory() {
-            return new Node(null, null, "", null, null, false, null, true);
+            return new Node(null, null, HeritageName.literal(""), null, null, false, null, true);
         }
 
         private String name() {
