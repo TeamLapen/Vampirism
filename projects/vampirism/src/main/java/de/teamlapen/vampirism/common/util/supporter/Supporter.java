@@ -52,12 +52,16 @@ public record Supporter(Identifier faction, Component name, String player, Map<S
     /**
      * Predefined lineage information for a supporter. The supporter that owns the definition must be one of its
      * members, while members without a parent are roots of the lineage.
+     *
+     * @param name shown as the heading of the heritage instead of naming it after its founder
      */
-    public record Heritage(List<Member> members) {
+    public record Heritage(Optional<Component> name, List<Member> members) {
         public static final Codec<Heritage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(Heritage::name),
                 Member.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Heritage::members)
         ).apply(instance, Heritage::new));
         public static final StreamCodec<RegistryFriendlyByteBuf, Heritage> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), Heritage::name,
                 Member.STREAM_CODEC.apply(ByteBufCodecs.collection(ArrayList::new)), Heritage::members,
                 Heritage::new
         );

@@ -18,6 +18,10 @@ import java.util.stream.Collectors;
 public record HeritageName(List<Segment> segments) {
 
     public static final StreamCodec<ByteBuf, HeritageName> STREAM_CODEC = Segment.STREAM_CODEC.apply(ByteBufCodecs.list()).map(HeritageName::new, HeritageName::segments);
+    /**
+     * Name of a member that only marks the lost history at the top of a heritage
+     */
+    public static final HeritageName EMPTY = new HeritageName(List.of());
 
     public HeritageName {
         segments = List.copyOf(segments);
@@ -68,6 +72,10 @@ public record HeritageName(List<Segment> segments) {
             segments.add(new Segment(text.toString(), effect));
             text.setLength(0);
         }
+    }
+
+    public boolean isEmpty() {
+        return this.segments.isEmpty();
     }
 
     /**

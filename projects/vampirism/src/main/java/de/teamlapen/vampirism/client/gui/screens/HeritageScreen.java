@@ -122,6 +122,10 @@ public class HeritageScreen extends Screen {
      */
     private Component title = TITLE;
     private @Nullable HeritageName titleName;
+    /**
+     * whether {@link #titleName} is the name of the heritage itself instead of its founder's name
+     */
+    private boolean titleIsHeritageName;
 
     public HeritageScreen(ILastScreenProvider backScreen) {
         this(backScreen, null);
@@ -275,11 +279,15 @@ public class HeritageScreen extends Screen {
     }
 
     /**
-     * Draws the title with the founder's name including its ink blots and corruption.
+     * Draws the title with the heritage's or founder's name including its ink blots and corruption.
      */
     private void drawTitle(GuiGraphicsExtractor graphics, int x, int y) {
         if (this.titleName == null) {
             graphics.text(this.font, this.title, x, y, 0xff000000, false);
+            return;
+        }
+        if (this.titleIsHeritageName) {
+            HeritageNameRenderer.draw(graphics, this.font, this.titleName, x, y, 0xff000000, false, HeritageNameRenderer.Ink.PAPER);
             return;
         }
         String format = Component.translatable(TITLE_OF_KEY, TITLE_NAME_PLACEHOLDER).getString();
@@ -528,7 +536,9 @@ public class HeritageScreen extends Screen {
         this.heritage.staticMembers().stream()
                 .sorted(Comparator.comparing((ClientboundHeritagePacket.StaticMember member) -> member.name().plain(), String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(ClientboundHeritagePacket.StaticMember::id))
-                .forEach(member -> staticNodesById.put(member.id(), new Node(null, member.id(), member.name(), null, member.parentId(), member.lostHistory(), faceSprite(member.face()), false)));
+                .forEach(member -> staticNodesById.put(member.id(), member.name().isEmpty() && member.lostHistory()
+                        ? new Node(null, member.id(), HeritageName.EMPTY, null, member.parentId(), false, null, true)
+                        : new Node(null, member.id(), member.name(), null, member.parentId(), member.lostHistory(), faceSprite(member.face()), false)));
 
         Map<UUID, Node> playerNodesById = new HashMap<>();
         this.heritage.members().stream()
@@ -575,14 +585,26 @@ public class HeritageScreen extends Screen {
             graphicalNodes.add(founder);
             roots = List.of(founder);
         }
-        this.titleName = roots.size() == 1 ? roots.getFirst().displayName : null;
-        this.title = this.titleName != null ? Component.translatable(TITLE_OF_KEY, this.titleName.plain()) : TITLE;
+        Node titleNode = roots.size() == 1 ? roots.getFirst() : null;
+        if (titleNode != null && titleNode.lostHistoryNode) {
+            // a nameless lost history above a single founder still names the heritage after that founder
+            titleNode = titleNode.children.size() == 1 ? titleNode.children.getFirst() : null;
+        }
+        this.titleIsHeritageName = this.heritage.heritageName() != null;
+        this.titleName = this.titleIsHeritageName ? this.heritage.heritageName() : titleNode != null ? titleNode.displayName : null;
+        if (this.titleName == null) {
+            this.title = TITLE;
+        } else {
+            this.title = this.titleIsHeritageName ? Component.literal(this.titleName.plain()) : Component.translatable(TITLE_OF_KEY, this.titleName.plain());
+        }
 
         List<Node> lostHistoryNodes = new ArrayList<>();
         for (Node root : roots) {
             this.insertLostHistoryNodes(root, lostHistoryNodes);
         }
         graphicalNodes.addAll(lostHistoryNodes);
+        // nameless roots that only mark the lost history at the top are already part of the static nodes
+        staticNodesById.values().stream().filter(node -> node.lostHistoryNode).forEach(lostHistoryNodes::add);
         this.lostHistoryNodes = List.copyOf(lostHistoryNodes);
 
         int cursor = 0;

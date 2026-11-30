@@ -18,9 +18,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * @param notice shown instead of the tree if there are no members, e.g. because the heritage book was not researched yet
+ * @param heritageName shown as the heading instead of naming the heritage after its founder
+ * @param notice       shown instead of the tree if there are no members, e.g. because the heritage book was not researched yet
  */
-public record ClientboundHeritagePacket(@Nullable String founderName, List<StaticMember> staticMembers, List<Member> members, @Nullable UUID heritageId, List<UUID> heritageIds, boolean currentHeritage, @Nullable Component notice) implements CustomPacketPayload {
+public record ClientboundHeritagePacket(@Nullable String founderName, @Nullable HeritageName heritageName, List<StaticMember> staticMembers, List<Member> members, @Nullable UUID heritageId, List<UUID> heritageIds, boolean currentHeritage, @Nullable Component notice) implements CustomPacketPayload {
 
     public static final Type<ClientboundHeritagePacket> TYPE = new Type<>(VIdentifier.mod("heritage"));
     private static final StreamCodec<RegistryFriendlyByteBuf, StaticMember> STATIC_MEMBER_CODEC = StreamCodec.composite(
@@ -40,17 +41,18 @@ public record ClientboundHeritagePacket(@Nullable String founderName, List<Stati
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundHeritagePacket> CODEC = StreamCodec.composite(
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), packet -> Optional.ofNullable(packet.founderName()),
+            ByteBufCodecs.optional(HeritageName.STREAM_CODEC), packet -> Optional.ofNullable(packet.heritageName()),
             STATIC_MEMBER_CODEC.apply(ByteBufCodecs.collection(ArrayList::new)), ClientboundHeritagePacket::staticMembers,
             MEMBER_CODEC.apply(ByteBufCodecs.collection(ArrayList::new)), ClientboundHeritagePacket::members,
             ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), packet -> Optional.ofNullable(packet.heritageId()),
             UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.collection(ArrayList::new)), ClientboundHeritagePacket::heritageIds,
             ByteBufCodecs.BOOL, ClientboundHeritagePacket::currentHeritage,
             ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), packet -> Optional.ofNullable(packet.notice()),
-            (founderName, staticMembers, members, heritageId, heritageIds, currentHeritage, notice) -> new ClientboundHeritagePacket(founderName.orElse(null), staticMembers, members, heritageId.orElse(null), heritageIds, currentHeritage, notice.orElse(null))
+            (founderName, heritageName, staticMembers, members, heritageId, heritageIds, currentHeritage, notice) -> new ClientboundHeritagePacket(founderName.orElse(null), heritageName.orElse(null), staticMembers, members, heritageId.orElse(null), heritageIds, currentHeritage, notice.orElse(null))
     );
 
-    public ClientboundHeritagePacket(@Nullable String founderName, List<StaticMember> staticMembers, List<Member> members, @Nullable UUID heritageId, List<UUID> heritageIds, boolean currentHeritage) {
-        this(founderName, staticMembers, members, heritageId, heritageIds, currentHeritage, null);
+    public ClientboundHeritagePacket(@Nullable String founderName, @Nullable HeritageName heritageName, List<StaticMember> staticMembers, List<Member> members, @Nullable UUID heritageId, List<UUID> heritageIds, boolean currentHeritage) {
+        this(founderName, heritageName, staticMembers, members, heritageId, heritageIds, currentHeritage, null);
     }
 
     public ClientboundHeritagePacket {

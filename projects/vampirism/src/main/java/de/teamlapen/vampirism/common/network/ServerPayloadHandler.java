@@ -243,7 +243,7 @@ public class ServerPayloadHandler {
      */
     private static void sendUnavailableHeritagePacket(ServerPlayer player, List<UUID> heritageIds, @Nullable Component notice) {
         // nothing to show, so clean pages
-        player.connection.send(new ClientboundHeritagePacket(null, List.of(), List.of(), null, heritageIds, true, notice));
+        player.connection.send(new ClientboundHeritagePacket(null, null, List.of(), List.of(), null, heritageIds, true, notice));
     }
 
     private static void sendHeritagePacket(ServerPlayer player, HeritageWorldData heritageData, HeritageMembership membership, List<UUID> heritageIds, boolean currentHeritage) {
@@ -273,7 +273,7 @@ public class ServerPayloadHandler {
                     .map(Component::getString)
                     .orElse(founderName);
         }
-        player.connection.send(new ClientboundHeritagePacket(founderName, staticMembers, members, membership.heritageId(), heritageIds, currentHeritage));
+        player.connection.send(new ClientboundHeritagePacket(founderName, predefinedHeritage.map(de.teamlapen.vampirism.common.util.SupporterManager.PredefinedHeritage::name).orElse(null), staticMembers, members, membership.heritageId(), heritageIds, currentHeritage));
     }
 
 }

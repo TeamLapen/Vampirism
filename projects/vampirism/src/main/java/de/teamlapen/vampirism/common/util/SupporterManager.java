@@ -100,7 +100,8 @@ public class SupporterManager {
                     List<PredefinedHeritageMember> members = heritage.members().stream()
                             .map(member -> new PredefinedHeritageMember(member.id(), resolveHeritageMemberName(member, supportersByPlayer), member.parent().orElse(null), member.lostHistory(), resolveHeritageMemberFace(member, supportersByPlayer)))
                             .toList();
-                    PredefinedHeritage predefinedHeritage = new PredefinedHeritage(supporter.player(), members);
+                    HeritageName heritageName = heritage.name().map(name -> parseHeritageName(name.getString(), "Predefined heritage for " + supporter.player())).orElse(null);
+                    PredefinedHeritage predefinedHeritage = new PredefinedHeritage(supporter.player(), heritageName, members);
                     heritagesById.put(supporter.player(), predefinedHeritage);
                     for (PredefinedHeritageMember member : members) {
                         PredefinedHeritage previous = heritagesByMember.putIfAbsent(member.id(), predefinedHeritage);
@@ -144,7 +145,11 @@ public class SupporterManager {
             return parseHeritageName(member.name().orElseThrow().getString(), "Heritage member " + member.id());
         }
         if (supporter == null) {
-            throw new IllegalStateException("Heritage member " + member.id() + " must define a name because it is not a supporter");
+            if (member.lostHistory() && member.parent().isEmpty()) {
+                // a nameless root only shows the lost history above its children
+                return HeritageName.EMPTY;
+            }
+            throw new IllegalStateException("Heritage member " + member.id() + " must define a name because it is not a supporter (only a root with lost history may omit it)");
         }
         return HeritageName.literal(supporter.name().getString());
     }
@@ -169,7 +174,7 @@ public class SupporterManager {
         return member.face().orElse(null);
     }
 
-    public record PredefinedHeritage(String id, List<PredefinedHeritageMember> members) {
+    public record PredefinedHeritage(String id, @Nullable HeritageName name, List<PredefinedHeritageMember> members) {
         public PredefinedHeritage {
             members = List.copyOf(members);
         }
