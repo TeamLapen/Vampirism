@@ -5,6 +5,7 @@ import de.teamlapen.faction.common.util.TotemHelper;
 import de.teamlapen.library.api.world.EnumStrength;
 import de.teamlapen.vampirism.api.VampirismApi;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
+import de.teamlapen.vampirism.common.config.BalanceMobProps;
 import de.teamlapen.vampirism.common.events.VampirismEventFactory;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IBloodStats;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDrinkBloodContext;
@@ -69,7 +70,7 @@ public class ConvertedVillagerEntity extends VampirismVillagerEntity implements 
     }
 
     public static AttributeSupplier.@NotNull Builder getAttributeBuilder() {
-        return VampirismVillagerEntity.getAttributeBuilder().add(ModAttributes.SUNDAMAGE);
+        return VampirismVillagerEntity.getAttributeBuilder().add(ModAttributes.SUNDAMAGE, BalanceMobProps.mobProps.VAMPIRE_MOB_SUN_DAMAGE);
     }
 
     private @NotNull EnumStrength garlicCache = EnumStrength.NONE;
