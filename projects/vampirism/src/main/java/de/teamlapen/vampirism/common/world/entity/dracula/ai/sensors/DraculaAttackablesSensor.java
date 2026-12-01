@@ -2,6 +2,7 @@ package de.teamlapen.vampirism.common.world.entity.dracula.ai.sensors;
 
 import de.teamlapen.faction.api.world.entities.minion.IMinionEntity;
 import de.teamlapen.vampirism.common.core.ModMemoryTypes;
+import de.teamlapen.vampirism.common.util.Helper;
 import de.teamlapen.vampirism.common.world.entity.dracula.Dracula;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySelector;
@@ -36,9 +37,9 @@ public class DraculaAttackablesSensor extends Sensor<Dracula> {
             entities = entities.filter(x -> !allies.get().contains(x.getUUID()));
         }
 
-        // only target players, minions and entities that have attacked dracula
+        // only target players, minions, hunter NPCs and entities that have attacked dracula
         Set<UUID> aggressors = updateAggressors(level, brain);
-        entities = entities.filter(x -> x instanceof Player || x instanceof IMinionEntity || aggressors.contains(x.getUUID()));
+        entities = entities.filter(x -> x instanceof Player || x instanceof IMinionEntity || Helper.isHunter(x) || aggressors.contains(x.getUUID()));
 
         // the list is already sorted by distance
         List<LivingEntity> list = entities.filter(x -> isEntityAttackable(level, entity, x)).toList();
