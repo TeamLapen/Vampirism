@@ -109,6 +109,7 @@ public class SummonProtectorsBehavior {
         return SpawnUtil.trySpawnMob(ModEntities.VAMPIRE.get(), EntitySpawnReason.EVENT, level, pos, 5, 3, 3, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER, false).map(vampire -> {
             vampire.setYRot(random.nextFloat() * 360);
             vampire.setAdvancedLeader(dracula);
+            vampire.disableHunterAvoidance();
             vampire.addEffect(new MobEffectInstance(MobEffects.STRENGTH, MobEffectInstance.INFINITE_DURATION, 1, false, false));
             Player nearestPlayer = level.getNearestPlayer(vampire, SUMMON_TARGET_SEARCH_RANGE);
             if (nearestPlayer != null) {

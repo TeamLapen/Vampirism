@@ -93,6 +93,10 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
     private @Nullable IEntityLeader advancedLeader = null;
     private int angryTimer = 0;
     private Goal tasks_avoidHunter;
+    /**
+     * If true, this vampire does not flee from hunter NPCs (e.g. summoned by Dracula)
+     */
+    private boolean ignoreHunterAvoidance;
     @Nullable
     private ICaptureAttributes villageAttributes;
     private boolean attack;
@@ -111,6 +115,15 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
         output.putInt("level", getEntityLevel());
         output.putInt("type", getEntityTextureType());
         output.putBoolean("attack", this.attack);
+        output.putBoolean("ignore_hunter_avoidance", this.ignoreHunterAvoidance);
+    }
+
+    /**
+     * Stops this vampire from fleeing from hunter NPCs, so it engages them instead. Persisted.
+     */
+    public void disableHunterAvoidance() {
+        this.ignoreHunterAvoidance = true;
+        this.goalSelector.removeGoal(tasks_avoidHunter);
     }
 
     @Override
@@ -336,6 +349,9 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
         super.readAdditionalSaveData(input);
         input.getInt("level").ifPresent(this::setEntityLevel);
         this.attack = input.getBooleanOr("attack", false);
+        if (input.getBooleanOr("ignore_hunter_avoidance", false)) {
+            disableHunterAvoidance();
+        }
         input.getInt("type").ifPresent(t -> getEntityData().set(TYPE, t < TYPES && t >= 0 ? t : -1));
     }
 
