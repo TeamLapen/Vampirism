@@ -336,15 +336,11 @@ public class ModPlayerEventHandler {
                         BlockEntity entity = event.getLevel().getBlockEntity(event.getPos());
                         if (entity != null) {
                             convert = Optional.ofNullable(event.getLevel().getCapability(Capabilities.Fluid.BLOCK, event.getPos(), state, entity, event.getFace())).map(fluidHandler -> {
-                                boolean flag = false;
+                                // Only simulate the extraction (transaction is not committed). The actual transfer is done by the block interaction afterward
                                 try (Transaction transaction = Transaction.openRoot()) {
                                     int drain = fluidHandler.extract(FluidResource.of(ModFluids.BLOOD.get()), 1000, transaction);
-                                    if (drain >= IBottleBlood.MULTIPLIER) {
-                                        flag = true;
-                                        transaction.commit();
-                                    }
+                                    return drain >= IBottleBlood.MULTIPLIER;
                                 }
-                                return flag;
                             }).orElse(false);
 
                         }
