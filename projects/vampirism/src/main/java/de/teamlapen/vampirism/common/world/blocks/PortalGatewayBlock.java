@@ -11,6 +11,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -18,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.Locale;
 import java.util.Map;
 
-public class PortalGatewayBlock extends BaseHorizontalBlock {
+public class PortalGatewayBlock extends BaseHorizontalBlock implements SimpleWaterloggedBlock {
 
     private static final VoxelShape FIRST_SHAPE = Shapes.or(
             Shapes.box(0.625, 0.3125, 0, 0.9375, 1, 0.125),
@@ -113,6 +123,7 @@ public class PortalGatewayBlock extends BaseHorizontalBlock {
     private static final Map<Direction, VoxelShape> FIFTH_SHAPES = ShapeUtil.getShapesRotatedFromNorth(FIFTH_SHAPE);
 
     public static final EnumProperty<Type> TYPE = EnumProperty.create("portal_arch_type", Type.class);
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public static final Map<Type, Map<Direction,VoxelShape>> SHAPES = Util.makeEnumMap(Type.class, type -> switch (type) {
         case FIRST -> FIRST_SHAPES;
@@ -124,7 +135,7 @@ public class PortalGatewayBlock extends BaseHorizontalBlock {
 
     public PortalGatewayBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(TYPE, Type.FIRST));
+        this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(TYPE, Type.FIRST).setValue(WATERLOGGED, false));
     }
 
     @Override
@@ -133,9 +144,28 @@ public class PortalGatewayBlock extends BaseHorizontalBlock {
     }
 
     @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        return state == null ? null : state.setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER));
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess tickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        if (state.getValue(WATERLOGGED)) {
+            tickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(TYPE);
+        builder.add(TYPE, WATERLOGGED);
     }
 
     public enum Type implements StringRepresentable {
