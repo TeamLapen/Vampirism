@@ -29,7 +29,8 @@ public record CreatureModel(
         @Nullable String subclassFqn,
         String registeredSimple,
         @Nullable String rendererFqn,
-        @Nullable String rendererSimple
+        @Nullable String rendererSimple,
+        @Nullable String overlay
 ) {
     public boolean hasSubclass() {
         return subclassFqn != null;
