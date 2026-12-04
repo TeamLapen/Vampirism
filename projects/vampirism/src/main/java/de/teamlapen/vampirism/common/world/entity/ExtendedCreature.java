@@ -144,7 +144,7 @@ public class ExtendedCreature extends AttachmentSync implements IExtendedCreatur
      * Set's maximum blood and current blood
      */
     private void setMaxBlood(int blood) {
-        if (this.maxBlood <= 0) {
+        if (blood <= 0) {
             blood = -1;
         }
         this.maxBlood = blood;
