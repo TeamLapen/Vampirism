@@ -483,6 +483,9 @@ public class ModItems {
         DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_SPITFIRE.get());
         DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_TELEPORT.get());
         DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_VAMPIRE_KILLER.get());
+        DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_HEAVY.get());
+        DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_GARLIC.get());
+        DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_BLEEDING.get());
         DispenserBlock.registerProjectileBehavior(ModItems.HOLY_WATER_SPLASH_BOTTLE_NORMAL.get());
         DispenserBlock.registerProjectileBehavior(ModItems.HOLY_WATER_SPLASH_BOTTLE_ENHANCED.get());
         DispenserBlock.registerProjectileBehavior(ModItems.HOLY_WATER_SPLASH_BOTTLE_ULTIMATE.get());

@@ -20,6 +20,7 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,6 +50,11 @@ public class QuarrelItem extends ArrowItem implements IVampirismQuarrel<QuarrelE
     @Override
     public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter, @Nullable ItemStack weapon) {
         return createArrow(level, stack, shooter, shooter.position().add(0, shooter.getEyeHeight(), 0), weapon);
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position position, ItemStack itemStack, Direction direction) {
+        return createArrow(level, itemStack.copyWithCount(1), position, null);
     }
 
     public AbstractArrow createArrow(Level level, ItemStack stack, Position position, @Nullable ItemStack weapon) {
