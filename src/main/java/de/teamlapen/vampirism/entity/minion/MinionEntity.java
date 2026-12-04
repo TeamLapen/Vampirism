@@ -307,7 +307,7 @@ public abstract class MinionEntity<T extends MinionData> extends VampirismEntity
         //noinspection OptionalAssignedToNull
         if (this.skinProfile == null) {
             this.skinProfile = Optional.empty();
-            this.getLordID().ifPresent(id -> SkullBlockEntity.fetchGameProfile("cheaterpaul").thenAccept(p -> this.skinProfile = p));
+            this.getLordID().ifPresent(id -> SkullBlockEntity.fetchGameProfile(id).thenAccept(p -> this.skinProfile = p));
         }
         return this.skinProfile;
     }
