@@ -403,15 +403,15 @@ public class ModBlockModelGenerators extends BaseBlockModelGenerators {
                 .with(condition(DirectCursedBarkBlock.NORTH_TYPE, DirectCursedBarkBlock.Type.VERTICAL), side1.with(NOP))
                 .with(condition(DirectCursedBarkBlock.WEST_TYPE, DirectCursedBarkBlock.Type.VERTICAL), side1.with(Y_ROT_270))
                 .with(condition(DirectCursedBarkBlock.SOUTH_TYPE, DirectCursedBarkBlock.Type.VERTICAL), side1.with(Y_ROT_180))
-                .with(condition(DirectCursedBarkBlock.UP_TYPE, DirectCursedBarkBlock.Type.VERTICAL), side1.with(Y_ROT_270))
-                .with(condition(DirectCursedBarkBlock.DOWN_TYPE, DirectCursedBarkBlock.Type.VERTICAL), side1.with(Y_ROT_90))
+                .with(condition(DirectCursedBarkBlock.UP_TYPE, DirectCursedBarkBlock.Type.VERTICAL), side1.with(X_ROT_270))
+                .with(condition(DirectCursedBarkBlock.DOWN_TYPE, DirectCursedBarkBlock.Type.VERTICAL), side1.with(X_ROT_90))
 
                 .with(condition(DirectCursedBarkBlock.EAST_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(Y_ROT_90))
-                .with(condition(DirectCursedBarkBlock.NORTH_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(Y_ROT_180))
+                .with(condition(DirectCursedBarkBlock.NORTH_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(X_ROT_180.then(Y_ROT_180)))
                 .with(condition(DirectCursedBarkBlock.WEST_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(Y_ROT_270))
                 .with(condition(DirectCursedBarkBlock.SOUTH_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(Y_ROT_180))
-                .with(condition(DirectCursedBarkBlock.UP_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(Y_ROT_270))
-                .with(condition(DirectCursedBarkBlock.DOWN_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(Y_ROT_90))
+                .with(condition(DirectCursedBarkBlock.UP_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(X_ROT_270))
+                .with(condition(DirectCursedBarkBlock.DOWN_TYPE, DirectCursedBarkBlock.Type.HORIZONTAL), side2.with(X_ROT_90.then(Y_ROT_180)))
         );
         createNonTemplateModelBlock(ModBlocks.DIAGONAL_CURSED_BARK.get());
     }
