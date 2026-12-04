@@ -21,10 +21,14 @@ public class ConvertedVampireEntityLayer<Z extends LivingEntityRenderState, U ex
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    /**
+     * Overlay texture for adults. If null it is derived from the entity type: {@code <namespace>:textures/entity/overlay/<path>.png}.
+     * Babies use a separate model and texture layout, so their overlay is {@code <overlay>_baby.png}.
+     */
     @Nullable
-    private Identifier overlay;
+    private Overlay adult;
     @Nullable
-    private Boolean overlayExists;
+    private Overlay baby;
 
     public ConvertedVampireEntityLayer(RenderLayerParent<Z, U> entityRendererIn) {
         this(entityRendererIn, null);
@@ -32,25 +36,47 @@ public class ConvertedVampireEntityLayer<Z extends LivingEntityRenderState, U ex
 
     public ConvertedVampireEntityLayer(RenderLayerParent<Z, U> entityRendererIn, @Nullable Identifier overlay) {
         super(entityRendererIn);
-        this.overlay = overlay;
+        if (overlay != null) {
+            setOverlay(overlay);
+        }
+    }
+
+    private void setOverlay(Identifier overlay) {
+        this.adult = new Overlay(overlay);
+        this.baby = new Overlay(overlay.withPath(path -> path.replaceFirst("\\.png$", "_baby.png")));
     }
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Z renderState, float yRot, float xRot) {
         if (!renderState.isInvisible) {
-            var overlay = this.overlay;
-            if (overlay == null) {
-                this.overlay = overlay = renderState.entityType.builtInRegistryHolder().key().identifier().withPrefix("textures/entity/overlay/").withSuffix(".png");
+            if (this.adult == null) {
+                setOverlay(renderState.entityType.builtInRegistryHolder().key().identifier().withPrefix("textures/entity/overlay/").withSuffix(".png"));
             }
-            if (this.overlayExists == null) {
-                this.overlayExists = Minecraft.getInstance().getResourceManager().getResource(overlay).isPresent();
-                if (!this.overlayExists) {
-                    LOGGER.warn("Missing converted creature overlay texture {}", overlay);
+            Overlay overlay = renderState.isBaby ? this.baby : this.adult;
+            //noinspection DataFlowIssue
+            if (overlay.exists()) {
+                renderColoredCutoutModel(this.getParentModel(), overlay.texture, poseStack, nodeCollector, packedLight, renderState, -1, 1);
+            }
+        }
+    }
+
+    private static class Overlay {
+        private final Identifier texture;
+        @Nullable
+        private Boolean exists;
+
+        private Overlay(Identifier texture) {
+            this.texture = texture;
+        }
+
+        private boolean exists() {
+            if (this.exists == null) {
+                this.exists = Minecraft.getInstance().getResourceManager().getResource(this.texture).isPresent();
+                if (!this.exists) {
+                    LOGGER.warn("Missing converted creature overlay texture {}", this.texture);
                 }
             }
-            if (this.overlayExists) {
-                renderColoredCutoutModel(this.getParentModel(), overlay, poseStack, nodeCollector, packedLight, renderState, -1, 1);
-            }
+            return this.exists;
         }
     }
 }
