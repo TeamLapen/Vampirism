@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/TeamLapen/Vampirism/refs/heads/dev/schemas/supporters.schema.json",
   "title": "Vampirism Supporters",
-  "description": "List of Vampirism supporters/contributors and the in-game appearance/faction assigned to them. Loaded by SupporterManager (faction, name, player, appearance, book); playerId/status/bookId are not read by the mod itself and only exist for the external supporters website.",
+  "description": "List of Vampirism supporters/contributors and the in-game appearance/faction assigned to them. Loaded by SupporterManager (faction, name, player, appearance, book, heritage); playerId/status/bookId are not read by the mod itself and only exist for the external supporters website.",
   "type": "array",
   "items": {
     "type": "object",
@@ -100,8 +100,66 @@
         "additionalProperties": {
           "type": "string"
         }
+      },
+      "heritage": {
+        "type": "object",
+        "description": "Predefined heritage tree. Players turned by an NPC of this tree join it below that NPC. Has to contain this supporter as a member. The player name of this supporter is the id of the heritage in saved worlds, so don't move the tree to another supporter once released. See docs/heritage.md.",
+        "required": ["members"],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/heritageText",
+            "description": "Heading of the heritage screen, e.g. House Morvaine. Without it the heading is \"Heritage of <top member>\", which is translated. [text] is covered by ink, {text} is corrupted."
+          },
+          "members": {
+            "type": "array",
+            "description": "Everyone in the tree. Each id can only be used in one heritage.",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/heritageMember"
+            }
+          }
+        },
+        "additionalProperties": false
       }
     },
     "additionalProperties": false
+  },
+  "$defs": {
+    "heritageText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\[\\]{}]*(?:(?:\\[[^\\[\\]{}]+\\]|\\{[^\\[\\]{}]+\\})[^\\[\\]{}]*)*$"
+    },
+    "heritageMember": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Player name of a supporter to place that NPC. Anyone else gets their own id, prefixed per tree (e.g. morvaine_) so it can't clash with a supporter added later.",
+          "minLength": 1
+        },
+        "name": {
+          "$ref": "#/$defs/heritageText",
+          "description": "Name shown in the tree. Needed for everyone but supporters, who always use their supporter name. Only a top member with lost_history may leave it out. [text] is covered by ink, {text} is corrupted."
+        },
+        "parent": {
+          "type": "string",
+          "description": "Id of the member who turned this one. Members without a parent are at the top of the tree.",
+          "minLength": 1
+        },
+        "lost_history": {
+          "type": "boolean",
+          "description": "Draws the lost history band below this member. A top member without a name only shows the band, with nothing above it.",
+          "default": false
+        },
+        "face": {
+          "type": "string",
+          "description": "Face of a member that isn't a supporter: textures/gui/sprites/heritage/face/<face>.png, 8x8. Without it the member shows a question mark.",
+          "pattern": "^[a-z0-9_./-]+$"
+        }
+      },
+      "additionalProperties": false
+    }
   }
 }
