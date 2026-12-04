@@ -29,7 +29,18 @@ public class SunDamageAttributeLayer implements EnvironmentAttributeLayer.Positi
             return false;
         }
         BlockPos containing = BlockPos.containing(pos);
-        return level.precipitationAt(containing) == Biome.Precipitation.NONE && !fog.isInsideArtificialVampireFogArea(containing) && canBlockSeeSun(containing);
+        return !isPrecipitating(containing) && !fog.isInsideArtificialVampireFogArea(containing) && canBlockSeeSun(containing);
+    }
+
+    /**
+     * when underwater there is no precipitation
+     */
+    private boolean isPrecipitating(BlockPos pos) {
+        if (!level.isRaining()) {
+            return false;
+        }
+        BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
+        return level.precipitationAt(surface.getY() > pos.getY() ? surface : pos) != Biome.Precipitation.NONE;
     }
 
     private boolean canBlockSeeSun(BlockPos pos) {
