@@ -39,14 +39,15 @@ public class ModFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid> FLOWING_BLOOD = FLUIDS.register("flowing_blood", () -> new BloodFluid.Flowing(BloodFluid.PROPERTIES));
 
     public static void registerFluidInteractions() {
+        // The registry only checks the sides and above of the source fluid, so the block below has to be checked explicitly
         // Lava + Blood = Netherrack (both Source and Flowing Lava, add some other block as a source variant in the future if there is an option)
         FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
-                BLOOD_TYPE.get(),
+                (level, currentPos, relativePos, currentState) -> level.getFluidState(relativePos).getFluidType() == BLOOD_TYPE.value() || level.getFluidState(currentPos.below()).getFluidType() == BLOOD_TYPE.value(),
                 Blocks.NETHERRACK.defaultBlockState()
         ));
         // Blood + Blue Ice = Cobbled Dark Stone
         FluidInteractionRegistry.addInteraction(BLOOD_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
-                (level, currentPos, relativePos, currentState) -> level.getBlockState(relativePos).is(Blocks.BLUE_ICE),
+                (level, currentPos, relativePos, currentState) -> level.getBlockState(relativePos).is(Blocks.BLUE_ICE) || level.getBlockState(currentPos.below()).is(Blocks.BLUE_ICE),
                 ModBlocks.COBBLED_DARK_STONE.get().defaultBlockState()
         ));
     }
