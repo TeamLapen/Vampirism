@@ -388,9 +388,7 @@ public class AlchemicalCauldronBlockEntity extends BaseContainerBlockEntity impl
                 if (pBlockEntity.cookingProgress == pBlockEntity.cookingTotalTime) {
                     pBlockEntity.cookingProgress = 0;
                     pBlockEntity.cookingTotalTime = getTotalCookTime(pLevel, pBlockEntity);
-                    if (burn(pLevel.registryAccess(), recipeholder, pBlockEntity.items, i, pBlockEntity)) {
-                        pBlockEntity.setRecipeUsed(recipeholder);
-                    }
+                    pBlockEntity.finishCooking(pLevel.registryAccess(), recipeholder);
 
                     flag1 = true;
                 }
@@ -447,11 +445,11 @@ public class AlchemicalCauldronBlockEntity extends BaseContainerBlockEntity impl
         if (recipe != null && canBurn(access, recipe, items, getMaxStackSize(), this) && canPlayerCook(recipe)) {
             ItemStack itemstackfluid = this.items.get(0);
             ItemStack itemstackingredient = this.items.get(1);
-            ItemStack itemstack1result = recipe.value().getResultItem(access);
+            ItemStack itemstack1result = recipe.value().assemble(new AlchemicalCauldronRecipeInput(itemstackingredient, itemstackfluid), access);
             ItemStack itemstackoutput = this.items.get(2);
             if (itemstackoutput.isEmpty()) {
                 this.items.set(2, itemstack1result.copy());
-            } else if (itemstackoutput.getItem() == itemstack1result.getItem()) {
+            } else if (ItemStack.isSameItemSameComponents(itemstackoutput, itemstack1result)) {
                 itemstackoutput.grow(itemstack1result.getCount());
             }
 
@@ -490,25 +488,6 @@ public class AlchemicalCauldronBlockEntity extends BaseContainerBlockEntity impl
                             : itemstack1.getCount() + itemstack.getCount() <= itemstack.getMaxStackSize(); // Neo fix: make furnace respect stack sizes in furnace recipes
                 }
             }
-        } else {
-            return false;
-        }
-    }
-
-    private static boolean burn(RegistryAccess pRegistryAccess, @javax.annotation.Nullable RecipeHolder<?> pRecipe, NonNullList<ItemStack> pInventory, int pMaxStackSize, AlchemicalCauldronBlockEntity furnace) {
-        if (pRecipe != null && canBurn(pRegistryAccess, pRecipe, pInventory, pMaxStackSize, furnace)) {
-            ItemStack fluid = pInventory.get(AlchemicalCauldronMenu.FLUID_SLOT);
-            ItemStack ingredient = pInventory.get(AlchemicalCauldronMenu.INGREDIENT_SLOT);
-            ItemStack newResult = ((RecipeHolder<? extends AlchemicalCauldronRecipe>) pRecipe).value().assemble(new AlchemicalCauldronRecipeInput(furnace.getIngredient(), furnace.getFluid()), pRegistryAccess);
-            ItemStack currentResult = pInventory.get(AlchemicalCauldronMenu.RESULT_SLOT);
-            if (currentResult.isEmpty()) {
-                pInventory.set(AlchemicalCauldronMenu.RESULT_SLOT, newResult.copy());
-            } else if (ItemStack.isSameItemSameComponents(currentResult, newResult)) {
-                currentResult.grow(newResult.getCount());
-            }
-            fluid.shrink(1);
-            ingredient.shrink(1);
-            return true;
         } else {
             return false;
         }
