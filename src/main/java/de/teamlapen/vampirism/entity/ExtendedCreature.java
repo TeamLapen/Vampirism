@@ -146,7 +146,7 @@ public class ExtendedCreature implements IAttachment, IExtendedCreatureVampirism
      * Set's maximum blood and current blood
      */
     private void setMaxBlood(int blood) {
-        if (this.maxBlood <= 0) {
+        if (blood <= 0) {
             blood = -1;
         }
         this.maxBlood = blood;
@@ -160,11 +160,11 @@ public class ExtendedCreature implements IAttachment, IExtendedCreatureVampirism
 
     @Override
     public void deserializeUpdateNBT(HolderLookup.Provider provider, @NotNull CompoundTag nbt) {
+        if (nbt.contains(KEY_MAX_BLOOD)) {
+            setMaxBlood(nbt.getInt(KEY_MAX_BLOOD));
+        }
         if (nbt.contains(KEY_BLOOD)) {
             setBlood(nbt.getInt(KEY_BLOOD));
-        }
-        if (nbt.contains(KEY_MAX_BLOOD)) {
-            setBlood(nbt.getInt(KEY_MAX_BLOOD));
         }
         if (nbt.contains(POISONOUS_BLOOD)) {
             setPoisonousBlood(nbt.getBoolean(POISONOUS_BLOOD));
