@@ -103,10 +103,6 @@ public final class HeritageManager {
     }
 
     private static @Nullable String getNamedNpc(AdvancedVampireEntity vampire) {
-        Supporter supporter = vampire.getData(ModAttachments.SUPPORTER);
-        if (supporter.heritage().isPresent() && !supporter.player().isBlank()) {
-            return supporter.player();
-        }
         if (vampire.hasCustomName() && !vampire.getCustomName().getString().isBlank()) {
             return vampire.getCustomName().getString();
         }

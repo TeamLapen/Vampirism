@@ -251,7 +251,7 @@ public class ServerPayloadHandler {
         var supporterManager = VampirismMod.services().supporterManager();
         var predefinedHeritage = namedNpc == null
                 ? Optional.<de.teamlapen.vampirism.common.util.SupporterManager.PredefinedHeritage>empty()
-                : supporterManager.getPredefinedHeritageById(namedNpc).or(() -> supporterManager.getPredefinedHeritage(namedNpc));
+                : supporterManager.getPredefinedHeritageById(namedNpc);
         var members = heritageData.getMembers(membership.heritageId()).values().stream()
                 .map(member -> {
                     String parentNpcId = member.parentNpcId();

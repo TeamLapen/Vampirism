@@ -2,30 +2,29 @@
 
 Vampire supporters can come with a predefined heritage. A player turned by one of these NPCs joins that heritage below the NPC instead of starting a new one.
 
-The trees live in [supporters.json](../projects/vampirism/src/main/resources/supporters.json), in the `heritage` object of a supporter entry. IntelliJ checks the file against [supporters.schema.json](../schemas/supporters.schema.json) and shows a short description for every field.
+The trees live in [heritages.json](../projects/vampirism/src/main/resources/heritages.json). NPCs are placed by the `player` name from [supporters.json](../projects/vampirism/src/main/resources/supporters.json). IntelliJ checks the file against [heritages.schema.json](../schemas/heritages.schema.json) and shows a short description for every field.
 
 A line in the tree means "turned by", not family. Partners, siblings and so on only exist in the lore and the names.
 
-## Where to put it
+## The file
 
-The `heritage` object goes on one of the supporters in the tree. Which one doesn't matter much, but:
-- that supporter has to be a member of the tree itself
-- the `player` name of that supporter is the id of the heritage in saved worlds, so once released, don't move the tree to another supporter
-- every member id can only be used in one heritage
+`heritages.json` is a list of trees:
 
 ```json
-{
-  "player": "zinny",
-  "name": "Monarch Zin",
-  ...
-  "heritage": {
+[
+  {
+    "id": "house_morvaine",
     "name": "House Morvaine",
     "members": [ ... ]
   }
-}
+]
 ```
 
-`name` is optional, see [Heading](#heading).
+- `id` is stored in saved worlds, so don't change it once released.
+- `name` is optional, see [Heading](#heading).
+- Every member id can only be used in one heritage.
+
+If a supporter is renamed or removed and the tree isn't updated, the NPC shows up as a `?` with its old player name, and the log has a warning. Run [heritage-overview.py](../scripts/heritage-overview.py) after changing either file, it lists such members at the end.
 
 ## Members
 
@@ -85,4 +84,4 @@ The heading of the heritage screen is
 
 ## Mistakes
 
-If something is wrong, loading a world fails with an error that names the member: unknown parent, a cycle, an id used twice, a missing or blank name, a name or face on a supporter, unclosed or nested brackets. So start a world once after changing the file.
+If something is wrong, loading a world fails with an error that names the member: unknown parent, a cycle, an id used twice, a blank name, a name or face on a supporter, unclosed or nested brackets. So start a world once after changing the file. A missing name is the exception, see [The file](#the-file).

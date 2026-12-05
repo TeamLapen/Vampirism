@@ -7,6 +7,7 @@ import com.google.gson.stream.JsonReader;
 import com.mojang.serialization.JsonOps;
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.api.VReference;
+import de.teamlapen.vampirism.common.util.supporter.HeritageDefinition;
 import de.teamlapen.vampirism.common.util.supporter.Supporter;
 import de.teamlapen.vampirism.common.world.heritage.HeritageName;
 import net.minecraft.core.RegistryAccess;
@@ -70,11 +71,11 @@ public class SupporterManager {
     }
 
     public void loadSupporter(RegistryAccess registryAccess) {
+        var ops = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
         InputStream inputStream = VampirismMod.class.getResourceAsStream("/supporters.json");
         if (inputStream != null) {
             JsonReader jsonReader = new JsonReader(new InputStreamReader(inputStream));
             try (jsonReader) {
-                var ops = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
                 List<Supporter> loadedSupporters = Supporter.CODEC.codec().listOf().parse(ops, JsonParser.parseReader(jsonReader)).getPartialOrThrow();
                 Map<String, Supporter> supportersByPlayer = new HashMap<>();
                 for (Supporter supporter : loadedSupporters) {
@@ -82,41 +83,48 @@ public class SupporterManager {
                         throw new IllegalStateException("Duplicate supporter player name " + supporter.player());
                     }
                 }
-                Map<String, PredefinedHeritage> heritagesByMember = new HashMap<>();
-                Map<String, PredefinedHeritage> heritagesById = new HashMap<>();
-                for (Supporter supporter : loadedSupporters) {
-                    if (supporter.heritage().isEmpty()) {
-                        continue;
-                    }
-                    if (supporter.player().isBlank()) {
-                        throw new IllegalStateException("Supporter with predefined heritage must define a player name");
-                    }
-
-                    Supporter.Heritage heritage = supporter.heritage().orElseThrow();
-                    if (heritage.members().stream().noneMatch(member -> member.id().equals(supporter.player()))) {
-                        throw new IllegalStateException("Predefined heritage for " + supporter.player() + " does not contain its supporter");
-                    }
-
-                    List<PredefinedHeritageMember> members = heritage.members().stream()
-                            .map(member -> new PredefinedHeritageMember(member.id(), resolveHeritageMemberName(member, supportersByPlayer), member.parent().orElse(null), member.lostHistory(), resolveHeritageMemberFace(member, supportersByPlayer)))
-                            .toList();
-                    HeritageName heritageName = heritage.name().map(name -> parseHeritageName(name.getString(), "Predefined heritage for " + supporter.player())).orElse(null);
-                    PredefinedHeritage predefinedHeritage = new PredefinedHeritage(supporter.player(), heritageName, members);
-                    heritagesById.put(supporter.player(), predefinedHeritage);
-                    for (PredefinedHeritageMember member : members) {
-                        PredefinedHeritage previous = heritagesByMember.putIfAbsent(member.id(), predefinedHeritage);
-                        if (previous != null) {
-                            throw new IllegalStateException("Predefined heritage member " + member.id() + " is defined by both " + previous.id() + " and " + supporter.player());
-                        }
-                    }
-                }
                 this.supporters = loadedSupporters.stream().collect(Collectors.groupingBy(Supporter::faction));
                 this.supportersByPlayer = Map.copyOf(supportersByPlayer);
-                this.heritagesByMember = Map.copyOf(heritagesByMember);
-                this.heritagesById = Map.copyOf(heritagesById);
             } catch (JsonSyntaxException | IOException ex) {
                 LOGGER.error("Failed to retrieve supporter from file", ex);
             }
+        }
+        loadHeritages(ops);
+    }
+
+    /**
+     * Loads the predefined heritages. Supporters are referenced by their player name, so the supporters have to be loaded first.
+     */
+    private void loadHeritages(RegistryOps<JsonElement> ops) {
+        InputStream inputStream = VampirismMod.class.getResourceAsStream("/heritages.json");
+        if (inputStream == null) {
+            return;
+        }
+        JsonReader jsonReader = new JsonReader(new InputStreamReader(inputStream));
+        try (jsonReader) {
+            List<HeritageDefinition> definitions = HeritageDefinition.CODEC.listOf().parse(ops, JsonParser.parseReader(jsonReader)).getPartialOrThrow();
+            Map<String, PredefinedHeritage> heritagesByMember = new HashMap<>();
+            Map<String, PredefinedHeritage> heritagesById = new HashMap<>();
+            for (HeritageDefinition definition : definitions) {
+                List<PredefinedHeritageMember> members = definition.members().stream()
+                        .map(member -> new PredefinedHeritageMember(member.id(), this.resolveHeritageMemberName(definition, member), member.parent().orElse(null), member.lostHistory(), this.resolveHeritageMemberFace(member)))
+                        .toList();
+                HeritageName heritageName = definition.name().map(name -> parseHeritageName(name.getString(), "Heritage " + definition.id())).orElse(null);
+                PredefinedHeritage heritage = new PredefinedHeritage(definition.id(), heritageName, members);
+                if (heritagesById.putIfAbsent(definition.id(), heritage) != null) {
+                    throw new IllegalStateException("Duplicate heritage id " + definition.id());
+                }
+                for (PredefinedHeritageMember member : members) {
+                    PredefinedHeritage previous = heritagesByMember.putIfAbsent(member.id(), heritage);
+                    if (previous != null) {
+                        throw new IllegalStateException("Heritage member " + member.id() + " is part of both " + previous.id() + " and " + definition.id());
+                    }
+                }
+            }
+            this.heritagesByMember = Map.copyOf(heritagesByMember);
+            this.heritagesById = Map.copyOf(heritagesById);
+        } catch (JsonSyntaxException | IOException ex) {
+            LOGGER.error("Failed to retrieve heritages from file", ex);
         }
     }
 
@@ -136,8 +144,8 @@ public class SupporterManager {
         return Optional.ofNullable(this.heritagesById.get(id));
     }
 
-    private static HeritageName resolveHeritageMemberName(Supporter.Member member, Map<String, Supporter> supportersByPlayer) {
-        Supporter supporter = supportersByPlayer.get(member.id());
+    private HeritageName resolveHeritageMemberName(HeritageDefinition heritage, HeritageDefinition.Member member) {
+        Supporter supporter = this.supportersByPlayer.get(member.id());
         if (member.name().isPresent()) {
             if (supporter != null) {
                 throw new IllegalStateException("Heritage member " + member.id() + " must use its supporter name instead of defining a duplicate name");
@@ -149,7 +157,9 @@ public class SupporterManager {
                 // a nameless root only shows the lost history above its children
                 return HeritageName.EMPTY;
             }
-            throw new IllegalStateException("Heritage member " + member.id() + " must define a name because it is not a supporter (only a root with lost history may omit it)");
+            // most likely a supporter that was renamed or removed, which should not break the heritage
+            LOGGER.warn("Heritage member {} of {} is neither a supporter nor has a name", member.id(), heritage.id());
+            return HeritageName.literal(member.id());
         }
         return HeritageName.literal(supporter.name().getString());
     }
@@ -167,8 +177,8 @@ public class SupporterManager {
         return name;
     }
 
-    private static @Nullable String resolveHeritageMemberFace(Supporter.Member member, Map<String, Supporter> supportersByPlayer) {
-        if (member.face().isPresent() && supportersByPlayer.containsKey(member.id())) {
+    private @Nullable String resolveHeritageMemberFace(HeritageDefinition.Member member) {
+        if (member.face().isPresent() && this.supportersByPlayer.containsKey(member.id())) {
             throw new IllegalStateException("Heritage member " + member.id() + " must use its supporter skin instead of defining a face");
         }
         return member.face().orElse(null);
