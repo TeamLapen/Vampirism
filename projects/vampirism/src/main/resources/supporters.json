@@ -95,7 +95,6 @@
     "faction": "vampirism:vampire",
     "name": "Adrian DraxWind",
     "status": "Contributor",
-    "heritage": {},
     "appearance": {
       "eye": "13",
       "type": "15",
@@ -110,7 +109,6 @@
     "status": "Contributor",
     "bookId": "s_olace",
     "book": "vampirism:sinister_intentions",
-    "heritage": {},
     "appearance": {
       "eye": "15",
       "type": "15",
@@ -123,7 +121,6 @@
     "faction": "vampirism:vampire",
     "name": "Cultist Courn",
     "status": "Contributor",
-    "heritage": {},
     "appearance": {
       "eye": "15",
       "type": "15",
@@ -136,7 +133,6 @@
     "faction": "vampirism:vampire",
     "name": "Marchioness Spade",
     "status": "Contributor",
-    "heritage": {},
     "appearance": {
       "eye": "15",
       "type": "15",
@@ -149,7 +145,6 @@
     "faction": "vampirism:vampire",
     "name": "Mazdallier",
     "status": "Contributor",
-    "heritage": {},
     "appearance": {
       "eye": "1",
       "eyes": "1"
@@ -161,7 +156,6 @@
     "faction": "vampirism:vampire",
     "name": "Merciless Mike",
     "status": "Contributor",
-    "heritage": {},
     "appearance": {
       "eye": "13",
       "type": "13",
@@ -175,7 +169,6 @@
     "name": "The nightmarish Krab",
     "status": "Contributor",
     "bookId": null,
-    "heritage": {},
     "appearance": {
       "eye": "13",
       "type": "13",
@@ -189,7 +182,6 @@
     "name": "The powerful Bill",
     "status": "Dev",
     "bookId": null,
-    "heritage": {},
     "appearance": {
       "eye": "15",
       "type": "15",
@@ -204,7 +196,6 @@
     "status": "Temporary",
     "bookId": "volqonah",
     "book": "vampirism:valorous_tale",
-    "heritage": {},
     "appearance": {
       "eye": "15",
       "type": "15",
@@ -213,12 +204,11 @@
   },
   {
     "playerId": "2f1ce3cf-ad0c-4e75-9251-7c892a4468ff",
-    "player": "zinny",
+    "player": "lunofe",
     "faction": "vampirism:vampire",
-    "name": "Zin",
+    "name": "Lunavae Morvaine",
     "status": "Contributor",
     "bookId": null,
-    "heritage": {},
     "appearance": {
       "eye": "16",
       "type": "15",
