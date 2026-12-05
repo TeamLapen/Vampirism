@@ -1,6 +1,8 @@
 package de.teamlapen.vampirism.client;
 
+import de.teamlapen.vampirism.client.renderer.tooltips.ClientHeritageNameTooltip;
 import de.teamlapen.vampirism.client.renderer.tooltips.ClientLordTitlesTooltip;
+import de.teamlapen.vampirism.client.renderer.tooltips.HeritageNameTooltip;
 import de.teamlapen.vampirism.client.renderer.tooltips.LordTitlesTooltip;
 import de.teamlapen.vampirism.client.renderer.tooltips.QuarrelPouchClientTooltip;
 import de.teamlapen.vampirism.common.core.ModEffects;
@@ -14,6 +16,7 @@ public class ClientTooltips {
     public void registerTooltipRenderer(RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(QuarrelPouchTooltip.class, QuarrelPouchClientTooltip::new);
         event.register(LordTitlesTooltip.class, ClientLordTitlesTooltip::new);
+        event.register(HeritageNameTooltip.class, ClientHeritageNameTooltip::new);
     }
 
     @SubscribeEvent

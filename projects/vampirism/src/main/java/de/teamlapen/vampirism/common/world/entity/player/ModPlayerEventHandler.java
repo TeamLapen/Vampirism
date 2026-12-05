@@ -27,6 +27,8 @@ import de.teamlapen.vampirism.common.world.entity.player.hunter.HunterPlayer;
 import de.teamlapen.vampirism.common.world.entity.player.hunter.skills.HunterSkills;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.VampirePlayer;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.actions.BatFormAction;
+import de.teamlapen.vampirism.common.world.heritage.HeritageLectern;
+import de.teamlapen.vampirism.common.world.heritage.HeritageManager;
 import de.teamlapen.vampirism.common.world.items.component.AppliedOilContent;
 import de.teamlapen.vampirism.common.world.items.crossbow.HunterCrossbowItem;
 import de.teamlapen.vampirism.common.world.potions.BasePotion;
@@ -120,6 +122,25 @@ public class ModPlayerEventHandler {
         if (event.getEntity() instanceof Player player && VampirePlayer.get(player).getSkillProperties().isCannotInteract()) {
             event.setCanceled(true);
         }
+    }
+
+    @SubscribeEvent
+    public void onSanguinareRemoved(MobEffectEvent.Remove event) {
+        if (event.getEffect().is(ModEffects.SANGUINARE) && event.getEntity() instanceof ServerPlayer player && !Helper.isVampire(player)) {
+            HeritageManager.cancelPendingTransition(player);
+        }
+    }
+
+    @SubscribeEvent
+    public void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            HeritageManager.updatePlayerName(player);
+        }
+    }
+
+    @SubscribeEvent
+    public void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        HeritageLectern.forget(event.getEntity());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
