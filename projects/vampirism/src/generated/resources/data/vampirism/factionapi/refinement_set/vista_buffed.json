@@ -1,0 +1,10 @@
+{
+  "color": 765933,
+  "name": {
+    "translate": "refinement_set.vampirism.vista_buffed"
+  },
+  "refinements": [
+    "vampirism:vista",
+    "factionapi:speed1"
+  ]
+}

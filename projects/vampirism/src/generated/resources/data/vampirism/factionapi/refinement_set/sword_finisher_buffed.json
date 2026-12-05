@@ -1,0 +1,10 @@
+{
+  "color": 13697286,
+  "name": {
+    "translate": "refinement_set.vampirism.sword_finisher_buffed"
+  },
+  "refinements": [
+    "vampirism:sword_finisher",
+    "factionapi:armor1"
+  ]
+}

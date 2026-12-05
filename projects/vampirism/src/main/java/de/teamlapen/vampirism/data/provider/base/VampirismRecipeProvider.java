@@ -306,7 +306,7 @@ public abstract class VampirismRecipeProvider extends RecipeProvider {
     }
 
     protected void nineBlockStorageRecipes(RecipeCategory unpackedCategory, ItemStackTemplate unpacked, RecipeCategory packedCategory, ItemStackTemplate packed, Identifier packedName, @Nullable String packedGroup, Identifier unpackedName, @Nullable String unpackedGroup) {
-        this.shapeless(unpackedCategory, unpacked)
+        this.shapeless(unpackedCategory, new ItemStackTemplate(unpacked.item(), 9, unpacked.components()))
                 .requires(DataComponentIngredient.of(false, packed))
                 .group(unpackedGroup).unlockedBy(getHasName(packed.item().value()), this.has(packed.item().value()))
                 .save(this.output, ResourceKey.create(Registries.RECIPE, unpackedName));

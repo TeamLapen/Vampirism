@@ -1,80 +1,63 @@
 package de.teamlapen.faction.common;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.teamlapen.faction.api.FactionRegistries;
 import de.teamlapen.faction.api.factions.refinements.IRefinement;
 import de.teamlapen.faction.api.factions.refinements.IRefinementSet;
-import de.teamlapen.faction.api.world.items.IRefinementItem;
-import de.teamlapen.faction.common.util.RegUtil;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Util;
 import net.minecraft.util.random.Weighted;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 
-public abstract class RefinementSet implements IRefinementSet {
+/**
+ * Data driven implementation of {@link IRefinementSet}.
+ * <p>
+ * Faction, rarity and slot restrictions are defined through tags, see {@link de.teamlapen.faction.api.tags.FactionRefinementSetTags}
+ */
+public record RefinementSet(Component name, int color, HolderSet<IRefinement> refinements) implements IRefinementSet {
 
-    private final Set<Holder<IRefinement>> refinements;
-    private final Rarity rarity;
-    private final int color;
-    private final Weighted<IRefinementSet> weightedRandom;
-    @Nullable
-    private String descriptionId;
-    @Nullable
-    private IRefinementItem.AccessorySlotType restrictedType;
+    public static final Codec<RefinementSet> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+            ComponentSerialization.CODEC.fieldOf("name").forGetter(RefinementSet::name),
+            Codec.INT.fieldOf("color").forGetter(RefinementSet::color),
+            RegistryCodecs.homogeneousList(FactionRegistries.Keys.REFINEMENT).fieldOf("refinements").forGetter(RefinementSet::refinements)
+    ).apply(inst, RefinementSet::new));
 
-    public RefinementSet(Rarity rarity, int color, Set<Holder<IRefinement>> refinements) {
-        this.refinements = refinements;
-        this.rarity = rarity;
-        this.weightedRandom = new Weighted<>(this, this.rarity.weight);
-        this.color = color;
+    public static final Codec<IRefinementSet> DIRECT_CODEC = CODEC.xmap(r -> r, r -> (RefinementSet) r);
+
+    public static Weighted<Holder<IRefinementSet>> weighted(Holder<IRefinementSet> set) {
+        return new Weighted<>(set, IRefinementSet.getRarity(set).weight);
     }
 
-    @SafeVarargs
-    public RefinementSet(Rarity rarity, int color, Holder<IRefinement>... refinements) {
-        this(rarity, color, new LinkedHashSet<>(List.of(refinements)));
+    public static String descriptionId(ResourceKey<IRefinementSet> key) {
+        return Util.makeDescriptionId("refinement_set", key.identifier());
+    }
+
+    /**
+     * Creates a refinement set with a translatable name derived from the key
+     */
+    public static RefinementSet of(ResourceKey<IRefinementSet> key, int color, List<? extends Holder<IRefinement>> refinements) {
+        return new RefinementSet(Component.translatable(descriptionId(key)), color, HolderSet.direct(refinements));
     }
 
     @Override
     public int getColor() {
-        return color;
+        return this.color;
     }
 
     @Override
-    public String getDescriptionId() {
-        if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("refinement_set", RegUtil.id(this));
-        }
-        return this.descriptionId;
+    public Component getName() {
+        return this.name;
     }
 
     @Override
-    public Rarity getRarity() {
-        return this.rarity;
-    }
-
-    @Override
-    public Set<Holder<IRefinement>> getRefinements() {
+    public HolderSet<IRefinement> getRefinements() {
         return this.refinements;
     }
-
-    @Override
-    public Optional<IRefinementItem.AccessorySlotType> getSlotType() {
-        return Optional.ofNullable(restrictedType);
-    }
-
-    public Weighted<IRefinementSet> getWeightedRandom() {
-        return weightedRandom;
-    }
-
-    /**
-     * Specify the one and only accessory type this refinement can be put on
-     */
-    public RefinementSet onlyFor(IRefinementItem.AccessorySlotType restrictedType) {
-        this.restrictedType = restrictedType;
-        return this;
-    }
-
 }

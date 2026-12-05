@@ -4,6 +4,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
 public class ModReloadListeners {
+
     @SubscribeEvent
     public void onAddReloadListenerEvent(AddServerReloadListenersEvent event) {
         event.addListener(SingleJigsawReloadListener.SINGLE_JIGSAW_ID, new SingleJigsawReloadListener());

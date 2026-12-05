@@ -1,0 +1,10 @@
+{
+  "color": 11103671,
+  "name": {
+    "translate": "refinement_set.vampirism.half_invulnerable_buffed"
+  },
+  "refinements": [
+    "vampirism:half_invulnerable",
+    "factionapi:armor1"
+  ]
+}

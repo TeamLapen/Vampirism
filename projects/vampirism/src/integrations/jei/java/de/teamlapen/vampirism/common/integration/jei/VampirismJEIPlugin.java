@@ -133,6 +133,15 @@ public class VampirismJEIPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(DISTILLING, ModBlocks.VAPOR_STILL);
         registration.addCraftingStation(RecipeTypes.BREWING, ModBlocks.VAPOR_STILL);
+        registration.addCraftingStation(GRINDER_RECIPE, ModBlocks.BLOOD_GRINDER);
+        registration.addCraftingStation(BLOOD_SIEVE_CONVERSION, ModBlocks.BLOOD_SIEVE);
+        registration.addCraftingStation(INFUSER, ModBlocks.INFUSER);
+        registration.addCraftingStation(WEAPON_TABLE, ModBlocks.WEAPON_TABLE);
+        registration.addCraftingStation(ALCHEMICAL_CAULDRON, ModBlocks.ALCHEMICAL_CAULDRON);
+        registration.addCraftingStation(ALCHEMY_TABLE, ModBlocks.ALCHEMY_TABLE);
+        registration.addCraftingStation(BLESSING, ModBlocks.ALTAR_CLEANSING);
+        registration.addCraftingStation(FOG_DIFFUSER, ModBlocks.FOG_DIFFUSER);
+        registration.addCraftingStation(GARLIC_DIFFUSER, ModBlocks.GARLIC_DIFFUSER_NORMAL, ModBlocks.GARLIC_DIFFUSER_STRONG, ModBlocks.GARLIC_DIFFUSER_LONG);
     }
 
     @Override

@@ -1,0 +1,10 @@
+{
+  "color": 15547147,
+  "name": {
+    "translate": "refinement_set.vampirism.sword_trained_amount_debuffed"
+  },
+  "refinements": [
+    "vampirism:sword_trained_amount",
+    "factionapi:n_damage1"
+  ]
+}

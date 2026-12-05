@@ -64,7 +64,7 @@ public class GolemTargetNonVillageFactionGoal extends NearestAttackableTargetGoa
     private boolean determineGolemFaction() {
         Holder<? extends IFaction<?>> faction = ModFactions.HUNTER;
         if (ModConfig.balance().golemAttackNonVillageFaction.get()) {
-            Optional<Holder<? extends IFaction<?>>> tileFaction = TotemHelper.getTotemNearPos(((ServerLevel) this.golem.level()), this.golem.blockPosition(), true).map(TotemBlockEntity::getControllingFaction);
+            Optional<Holder<? extends IFaction<?>>> tileFaction = TotemHelper.getTotemNearPos(((ServerLevel) this.golem.level()), this.golem.blockPosition(), true).<Holder<? extends IFaction<?>>>map(TotemBlockEntity::getControllingFaction).filter(f -> !IFaction.isNeutral(f)); // Neutral villages behave like vanilla/hunter villages
             if (tileFaction.isPresent()) {
                 faction = tileFaction.get();
             }

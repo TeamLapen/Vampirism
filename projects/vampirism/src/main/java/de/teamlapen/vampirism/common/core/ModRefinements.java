@@ -2,74 +2,55 @@ package de.teamlapen.vampirism.common.core;
 
 import de.teamlapen.faction.api.FactionRegistries;
 import de.teamlapen.faction.api.factions.refinements.IRefinement;
-import de.teamlapen.vampirism.REFERENCE;
+import de.teamlapen.faction.common.core.FactionRefinements;
 import de.teamlapen.faction.common.world.refinements.Refinement;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import de.teamlapen.vampirism.api.util.VIdentifier;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
 
 public class ModRefinements {
-    public static final DeferredRegister<IRefinement> REFINEMENTS = DeferredRegister.create(FactionRegistries.Keys.REFINEMENT, REFERENCE.MODID);
+    public static final ResourceKey<IRefinement> HALF_INVULNERABLE = key("half_invulnerable");
+    public static final ResourceKey<IRefinement> TELEPORT_DISTANCE = key("teleport_distance");
+    public static final ResourceKey<IRefinement> SWORD_FINISHER = key("sword_finisher");
+    public static final ResourceKey<IRefinement> SUMMON_BATS = key("summon_bats");
+    public static final ResourceKey<IRefinement> RAGE_FURY = key("rage_fury");
+    public static final ResourceKey<IRefinement> REGENERATION = key("regeneration");
+    public static final ResourceKey<IRefinement> SUN_SCREEN = key("sun_screen");
+    public static final ResourceKey<IRefinement> DARK_BLOOD_PROJECTILE_PENETRATION = key("dark_blood_projectile_penetration");
+    public static final ResourceKey<IRefinement> DARK_BLOOD_PROJECTILE_MULTI_SHOT = key("dark_blood_projectile_multi_shot");
+    public static final ResourceKey<IRefinement> DARK_BLOOD_PROJECTILE_AOE = key("dark_blood_projectile_aoe");
+    public static final ResourceKey<IRefinement> DARK_BLOOD_PROJECTILE_DAMAGE = key("dark_blood_projectile_damage");
+    public static final ResourceKey<IRefinement> DARK_BLOOD_PROJECTILE_SPEED = key("dark_blood_projectile_speed");
+    public static final ResourceKey<IRefinement> VISTA = key("vista");
+    public static final ResourceKey<IRefinement> FREEZE_DURATION = key("freeze_duration");
+    public static final ResourceKey<IRefinement> BLOOD_CHARGE_SPEED = key("blood_charge_speed");
+    public static final ResourceKey<IRefinement> SWORD_TRAINED_AMOUNT = key("sword_trained_amount");
+    public static final ResourceKey<IRefinement> CRUCIFIX_RESISTANT = key("crucifix_resistant");
 
+    static void createRefinements(BootstrapContext<IRefinement> context) {
+        // faction refinements are referenced by the vampirism refinement sets, so they need to be present during datagen.
+        // Only entries of the vampirism namespace are written by the datagen
+        FactionRefinements.createRefinements(context);
+        context.register(HALF_INVULNERABLE, Refinement.of(HALF_INVULNERABLE));
+        context.register(TELEPORT_DISTANCE, Refinement.of(TELEPORT_DISTANCE));
+        context.register(SWORD_FINISHER, Refinement.of(SWORD_FINISHER));
+        context.register(SUMMON_BATS, Refinement.of(SUMMON_BATS));
+        context.register(RAGE_FURY, Refinement.of(RAGE_FURY));
+        context.register(REGENERATION, Refinement.of(REGENERATION));
+        context.register(SUN_SCREEN, Refinement.of(SUN_SCREEN));
+        context.register(DARK_BLOOD_PROJECTILE_PENETRATION, Refinement.of(DARK_BLOOD_PROJECTILE_PENETRATION));
+        context.register(DARK_BLOOD_PROJECTILE_MULTI_SHOT, Refinement.of(DARK_BLOOD_PROJECTILE_MULTI_SHOT));
+        context.register(DARK_BLOOD_PROJECTILE_AOE, Refinement.of(DARK_BLOOD_PROJECTILE_AOE));
+        context.register(DARK_BLOOD_PROJECTILE_DAMAGE, Refinement.of(DARK_BLOOD_PROJECTILE_DAMAGE));
+        context.register(DARK_BLOOD_PROJECTILE_SPEED, Refinement.of(DARK_BLOOD_PROJECTILE_SPEED));
+        context.register(VISTA, Refinement.of(VISTA));
+        context.register(FREEZE_DURATION, Refinement.of(FREEZE_DURATION));
+        context.register(BLOOD_CHARGE_SPEED, Refinement.of(BLOOD_CHARGE_SPEED));
+        context.register(SWORD_TRAINED_AMOUNT, Refinement.of(SWORD_TRAINED_AMOUNT));
+        context.register(CRUCIFIX_RESISTANT, Refinement.of(CRUCIFIX_RESISTANT));
+    }
 
-    public static final DeferredHolder<IRefinement, Refinement> ARMOR1 = REFINEMENTS.register("armor1", () -> new Refinement(Attributes.ARMOR, 0.3, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> ARMOR2 = REFINEMENTS.register("armor2", () -> new Refinement(Attributes.ARMOR, 0.5, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> ARMOR3 = REFINEMENTS.register("armor3", () -> new Refinement(Attributes.ARMOR, 1, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> N_ARMOR1 = REFINEMENTS.register("n_armor1", () -> new Refinement(Attributes.ARMOR, -1, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_ARMOR2 = REFINEMENTS.register("n_armor2", () -> new Refinement(Attributes.ARMOR, -2, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_ARMOR3 = REFINEMENTS.register("n_armor3", () -> new Refinement(Attributes.ARMOR, -3, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-
-    public static final DeferredHolder<IRefinement, Refinement> SPEED1 = REFINEMENTS.register("speed1", () -> new Refinement(Attributes.MOVEMENT_SPEED, 0.025, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)));
-    public static final DeferredHolder<IRefinement, Refinement> SPEED2 = REFINEMENTS.register("speed2", () -> new Refinement(Attributes.MOVEMENT_SPEED, 0.05, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)));
-    public static final DeferredHolder<IRefinement, Refinement> SPEED3 = REFINEMENTS.register("speed3", () -> new Refinement(Attributes.MOVEMENT_SPEED, 0.075, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)));
-    public static final DeferredHolder<IRefinement, Refinement> N_SPEED1 = REFINEMENTS.register("n_speed1", () -> new Refinement(Attributes.MOVEMENT_SPEED, -0.025, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_SPEED2 = REFINEMENTS.register("n_speed2", () -> new Refinement(Attributes.MOVEMENT_SPEED, -0.05, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_SPEED3 = REFINEMENTS.register("n_speed3", () -> new Refinement(Attributes.MOVEMENT_SPEED, -0.075, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)).setDetrimental());
-
-    public static final DeferredHolder<IRefinement, Refinement> HEALTH1 = REFINEMENTS.register("health1", () -> new Refinement(Attributes.MAX_HEALTH, 0.5, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> HEALTH2 = REFINEMENTS.register("health2", () -> new Refinement(Attributes.MAX_HEALTH, 1, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> HEALTH3 = REFINEMENTS.register("health3", () -> new Refinement(Attributes.MAX_HEALTH, 1.5, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> N_HEALTH1 = REFINEMENTS.register("n_health1", () -> new Refinement(Attributes.MAX_HEALTH, -1, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_HEALTH2 = REFINEMENTS.register("n_health2", () -> new Refinement(Attributes.MAX_HEALTH, -2, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_HEALTH3 = REFINEMENTS.register("n_health3", () -> new Refinement(Attributes.MAX_HEALTH, -3, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-
-    public static final DeferredHolder<IRefinement, Refinement> DAMAGE1 = REFINEMENTS.register("damage1", () -> new Refinement(Attributes.ATTACK_DAMAGE, 0.15, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> DAMAGE2 = REFINEMENTS.register("damage2", () -> new Refinement(Attributes.ATTACK_DAMAGE, 0.3, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> DAMAGE3 = REFINEMENTS.register("damage3", () -> new Refinement(Attributes.ATTACK_DAMAGE, 0.5, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)));
-    public static final DeferredHolder<IRefinement, Refinement> N_DAMAGE1 = REFINEMENTS.register("n_damage1", () -> new Refinement(Attributes.ATTACK_DAMAGE, -0.15, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_DAMAGE2 = REFINEMENTS.register("n_damage2", () -> new Refinement(Attributes.ATTACK_DAMAGE, -0.3, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_DAMAGE3 = REFINEMENTS.register("n_damage3", () -> new Refinement(Attributes.ATTACK_DAMAGE, -0.5, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_VALUE)).setDetrimental());
-
-    public static final DeferredHolder<IRefinement, Refinement> ATTACK_SPEED1 = REFINEMENTS.register("attack_speed1", () -> new Refinement(Attributes.ATTACK_SPEED, 0.03, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)));
-    public static final DeferredHolder<IRefinement, Refinement> ATTACK_SPEED2 = REFINEMENTS.register("attack_speed2", () -> new Refinement(Attributes.ATTACK_SPEED, 0.08, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)));
-    public static final DeferredHolder<IRefinement, Refinement> ATTACK_SPEED3 = REFINEMENTS.register("attack_speed3", () -> new Refinement(Attributes.ATTACK_SPEED, 0.11, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)));
-    public static final DeferredHolder<IRefinement, Refinement> N_ATTACK_SPEED1 = REFINEMENTS.register("n_attack_speed1", () -> new Refinement(Attributes.ATTACK_SPEED, -0.05, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_ATTACK_SPEED2 = REFINEMENTS.register("n_attack_speed2", () -> new Refinement(Attributes.ATTACK_SPEED, -0.1, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)).setDetrimental());
-    public static final DeferredHolder<IRefinement, Refinement> N_ATTACK_SPEED3 = REFINEMENTS.register("n_attack_speed3", () -> new Refinement(Attributes.ATTACK_SPEED, -0.15, (uuid, value) -> new AttributeModifier(uuid, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)).setDetrimental());
-
-    // simple refinements
-    public static final DeferredHolder<IRefinement, Refinement> HALF_INVULNERABLE = REFINEMENTS.register("half_invulnerable", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> TELEPORT_DISTANCE = REFINEMENTS.register("teleport_distance", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> SWORD_FINISHER = REFINEMENTS.register("sword_finisher", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> SUMMON_BATS = REFINEMENTS.register("summon_bats", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> RAGE_FURY = REFINEMENTS.register("rage_fury", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> REGENERATION = REFINEMENTS.register("regeneration", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> SUN_SCREEN = REFINEMENTS.register("sun_screen", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> DARK_BLOOD_PROJECTILE_PENETRATION = REFINEMENTS.register("dark_blood_projectile_penetration", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> DARK_BLOOD_PROJECTILE_MULTI_SHOT = REFINEMENTS.register("dark_blood_projectile_multi_shot", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> DARK_BLOOD_PROJECTILE_AOE = REFINEMENTS.register("dark_blood_projectile_aoe", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> DARK_BLOOD_PROJECTILE_DAMAGE = REFINEMENTS.register("dark_blood_projectile_damage", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> DARK_BLOOD_PROJECTILE_SPEED = REFINEMENTS.register("dark_blood_projectile_speed", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> VISTA = REFINEMENTS.register("vista", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> FREEZE_DURATION = REFINEMENTS.register("freeze_duration", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> BLOOD_CHARGE_SPEED = REFINEMENTS.register("blood_charge_speed", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> SWORD_TRAINED_AMOUNT = REFINEMENTS.register("sword_trained_amount", Refinement::new);
-    public static final DeferredHolder<IRefinement, Refinement> CRUCIFIX_RESISTANT = REFINEMENTS.register("crucifix_resistant", Refinement::new);
-
-
-    static void register(IEventBus bus) {
-        REFINEMENTS.register(bus);
+    private static ResourceKey<IRefinement> key(String path) {
+        return ResourceKey.create(FactionRegistries.Keys.REFINEMENT, VIdentifier.mod(path));
     }
 }

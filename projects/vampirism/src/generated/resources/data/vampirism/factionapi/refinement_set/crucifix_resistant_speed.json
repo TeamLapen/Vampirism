@@ -1,0 +1,10 @@
+{
+  "color": 8213969,
+  "name": {
+    "translate": "refinement_set.vampirism.crucifix_resistant_speed"
+  },
+  "refinements": [
+    "vampirism:crucifix_resistant",
+    "factionapi:attack_speed1"
+  ]
+}

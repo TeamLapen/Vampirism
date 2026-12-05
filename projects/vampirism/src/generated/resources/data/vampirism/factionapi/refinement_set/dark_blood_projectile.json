@@ -1,0 +1,10 @@
+{
+  "color": 14877695,
+  "name": {
+    "translate": "refinement_set.vampirism.dark_blood_projectile"
+  },
+  "refinements": [
+    "vampirism:dark_blood_projectile_penetration",
+    "vampirism:dark_blood_projectile_multi_shot"
+  ]
+}

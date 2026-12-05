@@ -196,9 +196,11 @@ public abstract class HunterCrossbowItem extends CrossbowItem implements IHunter
             frugality = rollSharedFrugality(serverLevel, crossbow);
         }
         List<ItemStack> arrows = getShootingProjectiles(serverLevel, crossbow, availableProjectiles, frugality);
-        shoot(serverLevel, shooter, hand, crossbow, arrows, speed, inaccuracy * getInaccuracy(crossbow, otherStack.getItem() instanceof IHunterCrossbow) * getAccuracyFactor(crossbow, level), shooter instanceof Player, targetOverride);
         onShoot(shooter, crossbow);
-        crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(availableProjectiles));
+        shoot(serverLevel, shooter, hand, crossbow, arrows, speed, inaccuracy * getInaccuracy(crossbow, otherStack.getItem() instanceof IHunterCrossbow) * getAccuracyFactor(crossbow, level), shooter instanceof Player, targetOverride);
+        if (!crossbow.isEmpty()) {
+            crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(availableProjectiles));
+        }
 
         if (dualFire) {
             ((HunterCrossbowItem) otherStack.getItem()).performShooting(level, shooter, InteractionHand.OFF_HAND, otherStack, speed, inaccuracy, targetOverride, frugality);
@@ -211,7 +213,7 @@ public abstract class HunterCrossbowItem extends CrossbowItem implements IHunter
             ItemStack projectileStack = projectiles.get(i);
             if (projectileStack.isEmpty()) continue;
 
-            crossbowStack.hurtAndBreak(getDurabilityUse(projectileStack), shooter, hand.asEquipmentSlot());
+            // Create the projectile before damaging the crossbow. If the crossbow breaks, the stack becomes empty and can no longer be used as the projectile's weapon
             Projectile projectile = createProjectile(level, shooter, crossbowStack, projectileStack, isPlayer);
             if (crossbowStack.remove(ModDataComponents.CROSSBOW_FRUGALITY_TRIGGERED) != null && projectile instanceof AbstractArrow arrow) {
                 arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
@@ -222,6 +224,10 @@ public abstract class HunterCrossbowItem extends CrossbowItem implements IHunter
             shootProjectile(shooter, projectile, i, projectileSpeed, projectileInaccuracy, 0, targetOverride);
             applyHorizontalSpread(shooter, hand, projectile, i, projectiles.size());
             level.addFreshEntity(projectile);
+            crossbowStack.hurtAndBreak(getDurabilityUse(projectileStack), shooter, hand.asEquipmentSlot());
+            if (crossbowStack.isEmpty()) {
+                break;
+            }
         }
     }
 

@@ -1,0 +1,7 @@
+{
+  "color": 16777215,
+  "name": {
+    "translate": "refinement_set.vampirism.armor1"
+  },
+  "refinements": "factionapi:armor1"
+}

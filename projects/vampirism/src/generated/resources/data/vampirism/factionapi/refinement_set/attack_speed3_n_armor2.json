@@ -1,0 +1,10 @@
+{
+  "color": 5635925,
+  "name": {
+    "translate": "refinement_set.vampirism.attack_speed3_n_armor2"
+  },
+  "refinements": [
+    "factionapi:attack_speed3",
+    "factionapi:n_armor2"
+  ]
+}

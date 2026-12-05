@@ -112,15 +112,11 @@ public class CursedSpruceBlock extends RotatedPillarBlock implements HolyWaterEf
     }
 
     private DirectCursedBarkBlock.Type chooseType(Block block, Direction.Axis axis, Direction dir) {
-        if (block == ModBlocks.CURSED_SPRUCE_LOG.get()) {
-            return (axis == Direction.Axis.Z && dir.getAxis() == Direction.Axis.X) ? DirectCursedBarkBlock.Type.HORIZONTAL : DirectCursedBarkBlock.Type.VERTICAL;
-        } else {
-            return switch (axis) {
-                case X -> (dir.getAxis() == Direction.Axis.X ? DirectCursedBarkBlock.Type.VERTICAL : DirectCursedBarkBlock.Type.HORIZONTAL);
-                case Y -> DirectCursedBarkBlock.Type.VERTICAL;
-                case Z -> (dir.getAxis() == Direction.Axis.X ? DirectCursedBarkBlock.Type.HORIZONTAL : DirectCursedBarkBlock.Type.VERTICAL);
-            };
-        }
+        return switch (axis) {
+            case X -> (dir.getAxis() == Direction.Axis.X ? DirectCursedBarkBlock.Type.VERTICAL : DirectCursedBarkBlock.Type.HORIZONTAL);
+            case Y -> DirectCursedBarkBlock.Type.VERTICAL;
+            case Z -> (dir.getAxis() == Direction.Axis.X ? DirectCursedBarkBlock.Type.HORIZONTAL : DirectCursedBarkBlock.Type.VERTICAL);
+        };
     }
 
     @Override

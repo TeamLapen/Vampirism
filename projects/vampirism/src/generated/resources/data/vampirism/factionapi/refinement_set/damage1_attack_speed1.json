@@ -1,0 +1,10 @@
+{
+  "color": 5592575,
+  "name": {
+    "translate": "refinement_set.vampirism.damage1_attack_speed1"
+  },
+  "refinements": [
+    "factionapi:damage1",
+    "factionapi:attack_speed1"
+  ]
+}

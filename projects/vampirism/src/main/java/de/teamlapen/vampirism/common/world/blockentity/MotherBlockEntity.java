@@ -111,8 +111,8 @@ public class MotherBlockEntity extends NetworkedBlockEntity {
             }
             if (e.isIntact()) {
                 level.getEntitiesOfClass(ServerPlayer.class, inflate).forEach(e::addPlayer);
+                level.getEntitiesOfClass(ServerPlayer.class, inflate2).forEach(e::addPlayerToBossEvent);
             }
-            level.getEntitiesOfClass(ServerPlayer.class, inflate2).forEach(e::addPlayerToBossEvent);
         }
     }
 
@@ -160,6 +160,10 @@ public class MotherBlockEntity extends NetworkedBlockEntity {
         this.freezeTimer = input.getIntOr("freeze_timer", 0);
         if (this.isFrozen) {
             this.bossEvent.setColor(BossEvent.BossBarColor.WHITE);
+        }
+        if (!this.isIntact()) {
+            this.bossEvent.setProgress(0);
+            this.bossEvent.setVisible(false);
         }
         this.involvedPlayers.clear();
         input.listOrEmpty("involved_players", UUIDUtil.CODEC).forEach(this.involvedPlayers::add);

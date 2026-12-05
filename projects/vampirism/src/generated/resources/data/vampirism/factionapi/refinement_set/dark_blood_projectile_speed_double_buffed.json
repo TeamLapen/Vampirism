@@ -1,0 +1,10 @@
+{
+  "color": 15620813,
+  "name": {
+    "translate": "refinement_set.vampirism.dark_blood_projectile_speed_double_buffed"
+  },
+  "refinements": [
+    "vampirism:dark_blood_projectile_speed",
+    "factionapi:speed3"
+  ]
+}

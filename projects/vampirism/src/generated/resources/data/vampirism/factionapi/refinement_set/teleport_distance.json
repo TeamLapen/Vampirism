@@ -1,0 +1,7 @@
+{
+  "color": 427861,
+  "name": {
+    "translate": "refinement_set.vampirism.teleport_distance"
+  },
+  "refinements": "vampirism:teleport_distance"
+}

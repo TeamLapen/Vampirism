@@ -1,0 +1,10 @@
+{
+  "color": 427861,
+  "name": {
+    "translate": "refinement_set.vampirism.teleport_distance_debuffed"
+  },
+  "refinements": [
+    "vampirism:teleport_distance",
+    "factionapi:n_speed1"
+  ]
+}

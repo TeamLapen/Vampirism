@@ -1,0 +1,10 @@
+{
+  "color": 12648962,
+  "name": {
+    "translate": "refinement_set.vampirism.rage_fury_buffed"
+  },
+  "refinements": [
+    "vampirism:rage_fury",
+    "factionapi:armor1"
+  ]
+}

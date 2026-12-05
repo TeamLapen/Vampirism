@@ -197,6 +197,6 @@ public class ConvertedCreatureProcessor extends AbstractProcessor {
         return new CreatureModel(element, packageName, modId, be.getQualifiedName().toString(), baseSimple,
                 className, entityType, registryName, holderField,
                 a.width(), a.height(), a.mobCategory(), a.attributeMethod(), a.spawnRulesFrom(), a.immuneToSweetBerryBush(),
-                subclassFqn, registeredSimple, rendererFqn, rendererSimple);
+                subclassFqn, registeredSimple, rendererFqn, rendererSimple, a.overlay().isBlank() ? null : a.overlay());
     }
 }

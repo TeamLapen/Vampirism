@@ -34,7 +34,6 @@ import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
 import org.jetbrains.annotations.ApiStatus;
 
-
 public class CommonServices extends Services implements IVampirismServices {
 
     private final RecipesSync recipes = new RecipesSync();

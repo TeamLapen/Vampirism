@@ -23,7 +23,7 @@ import java.lang.annotation.Target;
  * <pre>{@code
  * @ConvertedCreature(value = Cow.class, width = 0.9F, height = 1.4F)
  * @ConvertedCreature(value = Horse.class, width = 1.39F, height = 1.6F,
- *                    subclass = ConvertedHorseEntity.class, overlay = "horse")
+ *                    subclass = ConvertedHorseEntity.class, overlay = "converted_horse")
  * public final class GeneratedConvertedCreatures {}
  * }</pre>
  */
@@ -71,8 +71,9 @@ public @interface ConvertedCreature {
     Class<?> renderer() default void.class;
 
     /**
-     * Overlay texture key used for the vanilla&rarr;converted data map
-     * ({@code textures/entity/vanilla/&lt;overlay&gt;_overlay.png}). Defaults to {@code lower(simpleName)}.
+     * Name of the vampire overlay texture rendered on top of the vanilla renderer
+     * ({@code <modid>:textures/entity/overlay/<overlay>.png}). Use it to share the overlay of a creature with the same
+     * model/texture layout (e.g. mooshroom &rarr; {@code "converted_cow"}). Defaults to {@link #registryName()}.
      */
     String overlay() default "";
 

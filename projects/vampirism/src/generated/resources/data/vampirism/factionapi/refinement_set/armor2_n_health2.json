@@ -1,0 +1,10 @@
+{
+  "color": 5635925,
+  "name": {
+    "translate": "refinement_set.vampirism.armor2_n_health2"
+  },
+  "refinements": [
+    "factionapi:armor2",
+    "factionapi:n_health2"
+  ]
+}

@@ -93,6 +93,10 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
     private @Nullable IEntityLeader advancedLeader = null;
     private int angryTimer = 0;
     private Goal tasks_avoidHunter;
+    /**
+     * If true, this vampire does not flee from hunter NPCs (e.g. summoned by Dracula)
+     */
+    private boolean ignoreHunterAvoidance;
     @Nullable
     private ICaptureAttributes villageAttributes;
     private boolean attack;
@@ -111,6 +115,15 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
         output.putInt("level", getEntityLevel());
         output.putInt("type", getEntityTextureType());
         output.putBoolean("attack", this.attack);
+        output.putBoolean("ignore_hunter_avoidance", this.ignoreHunterAvoidance);
+    }
+
+    /**
+     * Stops this vampire from fleeing from hunter NPCs, so it engages them instead. Persisted.
+     */
+    public void disableHunterAvoidance() {
+        this.ignoreHunterAvoidance = true;
+        this.goalSelector.removeGoal(tasks_avoidHunter);
     }
 
     @Override
@@ -336,6 +349,9 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
         super.readAdditionalSaveData(input);
         input.getInt("level").ifPresent(this::setEntityLevel);
         this.attack = input.getBooleanOr("attack", false);
+        if (input.getBooleanOr("ignore_hunter_avoidance", false)) {
+            disableHunterAvoidance();
+        }
         input.getInt("type").ifPresent(t -> getEntityData().set(TYPE, t < TYPES && t >= 0 ? t : -1));
     }
 
@@ -401,24 +417,29 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
             if (!level().isClientSide()) {
                 return FactionPlayerHandler.get(player).getPlayerLord().filter(x -> x.getMaxMinions() > 0).filter(x -> IFaction.is(x.getFaction(), ModFactions.VAMPIRE)).<InteractionResult>map(lord -> {
                     ItemStack heldItem = player.getItemInHand(hand);
-                    //noinspection Convert2MethodRef
-                    boolean freeSlot = MinionWorldData.getData(player.level()).map(data -> data.getOrCreateController(lord)).map(c -> c.hasFreeMinionSlot()).orElse(false);
-                    player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.available"));
-                    if (heldItem.getItem() == ModItems.VAMPIRE_MINION_BINDING.get()) {
-                        if (!freeSlot) {
-                            player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.no_free_slot"));
-                        } else {
-                            String key = switch (this.getRandom().nextInt(3)) {
-                                case 0 -> "dialogue.vampirism.vampire.minion.start_serving1";
-                                case 1 -> "dialogue.vampirism.vampire.minion.start_serving2";
-                                default -> "dialogue.vampirism.vampire.minion.start_serving3";
-                            };
-                            player.sendSystemMessage(Component.translatable(key));
-                            convertToMinion(player);
-                            if (!player.getAbilities().instabuild) heldItem.shrink(1);
+                    if (this.getEntityLevel() > 0) {
+                        if (heldItem.is(ModItems.VAMPIRE_MINION_BINDING)) {
+                            player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.unavailable"));
                         }
-                    } else if (freeSlot) {
-                        player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.require_binding", Component.translatable(ModItems.VAMPIRE_MINION_BINDING.get().getDescriptionId())));
+                    } else {
+                        boolean freeSlot = MinionWorldData.getData(player.level()).map(data -> data.getOrCreateController(lord)).map(c -> c.hasFreeMinionSlot()).orElse(false);
+                        player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.available"));
+                        if (heldItem.getItem() == ModItems.VAMPIRE_MINION_BINDING.get()) {
+                            if (!freeSlot) {
+                                player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.no_free_slot"));
+                            } else {
+                                String key = switch (this.getRandom().nextInt(3)) {
+                                    case 0 -> "dialogue.vampirism.vampire_minion.start_serving1";
+                                    case 1 -> "dialogue.vampirism.vampire_minion.start_serving2";
+                                    default -> "dialogue.vampirism.vampire_minion.start_serving3";
+                                };
+                                player.sendSystemMessage(Component.translatable(key));
+                                convertToMinion(player);
+                                if (!player.getAbilities().instabuild) heldItem.shrink(1);
+                            }
+                        } else if (freeSlot) {
+                            player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.require_binding", Component.translatable(ModItems.VAMPIRE_MINION_BINDING.get().getDescriptionId())));
+                        }
                     }
                     return InteractionResult.SUCCESS;
                 }).orElse(InteractionResult.PASS);

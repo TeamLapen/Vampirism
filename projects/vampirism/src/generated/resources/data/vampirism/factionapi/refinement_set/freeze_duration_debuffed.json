@@ -1,0 +1,10 @@
+{
+  "color": 778221,
+  "name": {
+    "translate": "refinement_set.vampirism.freeze_duration_debuffed"
+  },
+  "refinements": [
+    "vampirism:freeze_duration",
+    "factionapi:n_health1"
+  ]
+}

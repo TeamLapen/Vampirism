@@ -1,0 +1,7 @@
+{
+  "color": 8241873,
+  "name": {
+    "translate": "refinement_set.vampirism.crucifix_resistant"
+  },
+  "refinements": "vampirism:crucifix_resistant"
+}

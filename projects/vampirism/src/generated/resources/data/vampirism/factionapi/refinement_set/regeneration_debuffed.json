@@ -1,0 +1,10 @@
+{
+  "color": 15580939,
+  "name": {
+    "translate": "refinement_set.vampirism.regeneration_debuffed"
+  },
+  "refinements": [
+    "vampirism:regeneration",
+    "factionapi:n_speed1"
+  ]
+}

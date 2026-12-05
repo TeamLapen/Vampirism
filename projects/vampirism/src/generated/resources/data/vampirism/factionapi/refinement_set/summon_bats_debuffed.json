@@ -1,0 +1,10 @@
+{
+  "color": 9144977,
+  "name": {
+    "translate": "refinement_set.vampirism.summon_bats_debuffed"
+  },
+  "refinements": [
+    "vampirism:summon_bats",
+    "factionapi:n_health1"
+  ]
+}

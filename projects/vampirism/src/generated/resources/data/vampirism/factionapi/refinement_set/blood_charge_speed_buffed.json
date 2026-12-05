@@ -1,0 +1,10 @@
+{
+  "color": 15541515,
+  "name": {
+    "translate": "refinement_set.vampirism.blood_charge_speed_buffed"
+  },
+  "refinements": [
+    "vampirism:blood_charge_speed",
+    "factionapi:attack_speed1"
+  ]
+}

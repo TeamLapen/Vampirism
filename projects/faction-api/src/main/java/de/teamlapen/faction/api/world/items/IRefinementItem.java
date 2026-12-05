@@ -2,8 +2,8 @@ package de.teamlapen.faction.api.world.items;
 
 import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.refinements.IRefinementSet;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
@@ -22,7 +22,7 @@ public interface IRefinementItem extends ItemLike {
      * @return the applied refinement set
      */
     @Nullable
-    IRefinementSet getRefinementSet(ItemStack stack);
+    Holder<IRefinementSet> getRefinementSet(ItemStack stack);
 
     /**
      * Gets the accessory slot where this item can be equipped
@@ -37,41 +37,8 @@ public interface IRefinementItem extends ItemLike {
      *
      * @return Whether the set was successfully applied
      */
-    boolean applyRefinementSet(ItemStack stack, IRefinementSet set);
+    boolean applyRefinementSet(ItemStack stack, Holder<IRefinementSet> set);
 
     HolderSet<IFaction<?>> getExclusiveFactions(ItemStack stack);
 
-    /**
-     * Slots types for {@link IRefinementItem}
-     * <br>
-     * (like {@link net.minecraft.world.entity.EquipmentSlot} for other items)
-     */
-    enum AccessorySlotType implements StringRepresentable {
-        AMULET("amulet", 0),
-        RING("ring", 1),
-        OBI_BELT("obi_belt", 2);
-
-        private final String name;
-        /**
-         * slot index
-         */
-        private final int slot;
-
-        AccessorySlotType(String name, int slot) {
-            this.name = name;
-            this.slot = slot;
-        }
-
-        /**
-         * @return slot index
-         */
-        public int getSlot() {
-            return slot;
-        }
-
-        @Override
-        public String getSerializedName() {
-            return this.name;
-        }
-    }
 }

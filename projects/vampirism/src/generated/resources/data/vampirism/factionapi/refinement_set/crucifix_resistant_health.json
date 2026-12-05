@@ -1,0 +1,10 @@
+{
+  "color": 8213969,
+  "name": {
+    "translate": "refinement_set.vampirism.crucifix_resistant_health"
+  },
+  "refinements": [
+    "vampirism:crucifix_resistant",
+    "factionapi:health2"
+  ]
+}

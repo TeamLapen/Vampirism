@@ -40,6 +40,7 @@ public final class ClientGenerator {
                 "net.neoforged.fml.common.EventBusSubscriber",
                 "net.neoforged.neoforge.client.event.EntityRenderersEvent",
                 "org.jetbrains.annotations.NotNull",
+                "org.jetbrains.annotations.Nullable",
                 "java.util.Map"));
         for (CreatureModel m : renderers) {
             imps.add(m.rendererFqn());
@@ -48,8 +49,9 @@ public final class ClientGenerator {
 
         StringBuilder regs = new StringBuilder();
         for (CreatureModel m : renderers) {
-            regs.append("        event.registerEntityRenderer(%1$s.%2$s.get(), convertedRenderer(%3$s::new));\n"
-                    .formatted(registrarClass, m.holderField(), m.rendererSimple()));
+            String overlay = m.overlay() == null ? "null" : "Identifier.fromNamespaceAndPath(\"%s\", \"textures/entity/overlay/%s.png\")".formatted(m.modId(), m.overlay());
+            regs.append("        event.registerEntityRenderer(%1$s.%2$s.get(), convertedRenderer(%3$s::new, %4$s));\n"
+                    .formatted(registrarClass, m.holderField(), m.rendererSimple(), overlay));
         }
 
         String pkg = packageName.isEmpty() ? "" : "package " + packageName + ";\n\n";
@@ -67,11 +69,11 @@ public final class ClientGenerator {
                     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
                 %2$s    }
 
-                    private static @NotNull <T extends LivingEntity, U extends LivingEntityRenderState, Z extends EntityModel<? super U>, O extends LivingEntityRenderState, P extends EntityModel<O>> EntityRendererProvider<T> convertedRenderer(LivingEntityRendererProvider<T, U, Z> provider) {
+                    private static @NotNull <T extends LivingEntity, U extends LivingEntityRenderState, Z extends EntityModel<? super U>, O extends LivingEntityRenderState, P extends EntityModel<O>> EntityRendererProvider<T> convertedRenderer(LivingEntityRendererProvider<T, U, Z> provider, @Nullable Identifier overlay) {
                         return context -> {
                             //noinspection unchecked
                             var renderer = (LivingEntityRenderer<T, O, P>) provider.create(context);
-                            renderer.addLayer(new ConvertedVampireEntityLayer<>(renderer));
+                            renderer.addLayer(new ConvertedVampireEntityLayer<>(renderer, overlay));
                             return renderer;
                         };
                     }

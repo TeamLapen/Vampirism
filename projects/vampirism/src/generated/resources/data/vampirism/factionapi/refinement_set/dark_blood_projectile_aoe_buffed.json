@@ -1,0 +1,10 @@
+{
+  "color": 14877695,
+  "name": {
+    "translate": "refinement_set.vampirism.dark_blood_projectile_aoe_buffed"
+  },
+  "refinements": [
+    "vampirism:dark_blood_projectile_aoe",
+    "factionapi:health1"
+  ]
+}

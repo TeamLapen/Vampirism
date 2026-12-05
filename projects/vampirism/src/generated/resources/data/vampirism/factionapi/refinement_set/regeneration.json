@@ -1,0 +1,7 @@
+{
+  "color": 15580939,
+  "name": {
+    "translate": "refinement_set.vampirism.regeneration"
+  },
+  "refinements": "vampirism:regeneration"
+}
