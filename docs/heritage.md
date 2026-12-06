@@ -84,4 +84,4 @@ The heading of the heritage screen is
 
 ## Mistakes
 
-If something is wrong, loading a world fails with an error that names the member: unknown parent, a cycle, an id used twice, a blank name, a name or face on a supporter, unclosed or nested brackets. So start a world once after changing the file. A missing name is the exception, see [The file](#the-file).
+A tree with a mistake is skipped, and the log says which one and why: unknown parent, a cycle, an id used twice, a blank name, a name or face on a supporter, unclosed or nested brackets. The other trees still load, so start a world once after changing the file and check the log. A missing name is the exception, see [The file](#the-file).

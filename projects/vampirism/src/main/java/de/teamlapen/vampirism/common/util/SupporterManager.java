@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.common.util;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
@@ -25,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,12 +80,15 @@ public class SupporterManager {
             try (jsonReader) {
                 List<Supporter> loadedSupporters = Supporter.CODEC.codec().listOf().parse(ops, JsonParser.parseReader(jsonReader)).getPartialOrThrow();
                 Map<String, Supporter> supportersByPlayer = new HashMap<>();
+                List<Supporter> supporters = new ArrayList<>();
                 for (Supporter supporter : loadedSupporters) {
                     if (!supporter.player().isBlank() && supportersByPlayer.putIfAbsent(supporter.player(), supporter) != null) {
-                        throw new IllegalStateException("Duplicate supporter player name " + supporter.player());
+                        LOGGER.warn("Skipping supporter {} because the player name is already used", supporter.player());
+                        continue;
                     }
+                    supporters.add(supporter);
                 }
-                this.supporters = loadedSupporters.stream().collect(Collectors.groupingBy(Supporter::faction));
+                this.supporters = supporters.stream().collect(Collectors.groupingBy(Supporter::faction));
                 this.supportersByPlayer = Map.copyOf(supportersByPlayer);
             } catch (JsonSyntaxException | IOException ex) {
                 LOGGER.error("Failed to retrieve supporter from file", ex);
@@ -94,6 +99,7 @@ public class SupporterManager {
 
     /**
      * Loads the predefined heritages. Supporters are referenced by their player name, so the supporters have to be loaded first.
+     * Invalid heritages are skipped, so the others are still available.
      */
     private void loadHeritages(RegistryOps<JsonElement> ops) {
         InputStream inputStream = VampirismMod.class.getResourceAsStream("/heritages.json");
@@ -102,30 +108,40 @@ public class SupporterManager {
         }
         JsonReader jsonReader = new JsonReader(new InputStreamReader(inputStream));
         try (jsonReader) {
-            List<HeritageDefinition> definitions = HeritageDefinition.CODEC.listOf().parse(ops, JsonParser.parseReader(jsonReader)).getPartialOrThrow();
             Map<String, PredefinedHeritage> heritagesByMember = new HashMap<>();
             Map<String, PredefinedHeritage> heritagesById = new HashMap<>();
-            for (HeritageDefinition definition : definitions) {
-                List<PredefinedHeritageMember> members = definition.members().stream()
-                        .map(member -> new PredefinedHeritageMember(member.id(), this.resolveHeritageMemberName(definition, member), member.parent().orElse(null), member.lostHistory(), this.resolveHeritageMemberFace(member)))
-                        .toList();
-                HeritageName heritageName = definition.name().map(name -> parseHeritageName(name.getString(), "Heritage " + definition.id())).orElse(null);
-                PredefinedHeritage heritage = new PredefinedHeritage(definition.id(), heritageName, members);
-                if (heritagesById.putIfAbsent(definition.id(), heritage) != null) {
-                    throw new IllegalStateException("Duplicate heritage id " + definition.id());
-                }
-                for (PredefinedHeritageMember member : members) {
-                    PredefinedHeritage previous = heritagesByMember.putIfAbsent(member.id(), heritage);
-                    if (previous != null) {
-                        throw new IllegalStateException("Heritage member " + member.id() + " is part of both " + previous.id() + " and " + definition.id());
+            JsonArray definitions = JsonParser.parseReader(jsonReader).getAsJsonArray();
+            for (int i = 0; i < definitions.size(); i++) {
+                try {
+                    PredefinedHeritage heritage = this.createHeritage(HeritageDefinition.CODEC.parse(ops, definitions.get(i)).getOrThrow());
+                    if (heritagesById.containsKey(heritage.id())) {
+                        throw new IllegalStateException("Duplicate heritage id " + heritage.id());
                     }
+                    for (PredefinedHeritageMember member : heritage.members()) {
+                        PredefinedHeritage previous = heritagesByMember.get(member.id());
+                        if (previous != null) {
+                            throw new IllegalStateException("Heritage member " + member.id() + " is already part of " + previous.id());
+                        }
+                    }
+                    heritagesById.put(heritage.id(), heritage);
+                    heritage.members().forEach(member -> heritagesByMember.put(member.id(), heritage));
+                } catch (RuntimeException ex) {
+                    LOGGER.error("Skipping heritage #{} in heritages.json: {}", i + 1, ex.getMessage());
                 }
             }
             this.heritagesByMember = Map.copyOf(heritagesByMember);
             this.heritagesById = Map.copyOf(heritagesById);
-        } catch (JsonSyntaxException | IOException ex) {
+        } catch (JsonSyntaxException | IllegalStateException | IOException ex) {
             LOGGER.error("Failed to retrieve heritages from file", ex);
         }
+    }
+
+    private PredefinedHeritage createHeritage(HeritageDefinition definition) {
+        List<PredefinedHeritageMember> members = definition.members().stream()
+                .map(member -> new PredefinedHeritageMember(member.id(), this.resolveHeritageMemberName(definition, member), member.parent().orElse(null), member.lostHistory(), this.resolveHeritageMemberFace(member)))
+                .toList();
+        HeritageName name = definition.name().map(text -> parseHeritageName(text.getString(), "Heritage " + definition.id())).orElse(null);
+        return new PredefinedHeritage(definition.id(), name, members);
     }
 
     public Stream<Supporter> getSupporter() {
