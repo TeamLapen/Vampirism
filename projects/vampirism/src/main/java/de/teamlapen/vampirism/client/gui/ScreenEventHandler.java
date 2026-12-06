@@ -91,9 +91,10 @@ public class ScreenEventHandler {
             Player player = screen.getMinecraft().player;
             if (player == null || !Helper.isVampire(player)) return;
 
-            ImageButton heritageButton = new ImageButton(screen.getLeftPos() + 51, screen.getTopPos() + 90, 20, 20, HERITAGE, button ->
-                    Minecraft.getInstance().setScreen(new HeritageScreen(() -> FactionsMod.proxy.sendToServer(new ServerboundSimpleInputEvent(ServerboundSimpleInputEvent.Event.FACTION_MENU))))
-            );
+            ImageButton heritageButton = new ImageButton(screen.getLeftPos() + 51, screen.getTopPos() + 90, 20, 20, HERITAGE, button -> {
+                player.closeContainer();
+                Minecraft.getInstance().setScreen(new HeritageScreen(() -> FactionsMod.proxy.sendToServer(new ServerboundSimpleInputEvent(ServerboundSimpleInputEvent.Event.FACTION_MENU))));
+            });
             heritageButton.setTooltip(Tooltip.create(Component.translatable("gui.vampirism.faction_menu.heritage")));
             event.addListener(heritageButton);
         }
