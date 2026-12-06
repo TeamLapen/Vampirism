@@ -13,7 +13,7 @@ public class ServerConfig {
     public final ModConfigSpec.BooleanValue enforceRenderForestFog;
     public final ModConfigSpec.BooleanValue playerCanInfectPlayers;
     public final ModConfigSpec.BooleanValue fangInfection;
-    public final ModConfigSpec.BooleanValue mobBiteInfection;
+    public final ModConfigSpec.BooleanValue vampireMobBiteInfection;
 
     public final ModConfigSpec.BooleanValue autoCalculateEntityBlood;
     public final ModConfigSpec.ConfigValue<List<? extends String>> blacklistedBloodEntities;
@@ -38,9 +38,9 @@ public class ServerConfig {
         this.fangInfection = builder
                 .comment("Set to false to prevent vampire fangs from being usable to infect oneself.")
                 .define("fangInfection", true);
-        this.mobBiteInfection = builder
+        this.vampireMobBiteInfection = builder
                 .comment("Set to false to prevent vampire mobs from infecting players on attack.")
-                .define("mobBiteInfection", true);
+                .define("vampireMobBiteInfection", true);
         this.batDimensionBlacklist = builder
                 .comment("A list of dimensions where vampire players cannot transform into a bat. Use dimension IDs e.g. [\"minecraft:the_end\"].")
                 .defineList("batDimensionBlacklist", Collections.singletonList(Level.END.identifier().toString()), () -> "", obj -> UtilLib.checkRegistryObjectExistence(Registries.DIMENSION, obj));

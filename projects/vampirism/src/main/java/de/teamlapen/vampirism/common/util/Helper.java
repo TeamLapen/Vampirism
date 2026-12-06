@@ -104,7 +104,7 @@ public class Helper {
             if (!ModConfig.server().playerCanInfectPlayers.get()) return false;
             return !(player instanceof ServerPlayer) || Permissions.INFECT_PLAYER.isAllowed((ServerPlayer) player);
         } else {
-            return ModConfig.server().mobBiteInfection.get();
+            return ModConfig.server().vampireMobBiteInfection.get();
         }
     }
 

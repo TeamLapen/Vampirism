@@ -1575,8 +1575,8 @@
   "vampirism.configuration.playerCanInfectPlayers.tooltip": "When enabled, players can infect other players with sanguinare.",
   "vampirism.configuration.fangInfection": "Fang Infection",
   "vampirism.configuration.fangInfection.tooltip": "Set to false to prevent vampire fangs from being usable to infect oneself.",
-  "vampirism.configuration.mobBiteInfection": "Mob Bite Infection",
-  "vampirism.configuration.mobBiteInfection.tooltip": "Set to true to prevent vampire mobs from infecting players on attack.",
+  "vampirism.configuration.vampireMobBiteInfection": "Vampire Mob Bite Infection",
+  "vampirism.configuration.vampireMobBiteInfection.tooltip": "Set to false to prevent vampire mobs from infecting players on attack.",
   "vampirism.configuration.batDimensionBlacklist": "Blacklisted Bat Dimensions",
   "vampirism.configuration.batDimensionBlacklist.tooltip": "A list of dimensions where vampire players cannot transform into a bat. Use dimension IDs e.g. [\"minecraft:the_end\"].",
 
