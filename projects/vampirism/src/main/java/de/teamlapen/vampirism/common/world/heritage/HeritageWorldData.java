@@ -208,8 +208,8 @@ public final class HeritageWorldData extends SavedData implements ValueIOSeriali
         input.childrenList("players").stream().flatMap(ValueInput.ValueInputList::stream).forEach(playerInput ->
                 playerInput.read("id", UUIDUtil.CODEC).ifPresent(id -> {
                     PlayerHeritage playerHeritage = new PlayerHeritage();
-                    playerHeritage.membership = readMembership(playerInput, "membership");
-                    playerHeritage.pending = readMembership(playerInput, "pending");
+                    playerHeritage.membership = playerInput.child("membership").map(HeritageWorldData::readMembership).orElse(null);
+                    playerHeritage.pending = playerInput.child("pending").map(HeritageWorldData::readMembership).orElse(null);
                     if (playerHeritage.membership != null || playerHeritage.pending != null) {
                         this.playerHeritages.put(id, playerHeritage);
                     }
@@ -233,16 +233,12 @@ public final class HeritageWorldData extends SavedData implements ValueIOSeriali
             ValueOutput playerOutput = playersOutput.addChild();
             playerOutput.store("id", UUIDUtil.CODEC, id);
             if (playerHeritage.membership != null) {
-                writeMembership(playerOutput, "membership", playerHeritage.membership);
+                writeMembership(playerOutput.child("membership"), playerHeritage.membership);
             }
             if (playerHeritage.pending != null) {
-                writeMembership(playerOutput, "pending", playerHeritage.pending);
+                writeMembership(playerOutput.child("pending"), playerHeritage.pending);
             }
         });
-    }
-
-    private static @Nullable HeritageMembership readMembership(ValueInput input, String key) {
-        return input.child(key).map(HeritageWorldData::readMembership).orElse(null);
     }
 
     private static @Nullable HeritageMembership readMembership(ValueInput input) {
@@ -255,16 +251,15 @@ public final class HeritageWorldData extends SavedData implements ValueIOSeriali
         )).orElse(null);
     }
 
-    private static void writeMembership(ValueOutput output, String key, HeritageMembership membership) {
-        ValueOutput membershipOutput = output.child(key);
-        membershipOutput.store("id", UUIDUtil.CODEC, membership.heritageId());
-        membershipOutput.store("origin", HeritageOrigin.CODEC, membership.origin());
-        membershipOutput.storeNullable("parent", UUIDUtil.CODEC, membership.parentPlayerId());
+    private static void writeMembership(ValueOutput output, HeritageMembership membership) {
+        output.store("id", UUIDUtil.CODEC, membership.heritageId());
+        output.store("origin", HeritageOrigin.CODEC, membership.origin());
+        output.storeNullable("parent", UUIDUtil.CODEC, membership.parentPlayerId());
         if (membership.namedNpc() != null) {
-            membershipOutput.putString("named_npc", membership.namedNpc());
+            output.putString("named_npc", membership.namedNpc());
         }
         if (membership.parentNpcId() != null) {
-            membershipOutput.putString("parent_npc", membership.parentNpcId());
+            output.putString("parent_npc", membership.parentNpcId());
         }
     }
 
