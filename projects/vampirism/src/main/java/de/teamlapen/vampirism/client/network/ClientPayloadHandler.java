@@ -2,6 +2,8 @@ package de.teamlapen.vampirism.client.network;
 
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.client.VampirismModClient;
+import de.teamlapen.vampirism.client.gui.screens.HeritageRunAwayScreen;
+import de.teamlapen.vampirism.client.gui.screens.HeritageScreen;
 import de.teamlapen.vampirism.client.gui.screens.VampireBookScreen;
 import de.teamlapen.vampirism.common.network.packets.client.*;
 import de.teamlapen.vampirism.common.world.attachments.LevelFog;
@@ -86,5 +88,30 @@ public class ClientPayloadHandler {
 
     public static void handleVelmorraCollapsePacket(ClientboundVelmorraCollapsePacket msg, IPayloadContext context) {
         context.enqueueWork(() -> VampirismModClient.services().velmorraCollapseHandler().setProgress(msg.progress()));
+    }
+
+    public static void handleHeritagePacket(ClientboundHeritagePacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (Minecraft.getInstance().screen instanceof HeritageScreen screen) {
+                screen.setHeritage(msg);
+            }
+        });
+    }
+
+    public static void handleOpenLecternHeritagePacket(ClientboundOpenLecternHeritagePacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            // the read-only screen opens first; the normal lectern interaction may then allow taking the book
+            if (Minecraft.getInstance().screen instanceof HeritageScreen screen && screen.isShowingLectern(msg.pos())) {
+                if (msg.canTakeBook()) {
+                    screen.allowTakingBook();
+                }
+            } else {
+                Minecraft.getInstance().setScreen(HeritageScreen.forLectern(msg.pos(), msg.canTakeBook()));
+            }
+        });
+    }
+
+    public static void handleConfirmRunAwayPacket(ClientboundConfirmRunAwayPacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> Minecraft.getInstance().setScreen(new HeritageRunAwayScreen(msg.pos())));
     }
 }

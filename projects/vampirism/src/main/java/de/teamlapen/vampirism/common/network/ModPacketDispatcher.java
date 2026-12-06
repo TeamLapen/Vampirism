@@ -8,7 +8,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class ModPacketDispatcher {
 
-    private static final String PROTOCOL_VERSION = String.format("%s/%s", de.teamlapen.faction.api.util.REFERENCE.MOD_ID, 1);
+    private static final String PROTOCOL_VERSION = String.format("%s/%s", de.teamlapen.faction.api.util.REFERENCE.MOD_ID, 2);
 
 
     public static void registerHandler(RegisterPayloadHandlersEvent event) {
@@ -29,6 +29,9 @@ public class ModPacketDispatcher {
         registrar.playToClient(ClientboundUpdateDimensionsPacket.TYPE, ClientboundUpdateDimensionsPacket.STREAM_CODEC, (msg, context) -> ClientPayloadHandler.handleUpdateDimensionPacket(msg, context));
         registrar.playToClient(ClientboundDraculaEventPacket.TYPE, ClientboundDraculaEventPacket.CODEC, (msg, context) -> ClientPayloadHandler.handleDraculaEventPacket(msg, context));
         registrar.playToClient(ClientboundVelmorraCollapsePacket.TYPE, ClientboundVelmorraCollapsePacket.CODEC, (msg, context) -> ClientPayloadHandler.handleVelmorraCollapsePacket(msg, context));
+        registrar.playToClient(ClientboundHeritagePacket.TYPE, ClientboundHeritagePacket.CODEC, (msg, context) -> ClientPayloadHandler.handleHeritagePacket(msg, context));
+        registrar.playToClient(ClientboundOpenLecternHeritagePacket.TYPE, ClientboundOpenLecternHeritagePacket.CODEC, (msg, context) -> ClientPayloadHandler.handleOpenLecternHeritagePacket(msg, context));
+        registrar.playToClient(ClientboundConfirmRunAwayPacket.TYPE, ClientboundConfirmRunAwayPacket.CODEC, (msg, context) -> ClientPayloadHandler.handleConfirmRunAwayPacket(msg, context));
 
         registrar.playToServer(ServerboundAppearancePacket.TYPE, ServerboundAppearancePacket.CODEC, (msg, context) -> ServerPayloadHandler.handleAppearancePacket(msg, context));
         registrar.playToServer(ServerboundStartFeedingPacket.TYPE, ServerboundStartFeedingPacket.CODEC, (msg, context) -> ServerPayloadHandler.handleStartFeedingPacket(msg, context));
@@ -36,6 +39,10 @@ public class ModPacketDispatcher {
         registrar.playToServer(ServerboundSelectAmmoTypePacket.TYPE, ServerboundSelectAmmoTypePacket.CODEC, (msg, context) -> ServerPayloadHandler.handleSelectAmmoTypePacket(msg, context));
         registrar.playToServer(ServerboundSetVampireBeaconPacket.TYPE, ServerboundSetVampireBeaconPacket.CODEC, (msg, context) -> ServerPayloadHandler.handleSetVampireBeaconPacket(msg, context));
         registrar.playToServer(ServerboundSimpleInputEvent.TYPE, ServerboundSimpleInputEvent.CODEC, (msg, context) -> ServerPayloadHandler.handleSimpleInputEvent(msg, context));
+        registrar.playToServer(ServerboundRequestHeritagePacket.TYPE, ServerboundRequestHeritagePacket.CODEC, (msg, context) -> ServerPayloadHandler.handleRequestHeritagePacket(msg, context));
+        registrar.playToServer(ServerboundReadLecternPacket.TYPE, ServerboundReadLecternPacket.CODEC, (msg, context) -> ServerPayloadHandler.handleReadLecternPacket(msg, context));
+        registrar.playToServer(ServerboundTakeLecternBookPacket.TYPE, ServerboundTakeLecternBookPacket.CODEC, (msg, context) -> ServerPayloadHandler.handleTakeLecternBookPacket(msg, context));
+        registrar.playToServer(ServerboundRunAwayPacket.TYPE, ServerboundRunAwayPacket.CODEC, (msg, context) -> ServerPayloadHandler.handleRunAwayPacket(msg, context));
 
 
     }
