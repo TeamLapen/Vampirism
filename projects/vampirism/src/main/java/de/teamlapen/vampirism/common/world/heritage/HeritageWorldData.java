@@ -283,7 +283,7 @@ public final class HeritageWorldData extends SavedData implements ValueIOSeriali
             HeritageWorldData data = new HeritageWorldData(level);
             ProblemReporter.Collector reporter = new ProblemReporter.Collector();
             data.deserialize(TagValueInput.create(reporter, level.registryAccess(), tag));
-            return reporter.isEmpty() ? DataResult.success(data) : DataResult.error(() -> "Deserialization error in heritage data: " + reporter.getReport());
+            return reporter.isEmpty() ? DataResult.success(data) : DataResult.error(() -> "Deserialization error in heritage data: " + reporter.getReport(), data);
         }, data -> {
             ProblemReporter.Collector reporter = new ProblemReporter.Collector();
             TagValueOutput output = TagValueOutput.createWithContext(reporter, data.server.registryAccess());
