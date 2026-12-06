@@ -1,4 +1,4 @@
-package de.teamlapen.vampirism.common.world.heritage;
+package de.teamlapen.vampirism.common.features.heritage;
 
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampirePlayer;

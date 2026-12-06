@@ -44,7 +44,7 @@ import de.teamlapen.vampirism.common.world.entity.dracula.DraculaFightData;
 import de.teamlapen.vampirism.common.world.entity.player.CommonFactionPlayer;
 import de.teamlapen.faction.common.world.entities.player.LevelAttributeModifier;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.actions.VampireActions;
-import de.teamlapen.vampirism.common.world.heritage.HeritageManager;
+import de.teamlapen.vampirism.common.features.heritage.HeritageManager;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.properties.Customization;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.properties.VampireDisguise;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.properties.VisionStatus;

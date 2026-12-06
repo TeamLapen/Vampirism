@@ -1,4 +1,4 @@
-package de.teamlapen.vampirism.common.world.heritage;
+package de.teamlapen.vampirism.common.features.heritage;
 
 import de.teamlapen.faction.common.core.FactionItems;
 import de.teamlapen.vampirism.common.core.ModItems;

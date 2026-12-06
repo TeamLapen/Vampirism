@@ -2,9 +2,9 @@ package de.teamlapen.vampirism.common.server.commands.test;
 
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.teamlapen.faction.common.server.commands.BasicCommand;
-import de.teamlapen.vampirism.common.world.heritage.HeritageMembership;
-import de.teamlapen.vampirism.common.world.heritage.HeritageManager;
-import de.teamlapen.vampirism.common.world.heritage.HeritageWorldData;
+import de.teamlapen.vampirism.common.features.heritage.HeritageManager;
+import de.teamlapen.vampirism.common.features.heritage.HeritageMembership;
+import de.teamlapen.vampirism.common.features.heritage.HeritageWorldData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;

@@ -1,4 +1,4 @@
-package de.teamlapen.vampirism.common.world.heritage;
+package de.teamlapen.vampirism.common.features.heritage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

@@ -1,9 +1,9 @@
 package de.teamlapen.vampirism.common.world.items;
 
 import de.teamlapen.vampirism.common.config.ModConfig;
+import de.teamlapen.vampirism.common.features.heritage.HeritageManager;
 import de.teamlapen.vampirism.common.util.Helper;
 import de.teamlapen.vampirism.common.world.effects.SanguinareMobEffect;
-import de.teamlapen.vampirism.common.world.heritage.HeritageManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

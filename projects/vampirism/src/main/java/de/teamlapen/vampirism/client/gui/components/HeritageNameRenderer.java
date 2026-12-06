@@ -1,6 +1,6 @@
 package de.teamlapen.vampirism.client.gui.components;
 
-import de.teamlapen.vampirism.common.world.heritage.HeritageName;
+import de.teamlapen.vampirism.common.features.heritage.HeritageName;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;

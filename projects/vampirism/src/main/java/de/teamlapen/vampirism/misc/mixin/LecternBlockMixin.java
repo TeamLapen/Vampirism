@@ -1,7 +1,7 @@
 package de.teamlapen.vampirism.misc.mixin;
 
-import de.teamlapen.vampirism.common.world.heritage.HeritageLectern;
-import de.teamlapen.vampirism.common.world.heritage.HeritageLibrary;
+import de.teamlapen.vampirism.common.features.heritage.HeritageLectern;
+import de.teamlapen.vampirism.common.features.heritage.HeritageLibrary;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

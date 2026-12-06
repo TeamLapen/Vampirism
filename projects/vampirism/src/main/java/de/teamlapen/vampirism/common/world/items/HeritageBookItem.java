@@ -3,7 +3,7 @@ package de.teamlapen.vampirism.common.world.items;
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.core.ModItems;
-import de.teamlapen.vampirism.common.world.heritage.HeritageLibrary;
+import de.teamlapen.vampirism.common.features.heritage.HeritageLibrary;
 import de.teamlapen.vampirism.common.world.items.component.HeritageResearch;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;

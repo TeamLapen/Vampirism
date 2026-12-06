@@ -1,7 +1,7 @@
 package de.teamlapen.vampirism.common.network.packets.client;
 
 import de.teamlapen.vampirism.api.util.VIdentifier;
-import de.teamlapen.vampirism.common.world.heritage.HeritageName;
+import de.teamlapen.vampirism.common.features.heritage.HeritageName;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
