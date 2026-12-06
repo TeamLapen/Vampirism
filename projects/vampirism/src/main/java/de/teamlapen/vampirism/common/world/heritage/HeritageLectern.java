@@ -130,10 +130,10 @@ public final class HeritageLectern {
      * Runs away from the heritage after the player confirmed it. Costs the oblivion potion.
      */
     public static void runAway(ServerPlayer player, BlockPos pos) {
-        ItemStack potion = player.getMainHandItem().is(FactionItems.OBLIVION_POTION) ? player.getMainHandItem() : player.getOffhandItem();
-        if (!potion.is(FactionItems.OBLIVION_POTION)) {
+        if (!isHoldingOblivionPotion(player)) {
             return;
         }
+        ItemStack potion = player.getMainHandItem();
         getReadableLectern(player, pos)
                 .filter(lectern -> canRunAway(player, lectern.getBook()))
                 .ifPresent(lectern -> {
