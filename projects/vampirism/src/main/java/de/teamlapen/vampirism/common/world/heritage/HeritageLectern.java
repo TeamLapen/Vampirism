@@ -102,6 +102,10 @@ public final class HeritageLectern {
      * @return the lectern at the given position if it holds a heritage book and the player is close enough to read it
      */
     public static Optional<LecternBlockEntity> getReadableLectern(ServerPlayer player, BlockPos pos) {
+        // before getBlockEntity, which would load the chunk
+        if (!player.isWithinBlockInteractionRange(pos, 4.0)) {
+            return Optional.empty();
+        }
         if (player.level().getBlockEntity(pos) instanceof LecternBlockEntity lectern && lectern.getBook().is(ModItems.HERITAGE_BOOK) && Container.stillValidBlockEntity(lectern, player)) {
             return Optional.of(lectern);
         }
