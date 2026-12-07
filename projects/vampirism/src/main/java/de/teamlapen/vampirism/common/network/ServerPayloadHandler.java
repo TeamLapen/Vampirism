@@ -3,9 +3,17 @@ package de.teamlapen.vampirism.common.network;
 import de.teamlapen.faction.common.factions.FactionPlayerHandler;
 import de.teamlapen.faction.common.factions.minions.MinionEntity;
 import de.teamlapen.faction.common.world.entities.customization.ICustomizable;
+import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDraculaPlayer;
 import de.teamlapen.vampirism.api.world.items.IHunterCrossbow;
+import de.teamlapen.vampirism.common.core.ModAdvancements;
+import de.teamlapen.vampirism.common.network.packets.client.ClientboundHeritagePacket;
 import de.teamlapen.vampirism.common.network.packets.server.*;
+import de.teamlapen.vampirism.common.util.supporter.Supporter;
+import de.teamlapen.vampirism.common.features.heritage.HeritageLectern;
+import de.teamlapen.vampirism.common.features.heritage.HeritageMembership;
+import de.teamlapen.vampirism.common.features.heritage.HeritageWorldData;
+import de.teamlapen.vampirism.common.world.items.HeritageBookItem;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.VampirePlayer;
 import de.teamlapen.vampirism.common.world.inventory.HunterBasicMenu;
 import de.teamlapen.vampirism.common.world.inventory.HunterTrainerMenu;
@@ -19,7 +27,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public class ServerPayloadHandler {
 
@@ -113,6 +129,151 @@ public class ServerPayloadHandler {
             msg.target().ifLeft(vampire::biteEntity);
             msg.target().ifRight(blockContact -> vampire.biteBlock(blockContact.pos(), blockContact.side()));
         });
+    }
+
+    public static void handleRequestHeritagePacket(ServerboundRequestHeritagePacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            ServerPlayer player = (ServerPlayer) context.player();
+            HeritageWorldData heritageData = HeritageWorldData.getData(player.level().getServer());
+            if (msg.lecternPos() != null || msg.targetName() != null) {
+                ItemStack book = msg.lecternPos() != null
+                        ? HeritageLectern.getReadableLectern(player, msg.lecternPos()).map(LecternBlockEntity::getBook).orElse(ItemStack.EMPTY)
+                        : findHeldHeritageBook(player, msg.targetName());
+                String bookName = HeritageBookItem.getTargetName(book);
+                if (bookName == null) {
+                    sendUnavailableHeritagePacket(player, List.of(), null);
+                    return;
+                }
+                if (!HeritageBookItem.isResearched(book)) {
+                    String notice = HeritageBookItem.getResearchProgress(book) > 0 ? "gui.vampirism.heritage.researching" : "gui.vampirism.heritage.blank";
+                    sendUnavailableHeritagePacket(player, List.of(), Component.translatable(notice));
+                    return;
+                }
+                // in case the researcher was offline when the research completed
+                if (HeritageBookItem.getResearcher(book).filter(player.getUUID()::equals).isPresent()) {
+                    ModAdvancements.TRIGGER_HERITAGE_RESEARCHED.get().trigger(player);
+                }
+
+                Optional<UUID> namedPlayer = heritageData.findPlayerByName(bookName);
+                if (namedPlayer.isPresent()) {
+                    sendPlayerHeritages(player, heritageData, namedPlayer.get(), msg.heritageId());
+                } else {
+                    findNpcHeritageMembership(heritageData, bookName).ifPresentOrElse(
+                            membership -> sendHeritagePacket(player, heritageData, membership, List.of(membership.heritageId()), true),
+                            () -> sendUnavailableHeritagePacket(player, List.of(), null)
+                    );
+                }
+                return;
+            }
+
+            sendPlayerHeritages(player, heritageData, player.getUUID(), msg.heritageId());
+        });
+    }
+
+    /**
+     * Sends the requested one of the heritages a player was part of, by default the most recent one. The ids of all of
+     * them are sent along in chronological order, so the screen can switch between them.
+     */
+    private static void sendPlayerHeritages(ServerPlayer receiver, HeritageWorldData heritageData, UUID playerId, @Nullable UUID requestedHeritageId) {
+        List<HeritageWorldData.HeritageHistory> history = heritageData.getHeritagesForPlayer(playerId);
+        Optional<HeritageMembership> current = heritageData.getMembership(playerId);
+        UUID currentId = current.map(HeritageMembership::heritageId).orElse(null);
+        // the current heritage always comes last, also for members recorded before the time was stored
+        List<UUID> heritageIds = new ArrayList<>(history.stream()
+                .filter(heritage -> !heritage.heritageId().equals(currentId))
+                .sorted(Comparator.comparingLong((HeritageWorldData.HeritageHistory heritage) -> heritage.member().recordedAt())
+                        .thenComparing(HeritageWorldData.HeritageHistory::heritageId))
+                .map(HeritageWorldData.HeritageHistory::heritageId)
+                .toList());
+        if (currentId != null) {
+            heritageIds.add(currentId);
+        }
+
+        UUID selectedId = requestedHeritageId != null ? requestedHeritageId : heritageIds.isEmpty() ? null : heritageIds.getLast();
+        Optional<HeritageMembership> selected = current.filter(membership -> membership.heritageId().equals(selectedId))
+                .or(() -> history.stream()
+                        .filter(heritage -> heritage.heritageId().equals(selectedId))
+                        .map(HeritageWorldData.HeritageHistory::membership)
+                        .findFirst());
+        selected.ifPresentOrElse(
+                membership -> sendHeritagePacket(receiver, heritageData, membership, heritageIds,
+                        current.map(currentMembership -> currentMembership.heritageId().equals(membership.heritageId())).orElse(false)),
+                () -> sendUnavailableHeritagePacket(receiver, heritageIds, null)
+        );
+    }
+
+    public static void handleReadLecternPacket(ServerboundReadLecternPacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> HeritageLectern.read((ServerPlayer) context.player(), msg.pos()));
+    }
+
+    public static void handleTakeLecternBookPacket(ServerboundTakeLecternBookPacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> HeritageLectern.takeBook((ServerPlayer) context.player(), msg.pos()));
+    }
+
+    public static void handleRunAwayPacket(ServerboundRunAwayPacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> HeritageLectern.runAway((ServerPlayer) context.player(), msg.pos()));
+    }
+
+    private static ItemStack findHeldHeritageBook(ServerPlayer player, String targetName) {
+        for (ItemStack stack : List.of(player.getMainHandItem(), player.getOffhandItem())) {
+            if (targetName.equals(HeritageBookItem.getTargetName(stack))) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static Optional<HeritageMembership> findNpcHeritageMembership(HeritageWorldData heritageData, String targetName) {
+        return heritageData.findNamedNpcMembership(targetName)
+                .or(() -> findPredefinedHeritageMembership(targetName));
+    }
+
+    private static Optional<HeritageMembership> findPredefinedHeritageMembership(String targetName) {
+        var supporterManager = VampirismMod.services().supporterManager();
+        return supporterManager.getSupporter()
+                .filter(supporter -> supporter.name().getString().equalsIgnoreCase(targetName))
+                .map(Supporter::player)
+                .findFirst()
+                .flatMap(supporterManager::getPredefinedHeritage)
+                .map(heritage -> HeritageWorldData.membershipForNamedNpc(heritage.id()));
+    }
+
+    /**
+     * @param notice shown instead of the default text that no heritage has been recorded
+     */
+    private static void sendUnavailableHeritagePacket(ServerPlayer player, List<UUID> heritageIds, @Nullable Component notice) {
+        // nothing to show, so clean pages
+        player.connection.send(new ClientboundHeritagePacket(null, null, List.of(), List.of(), null, heritageIds, true, notice));
+    }
+
+    private static void sendHeritagePacket(ServerPlayer player, HeritageWorldData heritageData, HeritageMembership membership, List<UUID> heritageIds, boolean currentHeritage) {
+        String namedNpc = membership.namedNpc();
+        var supporterManager = VampirismMod.services().supporterManager();
+        var predefinedHeritage = namedNpc == null
+                ? Optional.<de.teamlapen.vampirism.common.util.SupporterManager.PredefinedHeritage>empty()
+                : supporterManager.getPredefinedHeritageById(namedNpc);
+        var members = heritageData.getMembers(membership.heritageId()).values().stream()
+                .map(member -> {
+                    String parentNpcId = member.parentNpcId();
+                    if (parentNpcId == null && member.parentPlayerId() == null && namedNpc != null && predefinedHeritage.isPresent()
+                            && predefinedHeritage.get().members().stream().anyMatch(staticMember -> staticMember.id().equals(namedNpc))) {
+                        parentNpcId = namedNpc;
+                    }
+                    return new ClientboundHeritagePacket.Member(member.playerId(), member.playerName(), member.parentPlayerId(), parentNpcId);
+                })
+                .toList();
+        var staticMembers = predefinedHeritage.stream()
+                .flatMap(heritage -> heritage.members().stream())
+                .map(member -> new ClientboundHeritagePacket.StaticMember(member.id(), member.name(), member.parentId(), member.lostHistory(), member.face()))
+                .toList();
+        String founderName = predefinedHeritage.isPresent() ? null : namedNpc;
+        if (founderName != null) {
+            founderName = supporterManager.getSupporter(founderName)
+                    .map(Supporter::name)
+                    .map(Component::getString)
+                    .orElse(founderName);
+        }
+        player.connection.send(new ClientboundHeritagePacket(founderName, predefinedHeritage.map(de.teamlapen.vampirism.common.util.SupporterManager.PredefinedHeritage::name).orElse(null), staticMembers, members, membership.heritageId(), heritageIds, currentHeritage));
     }
 
 }

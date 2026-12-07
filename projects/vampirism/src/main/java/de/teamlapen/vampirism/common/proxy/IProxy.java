@@ -32,6 +32,9 @@ public interface IProxy {
     default void displayRevertBackScreen() {
     }
 
+    default void displayHeritageBookScreen(String targetName) {
+    }
+
     @Nullable
     Entity getMouseOverEntity();
 

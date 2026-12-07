@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.client;
 
+import de.teamlapen.faction.client.gui.screens.ILastScreenProvider;
 import de.teamlapen.faction.client.gui.screens.MinionStatsScreen;
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.client.gui.screens.*;
@@ -58,6 +59,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void displayRevertBackScreen() {
         openScreen(new RevertBackScreen());
+    }
+
+    @Override
+    public void displayHeritageBookScreen(String targetName) {
+        openScreen(new HeritageScreen(ILastScreenProvider.current(), targetName));
     }
 
     @Override

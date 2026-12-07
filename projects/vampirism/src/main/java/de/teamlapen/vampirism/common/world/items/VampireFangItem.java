@@ -1,6 +1,7 @@
 package de.teamlapen.vampirism.common.world.items;
 
 import de.teamlapen.vampirism.common.config.ModConfig;
+import de.teamlapen.vampirism.common.features.heritage.HeritageManager;
 import de.teamlapen.vampirism.common.util.Helper;
 import de.teamlapen.vampirism.common.world.effects.SanguinareMobEffect;
 import net.minecraft.network.chat.Component;
@@ -26,6 +27,7 @@ public class VampireFangItem extends Item {
                 player.sendOverlayMessage(Component.translatable("message.vampirism.infection_disabled_server"));
             } else {
                 if (Helper.canBecomeVampire(player)) {
+                    HeritageManager.prepareForIndependentConversion(player);
                     SanguinareMobEffect.addRandom(player, true);
                     player.addEffect(new MobEffectInstance(MobEffects.POISON, 60));
                 } else {
