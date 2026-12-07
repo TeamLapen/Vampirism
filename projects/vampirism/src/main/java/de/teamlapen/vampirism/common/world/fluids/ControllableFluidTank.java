@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.common.world.fluids;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.ValueIOSerializable;
@@ -26,6 +27,15 @@ public class ControllableFluidTank extends DelegatingResourceHandler<FluidResour
             @Override
             public boolean isValid(int index, FluidResource resource) {
                 return index == 0 && fluidPredicate.test(resource);
+            }
+
+            @Override
+            public void deserialize(ValueInput input) {
+                super.deserialize(input);
+                // Stacks that fail to decode (e.g. fluids of removed mods) are dropped from the list, which would leave the tank without a slot
+                if (size() != 1) {
+                    setStacks(NonNullList.withSize(1, FluidStack.EMPTY));
+                }
             }
         });
         this.allowInput = allowInput;
