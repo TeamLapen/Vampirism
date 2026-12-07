@@ -1336,8 +1336,6 @@
   "vampirism.configuration.playerCanInfectPlayers.tooltip": "Если включено, игроки могут заражать других игроков вампирской чумой.",
   "vampirism.configuration.fangInfection": "Заражение клыком",
   "vampirism.configuration.fangInfection.tooltip": "Выключите, чтобы клыки вампира нельзя было использовать для самозаражения.",
-  "vampirism.configuration.mobBiteInfection": "Заражение укусом моба",
-  "vampirism.configuration.mobBiteInfection.tooltip": "Включите, чтобы мобы-вампиры не заражали игроков при атаке.",
   "vampirism.configuration.batDimensionBlacklist": "Чёрный список измерений для формы летучей мыши",
   "vampirism.configuration.batDimensionBlacklist.tooltip": "Список измерений, в которых игроки-вампиры не могут превратиться в летучую мышь. Используйте ID измерений, например [\"minecraft:the_end\"].",
   "vampirism.configuration.autoCalculateEntityBlood": "Автоподсчёт крови существ",
