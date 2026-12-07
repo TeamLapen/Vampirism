@@ -95,7 +95,7 @@ public class BloodSieveBlockEntity extends BlockEntity {
         }
 
         try (var transaction = Transaction.openRoot()) {
-            var moved = ResourceHandlerUtil.move(blockEntity.outputFluidInventory, level.getCapability(Capabilities.Fluid.BLOCK, pos.below(), Direction.UP), BloodHelper::isConvertibleToBlood, 100, transaction);
+            var moved = ResourceHandlerUtil.move(blockEntity.outputFluidInventory, level.getCapability(Capabilities.Fluid.BLOCK, pos.below(), Direction.UP), x -> x.is(ModFluids.BLOOD), 100, transaction);
             needsChange = moved != 0 || needsChange;
             transaction.commit();
         }
@@ -110,7 +110,10 @@ public class BloodSieveBlockEntity extends BlockEntity {
             return;
         }
 
-        if (!blockEntity.inputFluidInventory.isEmpty()) {
+        ItemStack filterStack = blockEntity.filterStack;
+        boolean hasFilter = !filterStack.isEmpty() && filterStack.isDamageableItem() && !filterStack.isBroken();
+
+        if (hasFilter && !blockEntity.inputFluidInventory.isEmpty()) {
             try (var transaction = Transaction.openRoot()) {
 
                 int extracted;
@@ -127,15 +130,15 @@ public class BloodSieveBlockEntity extends BlockEntity {
                     extracted = blockEntity.inputFluidInventory.extract(resource, Math.min(amountAsInt, 50), transaction);
                 }
 
-                int blood = (int) Math.ceil(extracted * conversionRate);
+                int blood = (int) (extracted * conversionRate);
 
                 if (blood > 0) {
                     try (var access = blockEntity.outputFluidInventory.beginAccess()) {
                         int inserted = blockEntity.outputFluidInventory.insert(FluidResource.of(ModFluids.BLOOD), blood, transaction);
 
                         if (inserted > 0) {
-                            blockEntity.filterStack.setDamageValue(blockEntity.filterStack.getDamageValue() + inserted);
-                            if (blockEntity.filterStack.isBroken()) {
+                            filterStack.setDamageValue(filterStack.getDamageValue() + inserted);
+                            if (filterStack.isBroken()) {
                                 blockEntity.filterStack = ItemStack.EMPTY;
                             }
                             blockEntity.updateFilterState(blockEntity.level, blockEntity.worldPosition);
