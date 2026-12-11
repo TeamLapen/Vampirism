@@ -444,6 +444,7 @@ public class PlayerMinionController implements ValueIOSerializable {
                     minions = n;
                     minionTokens = t;
                 }
+                this.maxMinions = newCount;
             }
         }
     }
