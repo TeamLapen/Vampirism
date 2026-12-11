@@ -1,6 +1,5 @@
 package de.teamlapen.vampirism.common.world.entity.player.vampire;
 
-import de.teamlapen.faction.api.factions.IDisguise;
 import de.teamlapen.faction.api.factions.IPlayableFaction;
 import de.teamlapen.faction.api.factions.level.FactionUpdate;
 import de.teamlapen.faction.common.core.FactionSounds;
@@ -445,7 +444,7 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
     }
 
     @Override
-    public IDisguise getDisguise() {
+    public VampireDisguise getDisguise() {
         return this.disguise;
     }
 

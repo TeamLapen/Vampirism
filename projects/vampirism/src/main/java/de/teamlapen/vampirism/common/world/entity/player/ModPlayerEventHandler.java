@@ -257,8 +257,11 @@ public class ModPlayerEventHandler {
                 event.setCanceled(true);
             }
         }
-        if (event.getSource().getEntity() instanceof Player) {
-            HunterPlayer.get((Player) event.getSource().getEntity()).breakDisguise();
+        if (event.getSource().getEntity() instanceof Player attacker) {
+            HunterPlayer.get(attacker).breakDisguise();
+            if (!attacker.level().isClientSide()) {
+                VampirePlayer.get(attacker).getDisguise().onAttack(event.getEntity());
+            }
         }
     }
 
