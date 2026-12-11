@@ -5,6 +5,7 @@ import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
 import de.teamlapen.faction.common.factions.FactionPredicate;
 import de.teamlapen.faction.common.factions.FactionPredicates;
+import de.teamlapen.faction.common.factions.actions.DefaultAction;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismTags;
 import de.teamlapen.vampirism.api.world.entity.player.hunter.IHunterPlayer;
@@ -24,7 +25,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-public class SixthSenseAction extends DefaultHunterAction implements ILastingAction<IHunterPlayer> {
+public class SixthSenseAction extends DefaultAction<IHunterPlayer> implements ILastingAction<IHunterPlayer> {
 
     private final Predicate<Entity> vampirePredicate = IFactionPredicate.builder(ModFactions.HUNTER).targetFaction(VampirismTags.Factions.IS_VAMPIRE).ignoreDisguise().build().forEntity();
 

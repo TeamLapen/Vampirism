@@ -2,6 +2,7 @@ package de.teamlapen.vampirism.common.world.entity.player.hunter.actions;
 
 import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
+import de.teamlapen.faction.common.factions.actions.DefaultAction;
 import de.teamlapen.vampirism.api.world.entity.player.hunter.IHunterPlayer;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.tags.ModEffectTags;
@@ -13,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.Collection;
 
 
-public class PotionResistanceAction extends DefaultHunterAction implements ILastingAction<IHunterPlayer> {
+public class PotionResistanceAction extends DefaultAction<IHunterPlayer> implements ILastingAction<IHunterPlayer> {
 
     public static boolean shouldRemove(Holder<MobEffect> effect) {
         return effect.is(ModEffectTags.HUNTER_POTION_RESISTANCE);

@@ -16,11 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
  */
 public abstract class DefaultVampireAction extends DefaultAction<IVampirePlayer> {
 
-    @Override
-    public TagKey<? extends IFaction<?>> factions() {
-        return VampirismTags.Factions.IS_VAMPIRE;
-    }
-
     /**
      * Checks restrictions that apply to all vampire actions. Override {@link #canBeUsedByVampire(IVampirePlayer)} for action specific requirements
      */

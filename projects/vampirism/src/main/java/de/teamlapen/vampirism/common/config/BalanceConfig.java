@@ -3,6 +3,7 @@ package de.teamlapen.vampirism.common.config;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.common.tags.ModItemTags;
 import de.teamlapen.vampirism.common.util.UtilLib;
+import de.teamlapen.vampirism.common.world.entity.player.hunter.actions.CamouflageAction;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -38,9 +39,7 @@ public class BalanceConfig {
     public final ModConfigSpec.IntValue garlicDiffuserStartupTime;
 
     // Hunter Actions
-    public final ModConfigSpec.BooleanValue haCamouflageEnabled;
-    public final ModConfigSpec.DoubleValue haCamouflageVisibilityMod;
-    public final ModConfigSpec.IntValue haCamouflageInvisibleSQ;
+    public final CamouflageAction.Config haCamouflage = new CamouflageAction.Config();
     public final ModConfigSpec.BooleanValue haSixthSenseEnabled;
     public final ModConfigSpec.IntValue haSixthSenseDuration;
     public final ModConfigSpec.IntValue haSixthSenseCooldown;
@@ -259,16 +258,7 @@ public class BalanceConfig {
 
 
         builder.category("hunterActions", "ha");
-
-        haCamouflageEnabled = builder
-                .comment("When enabled, hunters can use the camouflage action.")
-                .define("camouflageEnabled", true);
-        haCamouflageVisibilityMod = builder
-                .comment("Multiplier applied to mob detection radius while a hunter is in camouflage.")
-                .defineInRange("camouflageVisibilityMod", 0.2D, 0, 1);
-        haCamouflageInvisibleSQ = builder
-                .comment("Squared distance within which a hunter in camouflage is completely invisible to mobs.")
-                .defineInRange("camouflageInvisibleSQ", 256, 1, Integer.MAX_VALUE);
+        this.haCamouflage.registerAll(builder);
         haSixthSenseEnabled = builder
                 .comment("When enabled, hunters can use the sixth sense action.")
                 .define("sixthSenseEnabled", true);

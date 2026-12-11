@@ -37,7 +37,9 @@ public interface IAction<TFactionPlayer extends ISkillPlayer<TFactionPlayer>> ex
     /**
      * allowed factions to use this action
      */
-    TagKey<? extends IFaction<?>> factions();
+    default TagKey<? extends IFaction<?>> factions() {
+        return asSkill().factions();
+    }
 
     default MutableComponent getName() {
         return Component.translatable(getDescriptionId());
