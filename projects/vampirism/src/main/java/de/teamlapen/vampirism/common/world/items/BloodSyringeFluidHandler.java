@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.common.world.items;
 
+import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.common.core.ModFluids;
 import de.teamlapen.vampirism.common.core.ModItems;
 import net.neoforged.neoforge.transfer.ItemAccessResourceHandler;
@@ -10,7 +11,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 public class BloodSyringeFluidHandler extends ItemAccessResourceHandler<FluidResource> {
 
     public static final int LEVELS_PER_FILL = 1;
-    public static final int CAPACITY = 50;
+    public static final int CAPACITY = LEVELS_PER_FILL * VReference.FOOD_TO_FLUID_BLOOD;
 
     public BloodSyringeFluidHandler(ItemAccess access) {
         super(access, 1);
