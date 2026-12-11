@@ -94,6 +94,8 @@ public class BalanceMobProps {
     public final double VAMPIRE_BARON_IMPROVEMENT_PER_LEVEL = 1.2;
     //    @DefaultDouble(value = 3, minValue = 0, comment = "Any fire damage that is received by a baron is multiplied by this")
     public final double VAMPIRE_BARON_FIRE_VULNERABILITY = 3;
+    //    @DefaultDouble(value = 0.2, minValue = 0, maxValue = 1, name = "minion_bind_chance_at_max_level", comment = "Chance that a basic vampire/hunter of max level can be bound as minion. Level 0 is always bindable, levels in between scale towards this value")
+    public final double MINION_BIND_CHANCE_AT_MAX_LEVEL = 0.2;
 
 
 

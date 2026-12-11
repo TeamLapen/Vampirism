@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.common.world.entity.vampire;
 
+import de.teamlapen.faction.api.util.MinionBindingHelper;
 import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.IFactionPredicate;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
@@ -75,6 +76,7 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
     private static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(BasicVampireEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TYPE = SynchedEntityData.defineId(BasicVampireEntity.class, EntityDataSerializers.INT);
     private static final int MAX_LEVEL = 2;
+    private static final int REFUSE_BINDING_MESSAGES = 4;
     private static final int ANGRY_TICKS_PER_ATTACK = 120;
 
     private static final Logger LOGGER = LogManager.getLogger();
@@ -417,9 +419,9 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
             if (!level().isClientSide()) {
                 return FactionPlayerHandler.get(player).getPlayerLord().filter(x -> x.getMaxMinions() > 0).filter(x -> IFaction.is(x.getFaction(), ModFactions.VAMPIRE)).<InteractionResult>map(lord -> {
                     ItemStack heldItem = player.getItemInHand(hand);
-                    if (this.getEntityLevel() > 0) {
+                    if (!MinionBindingHelper.canBeBound(this, getEntityLevel(), getMaxEntityLevel(), BalanceMobProps.mobProps.MINION_BIND_CHANCE_AT_MAX_LEVEL)) {
                         if (heldItem.is(ModItems.VAMPIRE_MINION_BINDING)) {
-                            player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.unavailable"));
+                            player.sendSystemMessage(MinionBindingHelper.getStableMessage(this, "dialogue.vampirism.vampire_minion.refuse_binding", REFUSE_BINDING_MESSAGES));
                         }
                     } else {
                         boolean freeSlot = MinionWorldData.getData(player.level()).map(data -> data.getOrCreateController(lord)).map(c -> c.hasFreeMinionSlot()).orElse(false);

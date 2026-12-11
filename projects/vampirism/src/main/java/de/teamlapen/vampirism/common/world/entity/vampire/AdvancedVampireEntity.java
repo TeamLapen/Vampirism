@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.common.world.entity.vampire;
 
+import de.teamlapen.faction.api.util.MinionBindingHelper;
 import de.teamlapen.faction.api.factions.IFactionPredicate;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
 import de.teamlapen.faction.common.world.entities.goals.AttackVillageGoal;
@@ -102,7 +103,7 @@ public class AdvancedVampireEntity extends VampireBaseEntity implements IAdvance
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (this.isAlive() && !player.isShiftKeyDown() && player.getItemInHand(hand).is(ModItems.VAMPIRE_MINION_BINDING)) {
             if (!level().isClientSide()) {
-                player.sendSystemMessage(Component.translatable("dialogue.vampirism.advanced_vampire.refuse_binding" + (this.getRandom().nextInt(REFUSE_BINDING_MESSAGES) + 1)));
+                player.sendSystemMessage(MinionBindingHelper.getStableMessage(this, "dialogue.vampirism.advanced_vampire.refuse_binding", REFUSE_BINDING_MESSAGES));
             }
             return InteractionResult.SUCCESS;
         }

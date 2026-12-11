@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.common.world.entity.hunter;
 
+import de.teamlapen.faction.api.util.MinionBindingHelper;
 import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.IFactionPredicate;
 import de.teamlapen.faction.api.world.ICaptureAttributes;
@@ -96,6 +97,7 @@ public class BasicHunterEntity extends HunterBaseEntity implements IBasicHunter,
 
 
     private final int MAX_LEVEL = 3;
+    private static final int REFUSE_BINDING_MESSAGES = 4;
     /**
      * Player currently being trained otherwise null
      */
@@ -387,9 +389,9 @@ public class BasicHunterEntity extends HunterBaseEntity implements IBasicHunter,
                     if (lord != null && lord.getMaxMinions() > 0) {
                         ItemStack heldItem = player.getItemInHand(hand);
 
-                        if (this.getEntityLevel() > 0) {
+                        if (!MinionBindingHelper.canBeBound(this, getEntityLevel(), getMaxEntityLevel(), BalanceMobProps.mobProps.MINION_BIND_CHANCE_AT_MAX_LEVEL)) {
                             if (heldItem.getItem() == ModItems.HUNTER_MINION_EQUIPMENT.get()) {
-                                player.sendOverlayMessage(Component.translatable("dialogue.vampirism.hunter_minion.unavailable"));
+                                player.sendSystemMessage(MinionBindingHelper.getStableMessage(this, "dialogue.vampirism.hunter_minion.refuse_binding", REFUSE_BINDING_MESSAGES));
                             }
                         } else {
                             boolean freeSlot = MinionWorldData.getData(player.level()).map(data -> data.getOrCreateController(lord)).map(PlayerMinionController::hasFreeMinionSlot).orElse(false);
