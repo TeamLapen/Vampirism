@@ -1,6 +1,5 @@
 package de.teamlapen.vampirism.common.world.entity.player;
 
-import com.mojang.datafixers.util.Either;
 import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.IFactionHelper;
 import de.teamlapen.faction.api.factions.actions.IActionHandler;
@@ -8,7 +7,6 @@ import de.teamlapen.faction.common.components.FactionRestriction;
 import de.teamlapen.faction.common.components.FactionSlayer;
 import de.teamlapen.faction.common.core.FactionDataComponents;
 import de.teamlapen.faction.common.factions.FactionPlayerHandler;
-import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.api.world.items.IHunterCrossbow;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDraculaPlayer;
 import de.teamlapen.vampirism.api.world.items.components.IBottleBlood;
@@ -29,6 +27,7 @@ import de.teamlapen.vampirism.common.world.entity.player.vampire.VampirePlayer;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.actions.BatFormAction;
 import de.teamlapen.vampirism.common.features.heritage.HeritageLectern;
 import de.teamlapen.vampirism.common.features.heritage.HeritageManager;
+import de.teamlapen.vampirism.common.world.items.HunterCoatItem;
 import de.teamlapen.vampirism.common.world.items.component.AppliedOilContent;
 import de.teamlapen.vampirism.common.world.items.crossbow.HunterCrossbowItem;
 import de.teamlapen.vampirism.common.world.potions.BasePotion;
@@ -43,7 +42,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.TriState;
-import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -58,7 +56,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
-import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -78,7 +75,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.util.ClockAdjustment;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -541,6 +537,18 @@ public class ModPlayerEventHandler {
     public void gilderEquipped(LivingEquipmentChangeEvent event) {
         if (event.getEntity() instanceof Player player && event.getSlot() == EquipmentSlot.CHEST && event.getTo().has(DataComponents.GLIDER)) {
             IDraculaPlayer.getPresentDracula(player).ifPresent(IDraculaPlayer::closeWings);
+        }
+    }
+
+    @SubscribeEvent
+    public void checkHunterCoat(LivingEquipmentChangeEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            HunterPlayer hunterPlayer = HunterPlayer.get(player);
+            if (hunterPlayer.getLevel() > 0) {
+                hunterPlayer.remove(ModDataComponents.HUNTER_COAT_TIER);
+            } else {
+                hunterPlayer.set(ModDataComponents.HUNTER_COAT_TIER, HunterCoatItem.isFullyEquipped(player));
+            }
         }
     }
 

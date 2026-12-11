@@ -7,6 +7,7 @@ import de.teamlapen.library.api.difficulty.Difficulty;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IWingsEntity;
 import de.teamlapen.vampirism.api.world.entity.vampire.IVampireBaron;
 import de.teamlapen.vampirism.common.config.BalanceMobProps;
+import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.core.ModEntities;
 import de.teamlapen.vampirism.common.tags.ModBiomeTags;
 import de.teamlapen.vampirism.common.tags.ModBlockTags;
@@ -273,7 +274,7 @@ public class VampireBaronEntity extends VampireBaseEntity implements IVampireBar
                 float pld = (this.getEntityLevel() + 1) - VampirePlayer.get(player).getLevel() / 3f;
                 tm = pld + 1;
                 mr = pld < 1.5f ? 1 : (pld < 3 ? 2 : 3);
-                if (HunterPlayer.get(player).getSpecialAttributes().fullHunterCoat != null) {
+                if (HunterPlayer.get(player).get(ModDataComponents.HUNTER_COAT_TIER) != null) {
                     tm *= 0.5F;
                 }
             }

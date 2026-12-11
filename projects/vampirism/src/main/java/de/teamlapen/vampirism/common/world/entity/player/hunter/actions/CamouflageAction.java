@@ -4,6 +4,7 @@ import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
 import de.teamlapen.vampirism.api.world.entity.player.hunter.IHunterPlayer;
 import de.teamlapen.vampirism.common.config.ModConfig;
+import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.world.entity.player.hunter.HunterPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -19,7 +20,7 @@ public class CamouflageAction extends DefaultHunterAction implements ILastingAct
 
     @Override
     public IActionResult activateServer(IHunterPlayer player, ActivationContext context) {
-        ((HunterPlayer) player).getSpecialAttributes().activateCamouflage();
+        player.set(ModDataComponents.HUNTER_CAMOUFLAGE, 0f);
         return IActionResult.SUCCESS;
     }
 
@@ -45,25 +46,17 @@ public class CamouflageAction extends DefaultHunterAction implements ILastingAct
 
     @Override
     public void onActivatedClient(IHunterPlayer player) {
-        ((HunterPlayer) player).getSpecialAttributes().activateCamouflage();
-
+        player.set(ModDataComponents.HUNTER_CAMOUFLAGE, 0f);
     }
 
     @Override
     public void onDeactivated(IHunterPlayer player) {
-        ((HunterPlayer) player).getSpecialAttributes().resetCamouflage();
-
-    }
-
-    @Override
-    public void onReActivatedServer(IHunterPlayer player) {
-        ((HunterPlayer) player).getSpecialAttributes().activateCamouflage();
-
+        player.remove(ModDataComponents.HUNTER_CAMOUFLAGE);
     }
 
     @Override
     public boolean onUpdate(IHunterPlayer player) {
-        ((HunterPlayer) player).getSpecialAttributes().increaseCamouflageTicks();
+        player.update(ModDataComponents.HUNTER_CAMOUFLAGE, 0f, x -> Math.clamp(x + 1f/FADE_TICKS, 0f, 1f));
         return false;
     }
 

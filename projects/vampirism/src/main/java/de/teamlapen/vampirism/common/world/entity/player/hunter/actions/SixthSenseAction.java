@@ -9,6 +9,7 @@ import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.VampirismTags;
 import de.teamlapen.vampirism.api.world.entity.player.hunter.IHunterPlayer;
 import de.teamlapen.vampirism.common.config.ModConfig;
+import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.core.ModFactions;
 import de.teamlapen.vampirism.common.tags.ModFactionTags;
 import de.teamlapen.vampirism.common.world.entity.player.hunter.HunterPlayer;
@@ -59,7 +60,7 @@ public class SixthSenseAction extends DefaultHunterAction implements ILastingAct
 
     @Override
     public void onDeactivated(IHunterPlayer player) {
-        ((HunterPlayer) player).getSpecialAttributes().nearbyVampire(0);
+        player.remove(ModDataComponents.HUNTER_SIXTH_SENSE);
     }
 
     @Override
@@ -80,7 +81,7 @@ public class SixthSenseAction extends DefaultHunterAction implements ILastingAct
             if (dist != Double.MAX_VALUE) {
                 p = 1f - (dist / (float) ModConfig.balance().haSixthSenseRadius.get());
             }
-            ((HunterPlayer) player).getSpecialAttributes().nearbyVampire(p);
+            player.set(ModDataComponents.HUNTER_SIXTH_SENSE, p);
         }
         return false;
     }

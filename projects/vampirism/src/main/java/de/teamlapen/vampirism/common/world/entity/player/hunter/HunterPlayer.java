@@ -2,6 +2,7 @@ package de.teamlapen.vampirism.common.world.entity.player.hunter;
 
 import de.teamlapen.faction.common.factions.actions.ActionHandler;
 import de.teamlapen.faction.common.factions.skills.SkillHandler;
+import de.teamlapen.faction.common.sounds.ISoundReference;
 import de.teamlapen.faction.common.util.AttachmentSynchronization;
 import de.teamlapen.faction.misc.extensions.IEffectInstanceWithSource;
 import de.teamlapen.vampirism.VampirismMod;
@@ -46,7 +47,8 @@ public class HunterPlayer extends CommonFactionPlayer<IHunterPlayer> implements 
     }
 
     private final HunterDisguise disguise;
-    private final HunterSkillProperties specialAttributes = new HunterSkillProperties();
+    @Nullable
+    public ISoundReference blessingSoundReference;
 
     public HunterPlayer(Player player) {
         super(player);
@@ -81,10 +83,6 @@ public class HunterPlayer extends CommonFactionPlayer<IHunterPlayer> implements 
     @Override
     public HunterDisguise getDisguise() {
         return this.disguise;
-    }
-
-    public HunterSkillProperties getSpecialAttributes() {
-        return this.specialAttributes;
     }
 
     @Override
@@ -146,10 +144,10 @@ public class HunterPlayer extends CommonFactionPlayer<IHunterPlayer> implements 
                     }
                 }
             } else {
-                if (getSpecialAttributes().blessingSoundReference != null && !player.isUsingItem()) {
+                if (blessingSoundReference != null && !player.isUsingItem()) {
                     //Make sure the blessing sound is stopped when player is not using {@link BlessableItem}. This is necessary because onReleaseUsing is not called for other client players.
-                    getSpecialAttributes().blessingSoundReference.stopPlaying();
-                    getSpecialAttributes().blessingSoundReference = null;
+                    blessingSoundReference.stopPlaying();
+                    blessingSoundReference = null;
                 }
                 VampirismMod.proxy.handleSleepClient(player);
 
@@ -163,8 +161,6 @@ public class HunterPlayer extends CommonFactionPlayer<IHunterPlayer> implements 
                 IEffectInstanceWithSource.removePotionEffect(player, MobEffects.SPEED, HunterSkills.ARMOR_BOUND_SWIFTNESS.getId());
             }
         }
-        getSpecialAttributes().fullHunterCoat = level > 0 ? HunterCoatItem.isFullyEquipped(player) : null;
-
     }
 
     @Override

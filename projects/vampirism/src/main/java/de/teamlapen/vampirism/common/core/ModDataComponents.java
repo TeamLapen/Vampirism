@@ -2,6 +2,7 @@ package de.teamlapen.vampirism.common.core;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import de.teamlapen.library.api.world.items.IItemWithTier;
 import de.teamlapen.vampirism.REFERENCE;
 import de.teamlapen.vampirism.api.VampirismDataComponents;
 import de.teamlapen.vampirism.api.world.items.components.IVampireBook;
@@ -46,6 +47,9 @@ public class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentOverride>> ENCHANTMENT_OVERRIDE = ITEM_DATA_COMPONENTS.registerComponentType(VampirismDataComponents.Keys.ENCHANTMENT_OVERRIDE.getPath(), builder -> builder.persistent(EnchantmentOverride.CODEC).networkSynchronized(EnchantmentOverride.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStackTemplate>> SHATTERED_ARMOR = ITEM_DATA_COMPONENTS.registerComponentType(VampirismDataComponents.Keys.SHATTERED_ARMOR.getPath(), builder -> builder.persistent(ItemStackTemplate.CODEC).networkSynchronized(ItemStackTemplate.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<HeritageResearch>> HERITAGE_RESEARCH = ITEM_DATA_COMPONENTS.registerComponentType(VampirismDataComponents.Keys.HERITAGE_RESEARCH.getPath(), builder -> builder.persistent(HeritageResearch.CODEC).networkSynchronized(HeritageResearch.STREAM_CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> HUNTER_CAMOUFLAGE = ITEM_DATA_COMPONENTS.registerComponentType("hunter_camouflage", builder -> builder.networkSynchronized(ByteBufCodecs.FLOAT).persistent(Codec.FLOAT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> HUNTER_SIXTH_SENSE = ITEM_DATA_COMPONENTS.registerComponentType("hunter_sixth_sense", builder -> builder.networkSynchronized(ByteBufCodecs.DOUBLE).persistent(Codec.DOUBLE));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<IItemWithTier.Tier>> HUNTER_COAT_TIER = ITEM_DATA_COMPONENTS.registerComponentType("hunter_full_hunter_coat", builder -> builder.networkSynchronized(IItemWithTier.Tier.STREAM_CODEC).persistent(IItemWithTier.Tier.CODEC));
 
     public static final DeferredHolder<DataComponentPredicate.Type<?>, DataComponentPredicate.Type<VampireBookPredicate>> VAMPIRE_BOOK_PREDICATE = ITEM_DATA_COMPONENTS_PREDICATES.register("vampire_book", () -> new DataComponentPredicate.ConcreteType<>(VampireBookPredicate.CODEC));
 

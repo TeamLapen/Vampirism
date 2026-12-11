@@ -35,7 +35,9 @@ public interface ILastingAction<TFactionPlayer extends ISkillPlayer<TFactionPlay
     /**
      * Called when the action is activated after a world reload.
      */
-    void onReActivatedServer(TFactionPlayer player);
+    default void onReActivatedServer(TFactionPlayer player) {
+
+    }
 
     /**
      * Called every LivingUpdate for each entity that has this action activated Calls on the client side might be wrong due to sync

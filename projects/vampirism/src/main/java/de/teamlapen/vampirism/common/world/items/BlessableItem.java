@@ -1,20 +1,15 @@
 package de.teamlapen.vampirism.common.world.items;
 
 
-import de.teamlapen.faction.api.factions.IFactionPlayerHandler;
 import de.teamlapen.faction.api.factions.skills.ISkill;
 import de.teamlapen.faction.api.factions.skills.ISkillPlayer;
-import de.teamlapen.faction.common.factions.FactionPlayerHandler;
 import de.teamlapen.faction.common.sounds.ISoundHandler;
 import de.teamlapen.vampirism.api.world.items.IBlessableItem;
 import de.teamlapen.vampirism.common.core.ModBlocks;
-import de.teamlapen.vampirism.common.core.ModFactions;
 import de.teamlapen.vampirism.common.core.ModSounds;
 import de.teamlapen.vampirism.common.util.Helper;
 import de.teamlapen.vampirism.common.util.UtilLib;
 import de.teamlapen.vampirism.common.world.entity.player.hunter.HunterPlayer;
-import de.teamlapen.vampirism.common.world.entity.player.hunter.HunterSkillProperties;
-import de.teamlapen.vampirism.common.world.entity.player.hunter.skills.HunterSkills;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
@@ -88,7 +83,7 @@ public class BlessableItem extends Item implements IBlessableItem {
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
         if (remainingUseDuration == 300 && livingEntity.level().isClientSide() && livingEntity instanceof Player player) {
-            HunterSkillProperties att = HunterPlayer.get(player).getSpecialAttributes();
+            var att = HunterPlayer.get(player);
             if (att.blessingSoundReference != null) {
                 att.blessingSoundReference.stopPlaying();
             }
@@ -117,7 +112,7 @@ public class BlessableItem extends Item implements IBlessableItem {
     @Override
     public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         if (entity.level().isClientSide() && entity instanceof Player player) {
-            HunterSkillProperties att = HunterPlayer.get(player).getSpecialAttributes();
+            var att = HunterPlayer.get(player);
             if (att.blessingSoundReference != null) {
                 att.blessingSoundReference.stopPlaying();
             }

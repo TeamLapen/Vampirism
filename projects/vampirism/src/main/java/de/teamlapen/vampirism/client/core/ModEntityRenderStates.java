@@ -11,6 +11,7 @@ import de.teamlapen.vampirism.client.renderer.entities.DualSplitBipedRenderer;
 import de.teamlapen.vampirism.client.renderer.entities.HunterVillagerRenderer;
 import de.teamlapen.vampirism.client.renderer.entities.VampireBaronRenderer;
 import de.teamlapen.vampirism.common.core.ModAttachments;
+import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.util.Helper;
 import de.teamlapen.vampirism.common.world.blocks.CoffinBlock;
 import de.teamlapen.vampirism.common.world.entity.ExtendedCreature;
@@ -120,7 +121,10 @@ public class ModEntityRenderStates {
             HunterPlayer hunter = HunterPlayer.get(player);
 
             state.setRenderData(HUNTER_DISGUISED, hunter.isDisguised());
-            state.setRenderData(HUNTER_FULL_COAT, hunter.getSpecialAttributes().fullHunterCoat == IItemWithTier.Tier.ENHANCED || hunter.getSpecialAttributes().fullHunterCoat == IItemWithTier.Tier.ULTIMATE);
+            state.setRenderData(HUNTER_FULL_COAT, switch (hunter.get(ModDataComponents.HUNTER_COAT_TIER)) {
+                case ENHANCED, ULTIMATE -> true;
+                case null, default -> false;
+            });
         }
     }
 

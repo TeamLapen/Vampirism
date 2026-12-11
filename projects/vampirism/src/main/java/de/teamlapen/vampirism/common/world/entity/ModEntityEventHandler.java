@@ -226,7 +226,7 @@ public class ModEntityEventHandler {
         if (event.getEntity() instanceof Player player) {
             HunterPlayer hunter = HunterPlayer.get(player);
             if (hunter.isDisguised()) {
-                event.modifyVisibility((hunter.getSpecialAttributes().fullHunterCoat != null ? 0.5 : 1) * ModConfig.balance().haCamouflageVisibilityMod.get());
+                event.modifyVisibility((hunter.get(ModDataComponents.HUNTER_COAT_TIER) != null ? 0.5 : 1) * ModConfig.balance().haCamouflageVisibilityMod.get());
             }
         }
     }

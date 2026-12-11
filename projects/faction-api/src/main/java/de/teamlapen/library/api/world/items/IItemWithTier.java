@@ -1,9 +1,15 @@
 package de.teamlapen.library.api.world.items;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
@@ -32,6 +38,9 @@ public interface IItemWithTier extends ItemLike {
         ULTIMATE("ultimate");
 
         private final String name;
+
+        public static final Codec<Tier> CODEC = StringRepresentable.fromEnum(Tier::values);
+        public static final StreamCodec<? super RegistryFriendlyByteBuf, Tier> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Tier.class);
 
         Tier(String name) {
             this.name = name;

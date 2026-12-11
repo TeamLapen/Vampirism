@@ -2,7 +2,6 @@ package de.teamlapen.vampirism.common.world.items;
 
 import de.teamlapen.faction.api.factions.skills.ISkill;
 import de.teamlapen.library.api.world.items.IItemWithTier;
-import de.teamlapen.vampirism.common.world.entity.player.hunter.HunterSkillProperties;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
