@@ -41,6 +41,11 @@
     {
       "type": "factionapi:level",
       "reqLevel": 14
+    },
+    {
+      "type": "factionapi:lord_level",
+      "exact": true,
+      "reqLordLevel": 0
     }
   ]
 }
