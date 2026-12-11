@@ -43,6 +43,10 @@ public class SimpleMutableDataComponentMap extends PropertySync implements Mutab
         this(null);
     }
 
+    public void clear() {
+        this.map.clear();
+    }
+
     @Override
     public <T> @Nullable T get(DataComponentType<? extends T> type) {
         //noinspection unchecked

@@ -2,6 +2,7 @@ package de.teamlapen.sync;
 
 import de.teamlapen.faction.api.util.FIdentifier;
 import de.teamlapen.sync.api.IAttachmentSync;
+import de.teamlapen.sync.api.MutableDataComponentMap;
 import de.teamlapen.sync.properties.Property;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
@@ -57,7 +58,7 @@ public abstract class AttachmentSync extends PropertySync implements IAttachment
     }
 
     @Override
-    public DataComponentMap getComponents() {
+    public MutableDataComponentMap getComponents() {
         return this.dataComponents;
     }
 }

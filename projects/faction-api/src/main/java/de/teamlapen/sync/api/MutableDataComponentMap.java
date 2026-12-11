@@ -18,4 +18,6 @@ public interface MutableDataComponentMap extends DataComponentMap {
     <T> @Nullable T remove(Supplier<DataComponentType<? extends T>> type);
 
     void set(Supplier<DataComponentType<Unit>> type, boolean value);
+
+    void clear();
 }

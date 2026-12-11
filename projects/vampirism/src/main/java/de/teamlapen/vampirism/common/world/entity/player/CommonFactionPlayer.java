@@ -101,6 +101,7 @@ public abstract class CommonFactionPlayer<T extends IFactionPlayer<T> & ISkillPl
     @Override
     public void leaveFaction() {
         onLevelChanged(0);
+        this.getComponents().clear();
         this.onLevelReset();
         this.sync();
     }
