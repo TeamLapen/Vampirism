@@ -16,12 +16,12 @@ public class ModAttributes {
      * Attribute which defines sundamage. Registered for all IVampire mobs as well as the EntityPlayer.
      * Applied every 2 seconds if in sun
      */
-    public static final DeferredHolder<Attribute, RangedAttribute> SUNDAMAGE = ATTRIBUTES.register("sundamage", () -> new RangedAttribute("attribute.vampirism.sundamage", 0.0D, 0.0D, 1000D));
+    public static final DeferredHolder<Attribute, RangedAttribute> SUNDAMAGE = ATTRIBUTES.register("sundamage", () -> (RangedAttribute) new RangedAttribute("attribute.vampirism.sundamage", 0.0D, 0.0D, 1000D).setSentiment(Attribute.Sentiment.NEGATIVE));
     /**
      * Allows modifying the blood exhaustion. Is multiplied with the value calculated (from movement etc.).
      * Registered for EntityPlayer
      */
-    public static final DeferredHolder<Attribute, RangedAttribute> BLOOD_EXHAUSTION = ATTRIBUTES.register("blood_exhaustion", () -> (RangedAttribute) new RangedAttribute("attribute.vampirism.blood_exhaustion", 1.0, 0.0, 10).setSyncable(true));
+    public static final DeferredHolder<Attribute, RangedAttribute> BLOOD_EXHAUSTION = ATTRIBUTES.register("blood_exhaustion", () -> (RangedAttribute) new RangedAttribute("attribute.vampirism.blood_exhaustion", 1.0, 0.0, 10).setSyncable(true).setSentiment(Attribute.Sentiment.NEGATIVE));
     /**
      * Allows modifying the duration of the neonatal effect.
      * Registered for EntityPlayer
