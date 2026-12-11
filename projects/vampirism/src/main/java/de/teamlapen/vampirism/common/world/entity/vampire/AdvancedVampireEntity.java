@@ -14,17 +14,21 @@ import de.teamlapen.vampirism.common.config.BalanceMobProps;
 import de.teamlapen.vampirism.common.core.ModAttachments;
 import de.teamlapen.vampirism.common.core.ModEffects;
 import de.teamlapen.vampirism.common.core.ModEntities;
+import de.teamlapen.vampirism.common.core.ModItems;
 import de.teamlapen.vampirism.common.util.UtilLib;
 import de.teamlapen.vampirism.common.world.entity.ISupporterAppearanceConsumer;
 import de.teamlapen.vampirism.common.world.entity.ai.goals.*;
 import de.teamlapen.vampirism.common.world.entity.hunter.HunterBaseEntity;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -90,6 +94,19 @@ public class AdvancedVampireEntity extends VampireBaseEntity implements IAdvance
         super.addAdditionalSaveData(output);
         output.putInt("level", getEntityLevel());
         output.putBoolean("attack", this.attack);
+    }
+
+    private static final int REFUSE_BINDING_MESSAGES = 5;
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (this.isAlive() && !player.isShiftKeyDown() && player.getItemInHand(hand).is(ModItems.VAMPIRE_MINION_BINDING)) {
+            if (!level().isClientSide()) {
+                player.sendSystemMessage(Component.translatable("dialogue.vampirism.advanced_vampire.refuse_binding" + (this.getRandom().nextInt(REFUSE_BINDING_MESSAGES) + 1)));
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
     }
 
     @Override
