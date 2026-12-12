@@ -805,7 +805,6 @@
   "dialogue.vampirism.hunter_minion.start_serving": "Vielen Dank für die Ausrüstung, ich werde dir jetzt dienen und tun wie du befiehlst",
   "dialogue.vampirism.hunter_minion.no_free_slot": "Ich denke, du hast nicht genügend Erfahrung, um einen zusätzlichen Jäger zu kommandieren",
   "dialogue.vampirism.hunter_minion.require_equipment": "Wenn du mir angemessene Ausrüstung in Form eines %s Gegenstands zur Verfügung stellst, werde ich für dich arbeiten",
-  "dialogue.vampirism.hunter_minion.unavailable": "Sie scheinen eine angesehener Vampir Jäger zu sein, aber ich arbeitete für niemanden außer mir selbst",
   "dialogue.vampirism.hunter_minion.upgrade": "Vielen Dank für die verbesserte Ausrüstung. Bitte wähle in welchem Bereich ich mich trainieren sollte.",
   "dialogue.vampirism.hunter_minion.wrong_upgrade": "Ich kann dieses Upgrade nicht verwenden",
   "misc.vampirism.unknown": "Unbekannt",
