@@ -14,6 +14,7 @@ import de.teamlapen.vampirism.client.renderer.AuraOfDarknessStateTracker;
 import de.teamlapen.vampirism.client.renderer.MistStateTracker;
 import de.teamlapen.vampirism.client.renderer.MistRenderer;
 import de.teamlapen.vampirism.client.renderer.RenderHandler;
+import de.teamlapen.library.client.renderer.ShaderPackDeferredRenderer;
 import de.teamlapen.vampirism.client.renderer.VampireFaceOverlay;
 import de.teamlapen.vampirism.client.renderer.VelmorraCollapseHandler;
 import de.teamlapen.vampirism.common.util.PlayerSkinHelper;

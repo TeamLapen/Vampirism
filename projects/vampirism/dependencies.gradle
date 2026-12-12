@@ -62,4 +62,9 @@ dependencies {
         localRuntime "maven.modrinth:uEfK2CXF:" + project.jer_version
     }
 
+    if (include_iris.toBoolean()) {
+        localRuntime "maven.modrinth:sodium:" + project.sodium_version
+        localRuntime "maven.modrinth:iris:" + project.iris_version
+    }
+
 }

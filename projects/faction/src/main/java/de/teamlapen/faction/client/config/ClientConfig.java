@@ -6,6 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class ClientConfig implements FactionConfig.IConfigs {
 
     public final ModConfigSpec.BooleanValue renderTotemFactionName;
+    public final ModConfigSpec.BooleanValue enableShaderPackCompatibility;
 
     // GUI
     public final ModConfigSpec.BooleanValue addFactionMenuButtonToInventory;
@@ -24,6 +25,9 @@ public class ClientConfig implements FactionConfig.IConfigs {
         this.renderTotemFactionName = builder
                 .comment("When enabled, renders the owning faction's name above totem blocks.")
                 .define("renderTotemFactionName", true);
+        this.enableShaderPackCompatibility = builder
+                .comment("[Experimental] When enabled, this mods shaders are tried to be render even when a shaderpack is present.", "Iris or Optifine replace the regular rendering target, thus only shaders that are implemented in vanilla are supported. When enabled this renders the custom shaders after iris/optifine has finished and we are able to write the image.")
+                .define("enableShaderPackCompatibility", true);
 
         builder.push("gui");
         this.addFactionMenuButtonToInventory = builder

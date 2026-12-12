@@ -1,5 +1,7 @@
 package de.teamlapen.vampirism.client;
 
+import de.teamlapen.faction.api.client.FactionApiClient;
+import de.teamlapen.faction.api.client.ShaderHandler;
 import de.teamlapen.faction.client.config.ConfigFilter;
 import de.teamlapen.vampirism.REFERENCE;
 import de.teamlapen.vampirism.client.renderer.items.BatCageSpecialRenderer;

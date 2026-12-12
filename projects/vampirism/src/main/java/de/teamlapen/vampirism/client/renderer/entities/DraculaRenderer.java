@@ -1,5 +1,8 @@
 package de.teamlapen.vampirism.client.renderer.entities;
 
+import de.teamlapen.faction.api.client.FactionApiClient;
+import de.teamlapen.faction.api.client.ShaderHandler;
+import de.teamlapen.library.client.renderer.ShaderPackDeferredRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.teamlapen.vampirism.api.util.VIdentifier;
@@ -28,7 +31,6 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.joml.Vector4f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -94,7 +96,7 @@ public class DraculaRenderer extends LivingEntityRenderer<Dracula, DraculaRender
      * along the beam in blocks for the streak animation in the shader.
      */
     private void submitSiphonBeams(DraculaRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector) {
-        nodeCollector.submitCustomGeometry(poseStack, ModRenderPipelines.BLOOD_SIPHON_RENDER_TYPE, (pose, consumer) -> {
+        ShaderHandler.renderer().submitCustomGeometry(nodeCollector, poseStack, ModRenderPipelines.BLOOD_SIPHON_RENDER_TYPE, (pose, consumer) -> {
             Matrix4f matrix = pose.pose();
             Vec3 origin = new Vec3(0, 2.4, 0);
             for (Vec3 target : renderState.siphonTargets) {

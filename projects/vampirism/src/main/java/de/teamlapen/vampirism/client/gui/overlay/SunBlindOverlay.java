@@ -1,8 +1,8 @@
 package de.teamlapen.vampirism.client.gui.overlay;
 
+import de.teamlapen.faction.api.client.ShaderHandler;
 import de.teamlapen.faction.client.gui.overlay.BaseOverlay;
 import de.teamlapen.vampirism.api.util.VIdentifier;
-import de.teamlapen.vampirism.client.ShaderHandler;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.ModEffects;
 import de.teamlapen.vampirism.common.util.Helper;

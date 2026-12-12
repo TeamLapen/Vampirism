@@ -2,6 +2,9 @@ package de.teamlapen.vampirism.client.renderer;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.PoseStack;
+import de.teamlapen.faction.api.client.FactionApiClient;
+import de.teamlapen.faction.api.client.ShaderHandler;
+import de.teamlapen.library.client.renderer.ShaderPackDeferredRenderer;
 import de.teamlapen.vampirism.client.core.ModRenderPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ParticleStatus;
@@ -9,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 import java.util.ArrayList;
@@ -62,7 +66,7 @@ public class MistRenderer {
      * @param poseStack    the entity's pose, i.e. camera-relative with world axes
      */
     public static void submitMistCloud(float fade, float entityWidth, float entityHeight, Vec3 velocity, Vec3 flow, PoseStack poseStack) {
-        if (fade <= 0.0f || entityWidth <= 0.0f || entityHeight <= 0.0f) {
+        if (fade <= 0.0f || entityWidth <= 0.0f || entityHeight <= 0.0f || ShaderHandler.renderer().isShadowPass()) {
             return;
         }
 
@@ -91,10 +95,25 @@ public class MistRenderer {
 
     /**
      * Draws every cloud submitted this frame. Runs after weather so the depth buffer is complete, which is what
-     * the shader tests against.
+     * the shader tests against - unless a shader pack is active, see {@link #onRenderLevelAfterLevel}.
      */
     @SubscribeEvent
     public void onRenderLevelAfterWeather(RenderLevelStageEvent.AfterWeather event) {
+        if (!ShaderHandler.renderer().drawAfterLevel()) {
+            this.drawSubmitted(event.getModelViewMatrix());
+        }
+    }
+
+    /**
+     * A shader pack paints over everything drawn during the level, so with one active the clouds are drawn once
+     * it is done instead - see {@link ShaderPackDeferredRenderer}.
+     */
+    @SubscribeEvent
+    public void onRenderLevelAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+        ShaderHandler.renderer().withLevelFog(() -> this.drawSubmitted(event.getModelViewMatrix()));
+    }
+
+    private void drawSubmitted(Matrix4fc modelView) {
         if (INSTANCES.isEmpty()) {
             return;
         }
@@ -106,7 +125,7 @@ public class MistRenderer {
             // them for us.
             INSTANCES.sort(Comparator.comparingDouble((MistInstance mist) -> mist.center().lengthSqr()).reversed());
 
-            VolumetricBillboards.draw("Vampirism mist", pipeline, event.getModelViewMatrix(), INSTANCES.stream().map(MistInstance::pack).toList());
+            VolumetricBillboards.draw("Vampirism mist", pipeline, modelView, INSTANCES.stream().map(MistInstance::pack).toList());
         } finally {
             INSTANCES.clear();
         }
