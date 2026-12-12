@@ -81,7 +81,10 @@
     "client.accessor.ItemInHandRendererAccessor",
     "client.accessor.ItemStackRenderStateAccessor",
     "client.accessor.LevelRendererAccessor",
-    "client.accessor.ModelPartAccessor"
+    "client.accessor.ModelPartAccessor",
+    "client.accessor.RenderSetupAccessor",
+    "client.accessor.RenderSetupTextureBindingAccessor",
+    "client.accessor.RenderTypeAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
