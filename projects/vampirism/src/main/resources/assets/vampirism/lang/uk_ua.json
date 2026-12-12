@@ -567,7 +567,6 @@
   "dialogue.vampirism.hunter_minion.start_serving": "Дякую за спорядження, я буду служити вам та зроблю, як ви накажете",
   "dialogue.vampirism.hunter_minion.no_free_slot": "Однак я думаю, що ви недостатньо досвідчені, щоб командувати ще одним мисливцем",
   "dialogue.vampirism.hunter_minion.require_equipment": "Якщо ви надасте мені належне обладнання у вигляді предмета %s, я працюватиму на вас",
-  "dialogue.vampirism.hunter_minion.unavailable": "Ви, здається, поважний мисливець на вампірів, але я не люблю служити комусь іншому, крім себе",
   "dialogue.vampirism.hunter_minion.upgrade": "Дякую вам за оновлення обладунків. Будь ласка, покажіть місце для тренування.",
   "dialogue.vampirism.hunter_minion.wrong_upgrade": "Я не можу використовувати це оновлення",
   "misc.vampirism.unknown": "Невідомо",
