@@ -606,7 +606,6 @@
   "dialogue.vampirism.hunter_minion.start_serving": "Gracias por el equipamiento, estoy a tus órdenes",
   "dialogue.vampirism.hunter_minion.no_free_slot": "Sin embargo, no creo que tengas la experiencia suficiente para contratar mas gente",
   "dialogue.vampirism.hunter_minion.require_equipment": "Si me provees del equipamiento necesario, en forma de un %s, trabajaré para ti",
-  "dialogue.vampirism.hunter_minion.unavailable": "Puedo ver que eres un cazador con reputación, pero me gusta trabajar solo",
   "dialogue.vampirism.hunter_minion.upgrade": "Muchas gracias por el equipo mejorado. Porfavor, indíqueme que área debería entrenar.",
   "dialogue.vampirism.hunter_minion.wrong_upgrade": "No puedo usar esta mejora",
   "misc.vampirism.unknown": "Desconocido",
