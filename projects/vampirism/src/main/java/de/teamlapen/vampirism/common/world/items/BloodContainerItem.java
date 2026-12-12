@@ -3,10 +3,13 @@ package de.teamlapen.vampirism.common.world.items;
 import de.teamlapen.library.common.world.items.BaseDisplayItemGenerator;
 import de.teamlapen.vampirism.api.world.items.components.IBottleBlood;
 import de.teamlapen.vampirism.common.core.ModDataComponents;
+import de.teamlapen.vampirism.common.core.ModFluids;
+import de.teamlapen.vampirism.common.world.blockentity.BloodContainerBlockEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 public class BloodContainerItem extends BlockItem implements BaseDisplayItemGenerator.CreativeTabItemProvider {
@@ -24,6 +27,8 @@ public class BloodContainerItem extends BlockItem implements BaseDisplayItemGene
     @Override
     public void generateCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         output.accept(this);
-        output.accept(BloodBottleItem.createStackWithBlood(IBottleBlood.MAX_VALUE));
+        var full = this.getDefaultInstance();
+        full.set(ModDataComponents.BLOOD_CONTAINER, SimpleFluidContent.copyOf(new FluidStack(ModFluids.BLOOD, BloodContainerBlockEntity.CAPACITY)));
+        output.accept(full);
     }
 }
