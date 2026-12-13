@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.client.network;
 
+import de.teamlapen.faction.common.core.FactionKeys;
 import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.client.VampirismModClient;
 import de.teamlapen.vampirism.client.gui.screens.HeritageRunAwayScreen;
@@ -8,9 +9,13 @@ import de.teamlapen.vampirism.client.gui.screens.VampireBookScreen;
 import de.teamlapen.vampirism.common.network.packets.client.*;
 import de.teamlapen.vampirism.common.world.attachments.LevelFog;
 import de.teamlapen.vampirism.common.world.attachments.LevelGarlic;
+import de.teamlapen.vampirism.misc.extension.client.IGui;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -19,6 +24,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 public class ClientPayloadHandler {
+
+    private static final int APPEARANCE_HINT_TICKS = 180;
 
     public static void handleBossEventSound(ClientboundBossEventSoundPacket msg, IPayloadContext context) {
         context.enqueueWork(() -> VampirismMod.proxy.addBossEventSound(msg.bossEventUuid(), msg.sound()));
@@ -34,8 +41,21 @@ public class ClientPayloadHandler {
                 case STOP_MUSIC:
                     Minecraft.getInstance().getMusicManager().stopPlaying();
                     break;
+                case SHOW_APPEARANCE_HINT:
+                    showAppearanceHint();
+                    break;
             }
         });
+    }
+
+    private static void showAppearanceHint() {
+        KeyMapping key = FactionKeys.FACTION_MENU;
+        Component hint = key.isUnbound()
+                ? Component.translatable("message.vampirism.appearance_hint.no_key")
+                : Component.translatable("message.vampirism.appearance_hint", key.getTranslatedKeyMessage());
+        Gui gui = Minecraft.getInstance().gui;
+        gui.setOverlayMessage(hint, false);
+        ((IGui) gui).vampirism$setOverlayMessageTime(APPEARANCE_HINT_TICKS);
     }
 
     private static void openScreen(Screen screen) {

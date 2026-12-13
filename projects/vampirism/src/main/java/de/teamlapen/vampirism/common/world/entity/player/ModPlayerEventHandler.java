@@ -1,5 +1,6 @@
 package de.teamlapen.vampirism.common.world.entity.player;
 
+import de.teamlapen.faction.api.event.PlayerFactionEvent;
 import de.teamlapen.faction.api.factions.IFaction;
 import de.teamlapen.faction.api.factions.IFactionHelper;
 import de.teamlapen.faction.api.factions.actions.IActionHandler;
@@ -13,6 +14,7 @@ import de.teamlapen.vampirism.api.world.items.components.IBottleBlood;
 import de.teamlapen.vampirism.common.config.BalanceConfig;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.*;
+import de.teamlapen.vampirism.common.network.packets.client.ClientboundPlayEventPacket;
 import de.teamlapen.vampirism.common.tags.ModItemTags;
 import de.teamlapen.vampirism.common.util.Helper;
 import de.teamlapen.vampirism.common.world.attachments.LevelFog;
@@ -124,6 +126,15 @@ public class ModPlayerEventHandler {
     public void onSanguinareRemoved(MobEffectEvent.Remove event) {
         if (event.getEffect().is(ModEffects.SANGUINARE) && event.getEntity() instanceof ServerPlayer player && !Helper.isVampire(player)) {
             HeritageManager.cancelPendingTransition(player);
+        }
+    }
+
+    @SubscribeEvent
+    public void onFactionLevelChanged(PlayerFactionEvent.FactionLevelChanged event) {
+        boolean wasVampire = IFaction.is(event.getOldFaction(), ModFactions.VAMPIRE) && event.getOldLevel() > 0;
+        boolean isVampire = IFaction.is(event.getCurrentFaction(), ModFactions.VAMPIRE) && event.getNewLevel() > 0;
+        if (!wasVampire && isVampire && event.getPlayerHandler().asEntity() instanceof ServerPlayer player) {
+            player.connection.send(new ClientboundPlayEventPacket(ClientboundPlayEventPacket.Event.SHOW_APPEARANCE_HINT));
         }
     }
 
