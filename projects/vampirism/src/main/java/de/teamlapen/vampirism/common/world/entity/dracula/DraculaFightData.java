@@ -105,6 +105,19 @@ public class DraculaFightData implements ValueIOSerializable {
         }
     }
 
+    public static final int REQUIRED_CHALICES = 4;
+
+    public int getActiveChaliceCount() {
+        return (int) this.chaliceReferences.values().stream().filter(ChaliceReference::active).count();
+    }
+
+    /**
+     * @return true while the chalice ritual can still summon Dracula
+     */
+    public boolean isAwaitingSummon() {
+        return this.dimensionState == State.NONE;
+    }
+
     public void registerPortal(GlobalPos pos) {
         this.portalLocations.add(pos);
     }
@@ -140,7 +153,7 @@ public class DraculaFightData implements ValueIOSerializable {
                 }
             }
             case NONE -> {
-                if (chaliceReferences.values().stream().filter(r -> r.active).count() >= 4) {
+                if (getActiveChaliceCount() >= REQUIRED_CHALICES) {
                     startFight();
                     return;
                 }
