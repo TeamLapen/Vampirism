@@ -264,7 +264,6 @@ public class DraculaFightData implements ValueIOSerializable {
 
     public void sendMessage(Component component) {
         level.players().forEach(x -> {
-            x.sendSystemMessage(component);
             x.sendOverlayMessage(component);
         });
     }
