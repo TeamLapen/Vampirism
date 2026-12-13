@@ -895,10 +895,6 @@ public class VampirePlayer extends CommonFactionPlayer<IVampirePlayer> implement
             --crucifixTicks;
             if (this.player.tickCount % 10 == 8 && crucifixTicks > 30) {
                 this.player.addEffect(new MobEffectInstance(ModEffects.CRUCIFIX_SUPPRESSION, 20, crucifixTier));
-                var disabledActions = ModActionTags.disabledByCrucifix(crucifixTier);
-                var actionHandler = getActionHandler();
-                //noinspection rawtypes,unchecked
-                actionHandler.getActiveActions().stream().filter(action -> action.is((TagKey) disabledActions)).toList().forEach(actionHandler::deactivateAction);
             }
             if (crucifixTicks == 0) {
                 crucifixTier = 0;
