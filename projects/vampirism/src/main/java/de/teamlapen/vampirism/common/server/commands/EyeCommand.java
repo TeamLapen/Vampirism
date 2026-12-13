@@ -24,7 +24,7 @@ public class EyeCommand extends BasicCommand {
     }
 
     private static int setEye(@NotNull CommandContext<CommandSourceStack> context, @NotNull Player player, int type) {
-        VampirePlayer.get(player).setEyeType(VIdentifier.mod("eye"+type));
+        VampirePlayer.get(player).setEyeType(VIdentifier.mod("eyes" + type));
         context.getSource().sendSuccess(() -> Component.translatable("command.vampirism.base.eye.success", type), false);
         return type;
     }
