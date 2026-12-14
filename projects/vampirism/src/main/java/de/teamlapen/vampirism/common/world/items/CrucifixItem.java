@@ -46,6 +46,10 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
 
     private final Tier tier;
     private static final Identifier COOLDOWN_GROUP = VIdentifier.mod("crucifix");
+    /**
+     * Multiplier applied to the item's {@link UseCooldown} when the active push is used
+     */
+    private static final int ACTIVE_PUSH_COOLDOWN_MULTIPLIER = 10;
 
     public CrucifixItem(Tier tier, Properties properties) {
         super(FactionRestriction.builder(VampirismTags.Factions.IS_HUNTER).skill(tier == Tier.ULTIMATE ? HunterSkills.CRUCIFIXION : HunterSkills.CRUCIFIX_WIELDER).message(HolyWaterBottleItem.MASSAGE_RESTRICTION_HOLY).apply(properties).stacksTo(1).factions$withShiftDescriptionWithId("crucifix").component(DataComponents.USE_COOLDOWN, new UseCooldown( switch (tier) {
@@ -88,7 +92,7 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
         if (useCooldown == null) {
             throw new IllegalStateException("Crucifix itemstack does not have a UseCooldown component");
         }
-        player.getCooldowns().addCooldown(itemStack, useCooldown.ticks() * 2);
+        player.getCooldowns().addCooldown(itemStack, useCooldown.ticks() * ACTIVE_PUSH_COOLDOWN_MULTIPLIER);
     }
 
     @Override
@@ -100,7 +104,7 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         Helper.handleHeldNonVampireItem(stack, entity, slot);
         if (entity instanceof LivingEntity livingEntity && slot != null && slot.getType() == EquipmentSlot.Type.HAND) {
-            if (livingEntity instanceof Player player && player.getCooldowns().isOnCooldown(stack) && ISkillHandler.isSkillEnabled(player, HunterSkills.CRUCIFIX_REPELLING)) {
+            if (livingEntity instanceof Player player && !player.getCooldowns().isOnCooldown(stack) && ISkillHandler.isSkillEnabled(player, HunterSkills.CRUCIFIX_REPELLING)) {
                 passivePush(level, player, stack, true);
             }
         }
@@ -200,6 +204,8 @@ public class CrucifixItem extends Item implements IItemWithTier, IDescriptionPro
                 newDelta = newDelta.multiply(1, 0, 1);
             }
             nearbyEntity.setDeltaMovement(newDelta);
+            // Player movement is client authoritative, so the new velocity must be sent to the client explicitly
+            nearbyEntity.hurtMarked = true;
         }
     }
 

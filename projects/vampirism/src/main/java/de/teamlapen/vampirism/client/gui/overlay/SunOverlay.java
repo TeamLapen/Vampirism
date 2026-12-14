@@ -20,6 +20,10 @@ public class SunOverlay extends TextureOverlay {
         if (canRenderOverlays() && ModConfig.client().showSunHUDOverlay.get()) {
             AbstractClientPlayer player = this.player();
             VampirePlayer vampire = VampirePlayer.get(player);
+            if (vampire.isDBNO()) {
+                // While downed all effects (including sunscreen) are stripped every tick and ticksInSun is frozen, so the overlay would show stale sun exposure
+                return;
+            }
             MobEffectInstance effect = player.getEffect(ModEffects.SUNSCREEN);
             float progress = Math.clamp(vampire.getTicksInSun() / 50f, 0f, 1f);
             if (progress > 0 && (effect == null || effect.getAmplifier() < 5)) {

@@ -69,10 +69,6 @@ public class ModCreativeTabs {
         }
 
         private void addItems() {
-            add(GARLIC_BREAD);
-            add(HUMAN_HEART);
-            add(WEAK_HUMAN_HEART);
-
             add(SYRINGE_EMPTY);
             add(SYRINGE_BLOOD);
             add(INJECTION_GARLIC);
@@ -228,10 +224,6 @@ public class ModCreativeTabs {
             add(THRONE);
             add(BAT_CAGE);
             add(MOTHER_TROPHY);
-
-            add(ITEM_TENT);
-            add(ITEM_TENT_SPAWNER);
-
         }
 
         private void addCandleHolders(List<Item> allCandles) {
@@ -253,6 +245,8 @@ public class ModCreativeTabs {
             addWeapons();
             addArmor();
 
+            add(HUMAN_HEART);
+            add(WEAK_HUMAN_HEART);
             add(GOLDEN_HEART);
             add(ENCHANTED_GOLDEN_HEART);
 
@@ -398,6 +392,8 @@ public class ModCreativeTabs {
             addWeapons();
             addArmor();
 
+            add(GARLIC_BREAD);
+
             add(GARLIC_DIFFUSER_CORE);
             add(GARLIC_DIFFUSER_CORE_STRONG);
             add(GARLIC_DIFFUSER_CORE_LONG);
@@ -436,6 +432,9 @@ public class ModCreativeTabs {
 
         private void addBlocks() {
             addFunctionalBlocks();
+
+            add(ITEM_TENT);
+            add(ITEM_TENT_SPAWNER);
         }
 
         private void addFunctionalBlocks() {

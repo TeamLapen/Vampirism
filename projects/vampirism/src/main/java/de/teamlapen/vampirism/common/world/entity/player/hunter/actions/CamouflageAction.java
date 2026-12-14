@@ -2,6 +2,7 @@ package de.teamlapen.vampirism.common.world.entity.player.hunter.actions;
 
 import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.faction.api.factions.actions.ILastingAction;
+import de.teamlapen.faction.common.factions.actions.DefaultAction;
 import de.teamlapen.vampirism.api.world.entity.player.hunter.IHunterPlayer;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.ModDataComponents;
@@ -11,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Allows a hunter player to camouflage themselves which makes them less visible and reduces the detection radius for mobs
  */
-public class CamouflageAction extends DefaultHunterAction implements ILastingAction<IHunterPlayer> {
+public class CamouflageAction extends DefaultAction<IHunterPlayer> implements ILastingAction<IHunterPlayer> {
     public static final int FADE_TICKS = 20;
 
     public CamouflageAction() {

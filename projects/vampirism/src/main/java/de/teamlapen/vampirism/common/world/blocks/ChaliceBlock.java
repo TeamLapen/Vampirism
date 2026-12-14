@@ -68,7 +68,10 @@ public class ChaliceBlock extends Block {
                 itemStack.shrink(1);
             }
             level.setBlock(pos, state.setValue(FILLED, true), UPDATE_ALL);
-            DraculaFightData.getOpt(level).ifPresent(x -> x.registerChalice(pos));
+            DraculaFightData.getOpt(level).ifPresent(x -> {
+                x.registerChalice(pos);
+                sendChaliceCount(x, player);
+            });
             return InteractionResult.SUCCESS_SERVER;
         }
         return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
@@ -83,10 +86,22 @@ public class ChaliceBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!state.getValue(FILLED)) {
-            player.sendOverlayMessage(Component.translatable("message.vampirism.chalice_empty"));
-        }
+        DraculaFightData.getOpt(level).filter(DraculaFightData::isAwaitingSummon).ifPresent(data -> {
+            Component count = chaliceCountMessage(data);
+            // The overlay only shows a single line, so both messages are combined
+            player.sendOverlayMessage(state.getValue(FILLED) ? count : Component.translatable("message.vampirism.chalice_empty").append(" - ").append(count));
+        });
         return InteractionResult.CONSUME;
+    }
+
+    private static void sendChaliceCount(DraculaFightData data, Player player) {
+        if (data.isAwaitingSummon()) {
+            player.sendOverlayMessage(chaliceCountMessage(data));
+        }
+    }
+
+    private static Component chaliceCountMessage(DraculaFightData data) {
+        return Component.translatable("message.vampirism.chalice_count", data.getActiveChaliceCount(), DraculaFightData.REQUIRED_CHALICES);
     }
 
     @Override
