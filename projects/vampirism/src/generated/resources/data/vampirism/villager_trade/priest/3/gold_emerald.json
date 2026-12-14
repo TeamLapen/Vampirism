@@ -1,12 +1,12 @@
 {
   "gives": {
-    "count": 4,
     "id": "minecraft:emerald"
   },
-  "max_uses": 5.0,
+  "max_uses": 12.0,
   "reputation_discount": 0.05,
   "wants": {
-    "id": "vampirism:holy_water_bottle_ultimate"
+    "count": 3.0,
+    "id": "minecraft:gold_ingot"
   },
-  "xp": 15.0
+  "xp": 20.0
 }

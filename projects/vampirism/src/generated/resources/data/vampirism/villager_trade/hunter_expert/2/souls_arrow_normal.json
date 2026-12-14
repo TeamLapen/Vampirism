@@ -1,4 +1,15 @@
 {
+  "given_item_modifiers": [
+    {
+      "add": false,
+      "count": {
+        "type": "minecraft:uniform",
+        "max": 16.0,
+        "min": 8.0
+      },
+      "function": "minecraft:set_count"
+    }
+  ],
   "gives": {
     "id": "vampirism:quarrel_normal"
   },

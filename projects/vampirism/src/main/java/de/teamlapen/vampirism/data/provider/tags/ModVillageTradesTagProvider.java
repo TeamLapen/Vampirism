@@ -50,11 +50,11 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
                 ;
 
         this.tag(ModVillagerTradeTags.HUNTER_EXPERT_LEVEL_1)
-                .add(HUNTER_EXPERT_1_EMERALD_GARLIC)
+                .add(HUNTER_EXPERT_1_GARLIC_EMERALD)
                 .add(HUNTER_EXPERT_1_EMERALD_MAP);
 
         this.tag(ModVillagerTradeTags.HUNTER_EXPERT_LEVEL_2)
-                .add(HUNTER_EXPERT_2_EMERALD_FANG)
+                .add(HUNTER_EXPERT_2_FANG_EMERALD)
                 .add(HUNTER_EXPERT_2_SOULS_ARROW_NORMAL)
                 .add(HUNTER_EXPERT_2_SOULS_ARROW_VAMPIRE_KILLER)
                 .add(HUNTER_EXPERT_2_SOULS_ARROW_SPITFIRE)
@@ -66,7 +66,7 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
         ;
 
         this.tag(ModVillagerTradeTags.HUNTER_EXPERT_LEVEL_3)
-                .add(HUNTER_EXPERT_3_EMERALD_BLOOD)
+                .add(HUNTER_EXPERT_3_BLOOD_EMERALD)
                 .add(HUNTER_EXPERT_3_SOUL_COAT_HEAD)
                 .add(HUNTER_EXPERT_3_SOUL_COAT_CHEST)
                 .add(HUNTER_EXPERT_3_SOUL_COAT_LEGS)
@@ -99,36 +99,36 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
         ;
 
         this.tag(ModVillagerTradeTags.PRIEST_LEVEL_1)
-                .add(PRIEST_1_CANDLE_EMERALD)
-                .add(PRIEST_1_EMERALD_GARLIC)
-                .add(PRIEST_1_EMERALD_SALT);
+                .add(PRIEST_1_EMERALD_CANDLE)
+                .add(PRIEST_1_GARLIC_EMERALD)
+                .add(PRIEST_1_SALT_EMERALD);
 
         this.tag(ModVillagerTradeTags.PRIEST_LEVEL_2)
-                .add(PRIEST_2_EMERALD_HONEY)
-                .add(PRIEST_2_HOLY_EMERALD)
+                .add(PRIEST_2_HONEY_EMERALD)
+                .add(PRIEST_2_EMERALD_HOLY)
         ;
         this.tag(ModVillagerTradeTags.PRIEST_LEVEL_3)
-                .add(PRIEST_3_EMERALD_GOLD)
-                .add(PRIEST_3_HOLY_EMERALD)
+                .add(PRIEST_3_GOLD_EMERALD)
+                .add(PRIEST_3_EMERALD_HOLY)
                 .add(PRIEST_3_EMERALD_CRUCIFIX);
 
         this.tag(ModVillagerTradeTags.PRIEST_LEVEL_4)
-                .add(PRIEST_4_HOLY_EMERALD)
+                .add(PRIEST_4_EMERALD_HOLY)
                 .add(PRIEST_4_EMERALD_CRUCIFIX);
 
         this.tag(ModVillagerTradeTags.PRIEST_LEVEL_5)
-                .add(PRIEST_5_CANDELABRA_EMERALD)
+                .add(PRIEST_5_EMERALD_CANDELABRA)
                 .add(PRIEST_5_EMERALD_CRUCIFIX);
 
         this.tag(VillagerTradeTags.FARMER_LEVEL_1)
-                .add(FARMER_1_EMERALD_GARLIC);
+                .add(FARMER_1_GARLIC_EMERALD);
 
         this.tag(VillagerTradeTags.BUTCHER_LEVEL_3)
-                .add(BUTCHER_3_EMERALD_HEART);
+                .add(BUTCHER_3_HEART_EMERALD);
 
         this.tag(VillagerTradeTags.MASON_LEVEL_2)
-                .add(MANSON_2_EMERALD_STONE)
-                .add(MANSON_2_EMERALD_CHISELED);
+                .add(MASON_2_STONE_EMERALD)
+                .add(MASON_2_EMERALD_CHISELED);
 
         this.tag(VillagerTradeTags.WANDERING_TRADER_COMMON)
                 .add(WANDERER_1_EMERALD_ORCHID)

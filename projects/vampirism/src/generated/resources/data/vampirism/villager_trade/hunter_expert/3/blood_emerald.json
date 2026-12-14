@@ -1,12 +1,12 @@
 {
   "gives": {
-    "count": 6,
-    "id": "vampirism:human_heart"
+    "id": "minecraft:emerald"
   },
   "max_uses": 16.0,
   "reputation_discount": 0.05,
   "wants": {
-    "id": "minecraft:emerald"
+    "count": 5.0,
+    "id": "vampirism:vampire_blood_bottle"
   },
   "xp": 20.0
 }

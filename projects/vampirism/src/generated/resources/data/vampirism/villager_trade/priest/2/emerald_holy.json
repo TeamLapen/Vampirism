@@ -1,12 +1,13 @@
 {
   "gives": {
-    "count": 25,
-    "id": "vampirism:pure_salt"
+    "count": 5,
+    "id": "vampirism:holy_water_bottle_normal"
   },
   "max_uses": 12.0,
   "reputation_discount": 0.05,
   "wants": {
+    "count": 2.0,
     "id": "minecraft:emerald"
   },
-  "xp": 2.0
+  "xp": 5.0
 }

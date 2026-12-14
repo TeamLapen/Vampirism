@@ -1,0 +1,22 @@
+{
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16.0,
+  "merchant_predicate": {
+    "condition": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "type_specific": {
+        "type": "factionapi:faction",
+        "faction": "vampirism:vampire"
+      }
+    }
+  },
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 6.0,
+    "id": "vampirism:human_heart"
+  },
+  "xp": 20.0
+}

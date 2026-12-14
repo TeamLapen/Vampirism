@@ -1,11 +1,12 @@
 {
   "gives": {
     "count": 4,
-    "id": "vampirism:chiseled_dark_stone_bricks"
+    "id": "vampirism:holy_water_bottle_enhanced"
   },
-  "max_uses": 16.0,
+  "max_uses": 12.0,
   "reputation_discount": 0.05,
   "wants": {
+    "count": 3.0,
     "id": "minecraft:emerald"
   },
   "xp": 10.0

@@ -1,0 +1,25 @@
+{
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16.0,
+  "merchant_predicate": {
+    "condition": "minecraft:inverted",
+    "term": {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "type_specific": {
+          "type": "factionapi:faction",
+          "faction": "vampirism:vampire"
+        }
+      }
+    }
+  },
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 22.0,
+    "id": "vampirism:garlic"
+  },
+  "xp": 2.0
+}
