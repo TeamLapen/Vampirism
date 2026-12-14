@@ -59,12 +59,12 @@ public class BloodVisionRenderer implements IMinecraftAccessor {
 
     @SubscribeEvent
     public void onCameraSetup(ViewportEvent.ComputeCameraAngles event) {
+        boolean enforceGlowing = false;
         if (shouldRenderBloodVision()) {
             this.reducedBloodVision = ShaderHandler.areShadersActive();
-            if (this.reducedBloodVision) {
-                MixinHooks.enforcingGlowing_bloodVision = true;
-            }
+            enforceGlowing = this.reducedBloodVision;
         }
+        MixinHooks.enforcingGlowing_bloodVision = enforceGlowing;
     }
 
 
@@ -186,6 +186,7 @@ public class BloodVisionRenderer implements IMinecraftAccessor {
     public void onWorldLoad(LevelEvent.Load event) {
         this.bloodVisionTicks = 0;
         this.lastBloodVisionTicks = 0;
+        MixinHooks.enforcingGlowing_bloodVision = false;
     }
 
     public boolean shouldRenderBloodVision() {
