@@ -1,5 +1,8 @@
 package de.teamlapen.vampirism.client.renderer.blockentity;
 
+import de.teamlapen.faction.api.client.FactionApiClient;
+import de.teamlapen.faction.api.client.ShaderHandler;
+import de.teamlapen.library.client.renderer.ShaderPackDeferredRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.teamlapen.vampirism.api.util.VIdentifier;
@@ -42,7 +45,7 @@ public class VelmorraPortalRenderer<T extends VelmorraPortalBlockEntity> impleme
 
     @Override
     public void submit(VelmorraPortalRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, CameraRenderState cameraRenderState) {
-        nodeCollector.submitCustomGeometry(poseStack, renderType(), (pose, consumer) -> renderCube(renderState.axis, pose.pose(), consumer));
+        ShaderHandler.renderer().submitCustomGeometry(nodeCollector, poseStack, renderType(), (pose, consumer) -> renderCube(renderState.axis, pose.pose(), consumer));
     }
 
 

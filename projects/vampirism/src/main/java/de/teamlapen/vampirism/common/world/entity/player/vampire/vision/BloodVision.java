@@ -1,8 +1,8 @@
 package de.teamlapen.vampirism.common.world.entity.player.vampire.vision;
 
+import de.teamlapen.faction.api.client.ShaderHandler;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampirePlayer;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampireVision;
-import de.teamlapen.vampirism.client.ShaderHandler;
 import de.teamlapen.vampirism.common.config.CommonConfig;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.VampirePlayer;

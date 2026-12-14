@@ -66,6 +66,12 @@ neoForge {
             jvmArgument '-XX:+IgnoreUnrecognizedVMOptions'
 
             systemProperty 'mixin.debug.export', 'true'
+
+            if (include_iris.toBoolean()) {
+                // Iris shader programs require Sampler1 for vanilla item render types that never bind the overlay,
+                // which only trips vanilla's dev-only GL validation (https://github.com/IrisShaders/Iris/issues/3347)
+                systemProperty 'neoforge.disableGlValidation', 'true'
+            }
         }
 
         client {

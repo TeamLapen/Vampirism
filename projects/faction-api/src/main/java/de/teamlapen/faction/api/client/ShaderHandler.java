@@ -1,18 +1,15 @@
-package de.teamlapen.vampirism.client;
+package de.teamlapen.faction.api.client;
 
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLEnvironment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.function.BooleanSupplier;
 
-/**
- * Utility for dealing with Iris and Optifine
- */
 public class ShaderHandler {
 
     private static final Logger LOGGER = LogManager.getLogger();
@@ -24,35 +21,49 @@ public class ShaderHandler {
     private static BooleanSupplier optifineShaders;
     @Nullable
     private static BooleanSupplier irisShaders;
+    @Nullable
+    private static BooleanSupplier irisShadowPass;
+
+    private static boolean isCompatibilityEnabled = false;
 
     public static boolean isOptifineLoaded() {
-        check();
         return optifineLoaded;
     }
 
     public static boolean isIrisLoaded() {
-        check();
         return irisLoaded;
     }
 
     public static boolean areOptifineShadersActive() {
-        check();
-        return isActive(optifineShaders);
+        return isCompatibilityEnabled && isActive(optifineShaders);
     }
 
     /**
      * @return Whether any shader pack is currently rendering
      */
     public static boolean areShadersActive() {
-        check();
-        return isActive(optifineShaders) || isActive(irisShaders);
+        return isCompatibilityEnabled && (isActive(irisShaders) || isActive(optifineShaders));
     }
 
-    private static void check() {
+    /**
+     * @return Whether Iris is currently rendering the shader pack's shadow map. Entities and block entities are
+     * submitted for that pass as well, with poses relative to the shadow camera rather than the player's.
+     */
+    public static boolean isRenderingShadowPass() {
+        return isCompatibilityEnabled && isActive(irisShadowPass);
+    }
+
+
+    public static IShaderPackDeferredRenderer renderer() {
+        return FactionApiClient.services().shaderRenderer();
+    }
+
+    @ApiStatus.Internal
+    public static void init(BooleanSupplier compatibilityEnabledProvider) {
+        isCompatibilityEnabled = compatibilityEnabledProvider.getAsBoolean();
+
         if (didCheck) return;
         didCheck = true;
-
-        if (!FMLEnvironment.getDist().isClient()) return; // Only check on client side
 
         resolveOptifine();
         resolveIris();
@@ -65,7 +76,7 @@ public class ShaderHandler {
         } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
             return;
         }
-        optifineLoaded = true; // If no exception is thrown the class is present, so we expect Optifine to be active
+        optifineLoaded = true;
         try {
             Method isShaders = configClass.getDeclaredMethod("isShaders");
             optifineShaders = () -> invoke(isShaders, null);
@@ -83,6 +94,8 @@ public class ShaderHandler {
             Object api = apiClass.getMethod("getInstance").invoke(null);
             Method isShaderPackInUse = apiClass.getMethod("isShaderPackInUse");
             irisShaders = () -> invoke(isShaderPackInUse, api);
+            Method isRenderingShadowPass = apiClass.getMethod("isRenderingShadowPass");
+            irisShadowPass = () -> invoke(isRenderingShadowPass, api);
         } catch (ReflectiveOperationException | NoClassDefFoundError e) {
             LOGGER.error("Could not retrieve the shader check method from the Iris api", e);
         }

@@ -15,11 +15,6 @@ public class MixinHooks {
      * holds {@link StructurePoolElement#toString()}'s
      */
     private static final List<String> onlyOneStructure = Lists.newArrayList();
-    /**
-     * Used by mixins as a fast check if reduced blood vision is enabled
-     */
-    public static boolean enforcingGlowing_bloodVision = false;
-
     public static float armorLayerPartialTicks;
 
     public static void addSingleInstanceStructure(@NotNull List<Identifier> structures) {

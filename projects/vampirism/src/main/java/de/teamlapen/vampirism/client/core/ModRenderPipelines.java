@@ -12,14 +12,25 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.client.renderer.blockentity.VelmorraPortalRenderer;
+import de.teamlapen.vampirism.client.renderer.bloodvision.BloodVisionRenderer;
+import de.teamlapen.vampirism.misc.mixin.client.accessor.RenderSetupAccessor;
+import de.teamlapen.vampirism.misc.mixin.client.accessor.RenderSetupTextureBindingAccessor;
+import de.teamlapen.vampirism.misc.mixin.client.accessor.RenderTypeAccessor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.*;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.util.Util;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 public class ModRenderPipelines {
@@ -30,24 +41,47 @@ public class ModRenderPipelines {
             .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
             .build();
 
-    public static final RenderPipeline.Snippet SOLID_TRANSPARENCY = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
-            .withVertexShader("core/entity")
-            .withFragmentShader("core/entity")
-            .withSampler("Sampler1")
-            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
+    /**
+     * Blood vision silhouettes: the outline vertex format (flat vertex color, texture only used for the cutout), but with
+     * depth testing against the cleared blood vision depth, so that the nearest surface of the entities ends up in the
+     * target regardless of the world in front of them. The color is written as is, premultiplied by the caller.
+     */
+    public static final RenderPipeline.Snippet BLOOD_VISION_MASK_SNIPPET = RenderPipeline.builder(RenderPipelines.OUTLINE_SNIPPET)
+            .withFragmentShader(VIdentifier.mod("core/blood_vision_mask"))
+            .withDepthStencilState(DepthStencilState.DEFAULT)
             .buildSnippet();
-
-    public static final RenderPipeline SOLID_TRANSPARENCY_ENTITY = RenderPipeline.builder(SOLID_TRANSPARENCY)
-            .withLocation(VIdentifier.mod("pipeline/entity_solid"))
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
-            .withCull(true)
+    public static final RenderPipeline BLOOD_VISION_MASK_CULL = RenderPipeline.builder(BLOOD_VISION_MASK_SNIPPET)
+            .withLocation(VIdentifier.mod("pipeline/blood_vision_mask_cull"))
             .build();
-    public static final RenderSetup SOLID = RenderSetup.builder(SOLID_TRANSPARENCY_ENTITY)
-            .bufferSize(256)
-            .useLightmap()
-            .useOverlay()
-            .sortOnUpload()
-            .createRenderSetup();
+    public static final RenderPipeline BLOOD_VISION_MASK_NO_CULL = RenderPipeline.builder(BLOOD_VISION_MASK_SNIPPET)
+            .withLocation(VIdentifier.mod("pipeline/blood_vision_mask_no_cull"))
+            .withCull(false)
+            .build();
+
+    public static final OutputTarget BLOOD_VISION_TARGET = new OutputTarget("vampirism_blood_vision_target", BloodVisionRenderer::bloodVisionTarget);
+
+    private static final BiFunction<Identifier, Boolean, RenderType> BLOOD_VISION_MASK = Util.memoize((texture, cull) -> RenderType.create(
+            VIdentifier.modString("blood_vision_mask"),
+            RenderSetup.builder(cull ? BLOOD_VISION_MASK_CULL : BLOOD_VISION_MASK_NO_CULL)
+                    .withTexture("Sampler0", texture)
+                    .setOutputTarget(BLOOD_VISION_TARGET)
+                    .createRenderSetup()
+    ));
+    private static final Map<RenderType, Optional<RenderType>> BLOOD_VISION_MASK_BY_TYPE = new ConcurrentHashMap<>();
+
+    /**
+     * @return a render type that draws the geometry of the given render type into the blood vision target, or null if it has no texture to cut out
+     */
+    public static @Nullable RenderType bloodVisionMask(RenderType renderType) {
+        return BLOOD_VISION_MASK_BY_TYPE.computeIfAbsent(renderType, type -> {
+            Object binding = ((RenderSetupAccessor) (Object) ((RenderTypeAccessor) type).vampirism$getState()).vampirism$getTextures().get("Sampler0");
+            if (binding == null) {
+                return Optional.empty();
+            }
+            Identifier texture = ((RenderSetupTextureBindingAccessor) binding).vampirism$getLocation();
+            return Optional.of(BLOOD_VISION_MASK.apply(texture, type.pipeline().isCull()));
+        }).orElse(null);
+    }
 
     public static final RenderPipeline CUTOUT_NO_DEPTH = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
             .withLocation(VIdentifier.mod("pipeline/entity_translucent"))
@@ -62,8 +96,6 @@ public class ModRenderPipelines {
         return Suppliers.memoize(() -> RenderType.create(VIdentifier.modString("cutout_no_depth"), CUTOUT_NO_DEPTH_SETUP));
     }
 
-    private static final RenderType ENTITY_TRANSPARENCY = RenderType.create(VIdentifier.modString("solid_transparency_entity"), SOLID);
-
     private static final RenderType BLOCK_AURA = RenderType.create(VIdentifier.modString("block_aura"), RenderSetup.builder(RenderPipelines.DEBUG_FILLED_BOX)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .setOutputTarget(OutputTarget.OUTLINE_TARGET)
@@ -71,17 +103,14 @@ public class ModRenderPipelines {
             .bufferSize(256)
             .createRenderSetup());
 
-    public static RenderType solidTransparencyEntity() {
-        return ENTITY_TRANSPARENCY;
-    }
-
     public static RenderType blockAura() {
         return BLOCK_AURA;
     }
 
     public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(GUI_TEXTURED_BLEND);
-        event.registerPipeline(SOLID_TRANSPARENCY_ENTITY);
+        event.registerPipeline(BLOOD_VISION_MASK_CULL);
+        event.registerPipeline(BLOOD_VISION_MASK_NO_CULL);
         event.registerPipeline(CUTOUT_NO_DEPTH);
         event.registerPipeline(ITEM_CRUMBLING_PIPELINE);
         event.registerPipeline(VELMORRA_PORTAL_PIPELINE);

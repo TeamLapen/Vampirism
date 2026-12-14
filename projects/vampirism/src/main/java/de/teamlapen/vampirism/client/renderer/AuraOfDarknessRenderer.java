@@ -1,11 +1,15 @@
 package de.teamlapen.vampirism.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import de.teamlapen.faction.api.client.FactionApiClient;
+import de.teamlapen.faction.api.client.ShaderHandler;
+import de.teamlapen.library.client.renderer.ShaderPackDeferredRenderer;
 import de.teamlapen.vampirism.client.core.ModRenderPipelines;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 import java.util.ArrayList;
@@ -59,7 +63,7 @@ public class AuraOfDarknessRenderer {
      * @param poseStack    the entity's pose, i.e. camera-relative with world axes
      */
     public static void submitAura(float fade, float entityWidth, float entityHeight, PoseStack poseStack) {
-        if (fade <= 0.0f || entityWidth <= 0.0f || entityHeight <= 0.0f) {
+        if (fade <= 0.0f || entityWidth <= 0.0f || entityHeight <= 0.0f || ShaderHandler.renderer().isShadowPass()) {
             return;
         }
 
@@ -82,10 +86,25 @@ public class AuraOfDarknessRenderer {
 
     /**
      * Draws every aura border submitted this frame. Runs after weather so the depth buffer is complete, which is
-     * what the shader tests against.
+     * what the shader tests against - unless a shader pack is active, see {@link #onRenderLevelAfterLevel}.
      */
     @SubscribeEvent
     public void onRenderLevelAfterWeather(RenderLevelStageEvent.AfterWeather event) {
+        if (!FactionApiClient.services().shaderRenderer().drawAfterLevel()) {
+            this.drawSubmitted(event.getModelViewMatrix());
+        }
+    }
+
+    /**
+     * A shader pack paints over everything drawn during the level, so with one active the borders are drawn
+     * once it is done instead - see {@link ShaderPackDeferredRenderer}.
+     */
+    @SubscribeEvent
+    public void onRenderLevelAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+        ShaderHandler.renderer().withLevelFog(() -> this.drawSubmitted(event.getModelViewMatrix()));
+    }
+
+    private void drawSubmitted(Matrix4fc modelView) {
         if (INSTANCES.isEmpty()) {
             return;
         }
@@ -95,7 +114,7 @@ public class AuraOfDarknessRenderer {
             INSTANCES.sort(Comparator.comparingDouble((AuraInstance aura) -> aura.center().lengthSqr()).reversed());
             List<AuraInstance> drawn = INSTANCES.size() > MAX_INSTANCES ? INSTANCES.subList(INSTANCES.size() - MAX_INSTANCES, INSTANCES.size()) : INSTANCES;
 
-            VolumetricBillboards.draw("Vampirism aura of darkness", ModRenderPipelines.AURA_OF_DARKNESS, event.getModelViewMatrix(), drawn.stream().map(AuraInstance::pack).toList());
+            VolumetricBillboards.draw("Vampirism aura of darkness", ModRenderPipelines.AURA_OF_DARKNESS, modelView, drawn.stream().map(AuraInstance::pack).toList());
         } finally {
             INSTANCES.clear();
         }
