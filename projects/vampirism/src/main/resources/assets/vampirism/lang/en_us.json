@@ -1229,6 +1229,7 @@
   "message.vampirism.velmorra_altar.no_portal": "There is no portal frame near the altar",
   "message.vampirism.velmorra_altar.knives_locked": "The knives are held fast while the portal is open",
   "message.vampirism.chalice_empty": "The sound of an empty Chalice echoes loudly",
+  "message.vampirism.chalice_count": "%s/%s Chalices are filled with blood",
 
   "message.vampirism.village_raid.attacked.vampire": "%s attacked a nearby vampire village",
   "message.vampirism.village_raid.attacked.hunter": "%s attacked a nearby hunter village",
