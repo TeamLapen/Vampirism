@@ -7,8 +7,8 @@
   "wants": {
     "count": {
       "type": "minecraft:uniform",
-      "max": 30.0,
-      "min": 20.0
+      "max": 50.0,
+      "min": 40.0
     },
     "id": "vampirism:human_heart"
   },

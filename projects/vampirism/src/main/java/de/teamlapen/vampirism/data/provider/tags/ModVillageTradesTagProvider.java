@@ -24,7 +24,8 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
         this.tag(ModVillagerTradeTags.VAMPIRE_EXPERT_LEVEL_1)
                 .add(VAMPIRE_EXPERT_1_EMERALD_MAP)
                 .add(VAMPIRE_EXPERT_1_ORCHID_EMERALD)
-                .add(VAMPIRE_EXPERT_1_HEART_PURE_BLOOD);
+                .add(VAMPIRE_EXPERT_1_HEART_PURE_BLOOD)
+                .add(VAMPIRE_EXPERT_1_HEART_BLOOD_BOTTLE);
 
         this.tag(ModVillagerTradeTags.VAMPIRE_EXPERT_LEVEL_2)
                 .add(VAMPIRE_EXPERT_2_HEART_PURE_BLOOD)
@@ -45,20 +46,16 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
                 ;
         this.tag(ModVillagerTradeTags.VAMPIRE_EXPERT_LEVEL_5)
                 .add(VAMPIRE_EXPERT_5_HEART_PURE_BLOOD)
-                .add(VAMPIRE_EXPERT_5_HEART_HEART_SEEKER)
-                .add(VAMPIRE_EXPERT_5_HEART_HEART_STRIKER)
                 ;
 
         this.tag(ModVillagerTradeTags.HUNTER_EXPERT_LEVEL_1)
                 .add(HUNTER_EXPERT_1_GARLIC_EMERALD)
-                .add(HUNTER_EXPERT_1_EMERALD_MAP);
+                .add(HUNTER_EXPERT_1_EMERALD_MAP)
+                .add(HUNTER_EXPERT_1_EMERALD_GARLIC_BREAD);
 
         this.tag(ModVillagerTradeTags.HUNTER_EXPERT_LEVEL_2)
                 .add(HUNTER_EXPERT_2_FANG_EMERALD)
-                .add(HUNTER_EXPERT_2_SOULS_ARROW_NORMAL)
-                .add(HUNTER_EXPERT_2_SOULS_ARROW_VAMPIRE_KILLER)
-                .add(HUNTER_EXPERT_2_SOULS_ARROW_SPITFIRE)
-                .add(HUNTER_EXPERT_2_SOULS_ARROW_TELEPORT)
+                .add(HUNTER_EXPERT_2_SOULS_QUARRELS)
                 .add(HUNTER_EXPERT_2_SOUL_SWIFTNESS_HEAD)
                 .add(HUNTER_EXPERT_2_SOUL_SWIFTNESS_CHEST)
                 .add(HUNTER_EXPERT_2_SOUL_SWIFTNESS_LEGS)
@@ -67,6 +64,7 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
 
         this.tag(ModVillagerTradeTags.HUNTER_EXPERT_LEVEL_3)
                 .add(HUNTER_EXPERT_3_BLOOD_EMERALD)
+                .add(HUNTER_EXPERT_3_SOULS_HEAVY_QUARRELS)
                 .add(HUNTER_EXPERT_3_SOUL_COAT_HEAD)
                 .add(HUNTER_EXPERT_3_SOUL_COAT_CHEST)
                 .add(HUNTER_EXPERT_3_SOUL_COAT_LEGS)
@@ -93,7 +91,6 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
                 .add(HUNTER_EXPERT_5_SOUL_COAT_CHEST)
                 .add(HUNTER_EXPERT_5_SOUL_COAT_LEGS)
                 .add(HUNTER_EXPERT_5_SOUL_COAT_FEET)
-                .add(HUNTER_EXPERT_5_SOUL_AXE)
                 .add(HUNTER_EXPERT_5_SOUL_CROSSBOW)
                 .add(HUNTER_EXPERT_5_SOUL_CROSSBOW_DOUBLE)
         ;
@@ -137,6 +134,9 @@ public class ModVillageTradesTagProvider extends KeyTagProvider<VillagerTrade> {
                 .add(WANDERER_1_EMERALD_DARK_SAPLING)
                 .add(WANDERER_1_EMERALD_CURSED_SAPLING)
                 .add(WANDERER_1_EMERALD_EARTH);
+
+        this.tag(VillagerTradeTags.WANDERING_TRADER_UNCOMMON)
+                .add(WANDERER_EMERALD_CRYPT_MAP);
 
         this.tag(ModVillagerTradeTags.VAMPIRE_VILLAGER)
                 .add(VAMPIRE_VILLAGER_EMERALDS_HEARTS)

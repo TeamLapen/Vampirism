@@ -1,4 +1,10 @@
 {
+  "given_item_modifiers": [
+    {
+      "function": "vampirism:set_random_item",
+      "items": "#vampirism:coffin"
+    }
+  ],
   "gives": {
     "id": "vampirism:coffin_black"
   },

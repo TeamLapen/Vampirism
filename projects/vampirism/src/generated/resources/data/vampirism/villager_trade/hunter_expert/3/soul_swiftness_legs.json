@@ -7,8 +7,8 @@
   "wants": {
     "count": {
       "type": "minecraft:uniform",
-      "max": 35.0,
-      "min": 25.0
+      "max": 45.0,
+      "min": 35.0
     },
     "id": "vampirism:soul_orb_vampire"
   },

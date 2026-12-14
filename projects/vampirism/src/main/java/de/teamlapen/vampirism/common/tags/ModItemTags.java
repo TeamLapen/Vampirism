@@ -53,6 +53,8 @@ public class ModItemTags {
     public static final TagKey<Item> HUNTER_CROSSBOWS = tag("hunter_crossbows");
 
     public static final TagKey<Item> QUARRELS = tag("quarrels");
+    public static final TagKey<Item> NORMAL_QUARRELS = tag("quarrels/normal");
+    public static final TagKey<Item> HEAVY_QUARRELS = tag("quarrels/heavy");
     public static final TagKey<Item> ADVANCED_HUNTER_USABLE_QUARRELS = tag("advanced_hunter_usable_quarrels");
 
     public static final TagKey<Item> ARMOR_OF_SWIFTNESS = tag("armors/armor_of_swiftness");
@@ -71,6 +73,8 @@ public class ModItemTags {
 
     public static final TagKey<Item> VAMPIRE_CLOTHING = tag("armors/vampire_clothing");
     public static final TagKey<Item> VAMPIRE_CLOAK = tag("armors/vampire_clothing/cloak");
+
+    public static final TagKey<Item> COFFIN = tag("coffin");
 
     public static final TagKey<Item> DISABLES_CAPE = tag("armors/disables_cape");
 

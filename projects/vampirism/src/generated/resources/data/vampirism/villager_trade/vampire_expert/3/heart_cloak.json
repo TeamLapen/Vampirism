@@ -1,4 +1,10 @@
 {
+  "given_item_modifiers": [
+    {
+      "function": "vampirism:set_random_item",
+      "items": "#vampirism:armors/vampire_clothing/cloak"
+    }
+  ],
   "gives": {
     "id": "vampirism:vampire_cloak_black"
   },

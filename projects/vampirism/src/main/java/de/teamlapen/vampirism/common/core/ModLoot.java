@@ -26,6 +26,7 @@ public class ModLoot {
     public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<SetItemBloodChargeFunction>> SET_ITEM_BLOOD_CHARGE = LOOT_FUNCTION_TYPES.register("set_item_blood_charge", () -> SetItemBloodChargeFunction.CODEC);
     public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<SetOilFunction>> SET_OIL = LOOT_FUNCTION_TYPES.register("set_oil", () -> SetOilFunction.CODEC);
     public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<SetBloodFunction>> SET_BLOOD = LOOT_FUNCTION_TYPES.register("set_blood", () -> SetBloodFunction.CODEC);
+    public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<SetRandomItemFunction>> SET_RANDOM_ITEM = LOOT_FUNCTION_TYPES.register("set_random_item", () -> SetRandomItemFunction.CODEC);
     public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<BiomeMapFunction>> BIOME_MAP = LOOT_FUNCTION_TYPES.register("biome_map", () -> BiomeMapFunction.MAP_CODEC);
 
     public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<StakeCondition>> WITH_STAKE = LOOT_CONDITION_TYPES.register("with_stake", () -> StakeCondition.CODEC);

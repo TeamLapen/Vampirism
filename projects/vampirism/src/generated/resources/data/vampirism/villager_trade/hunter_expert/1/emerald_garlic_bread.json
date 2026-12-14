@@ -1,0 +1,11 @@
+{
+  "gives": {
+    "count": 4,
+    "id": "vampirism:garlic_bread"
+  },
+  "max_uses": 12.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald"
+  }
+}

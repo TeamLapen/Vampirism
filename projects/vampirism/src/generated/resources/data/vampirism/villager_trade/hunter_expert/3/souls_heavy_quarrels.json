@@ -1,27 +1,31 @@
 {
   "given_item_modifiers": [
     {
+      "function": "vampirism:set_random_item",
+      "items": "#vampirism:quarrels/heavy"
+    },
+    {
       "add": false,
       "count": {
         "type": "minecraft:uniform",
-        "max": 12.0,
-        "min": 6.0
+        "max": 8.0,
+        "min": 4.0
       },
       "function": "minecraft:set_count"
     }
   ],
   "gives": {
-    "id": "vampirism:quarrel_teleport"
+    "id": "vampirism:quarrel_heavy"
   },
   "max_uses": 12.0,
   "reputation_discount": 0.05,
   "wants": {
     "count": {
       "type": "minecraft:uniform",
-      "max": 40.0,
-      "min": 25.0
+      "max": 35.0,
+      "min": 20.0
     },
     "id": "vampirism:soul_orb_vampire"
   },
-  "xp": 5.0
+  "xp": 10.0
 }
