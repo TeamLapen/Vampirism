@@ -605,7 +605,6 @@
   "dialogue.vampirism.hunter_minion.start_serving": "感謝你提供的裝備，我現在將為你服務並遵從你的命令",
   "dialogue.vampirism.hunter_minion.no_free_slot": "但是，我認為你的經驗不足以指揮更多獵人",
   "dialogue.vampirism.hunter_minion.require_equipment": "如果你給我合適的裝備，像是一個 %s 物品，我將會為你服務",
-  "dialogue.vampirism.hunter_minion.unavailable": "你似乎是有名的吸血鬼獵人，但我不喜歡為他人服務",
   "dialogue.vampirism.hunter_minion.upgrade": "感謝你升級裝備。請選擇我應該訓練的能力。",
   "dialogue.vampirism.hunter_minion.wrong_upgrade": "我無法使用此升級",
   "misc.vampirism.unknown": "未知",

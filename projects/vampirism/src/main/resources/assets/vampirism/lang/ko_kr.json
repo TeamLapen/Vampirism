@@ -474,7 +474,6 @@
   "dialogue.vampirism.hunter_minion.start_serving": "장비를 지급해주셔서 감사합니다, 저는 당신을 섬기고 당신의 명령대로 하겠습니다",
   "dialogue.vampirism.hunter_minion.no_free_slot": "감사하지만, 당신은 사냥꾼을 추가로 통솔할 만큼 경험이 충분해 보이지 않은 것 같습니다",
   "dialogue.vampirism.hunter_minion.require_equipment": "%s장비 아이템을 나에게 제공한다면 나는 당신을 위해 일하겠습니다",
-  "dialogue.vampirism.hunter_minion.unavailable": "당신은 유명한 뱀파이어 사냥꾼처럼 보이지만, 나 말고 다른 이를 섬기는 걸 좋아하지 않습니다",
   "dialogue.vampirism.hunter_minion.upgrade": "장비를 업그레이드해 주셔서 감사합니다. 어느 분야를 훈련해야 하는지 선택해주십시오",
   "dialogue.vampirism.hunter_minion.wrong_upgrade": "저는 이 업그레이드를 사용 할 수 없습니다",
   "misc.vampirism.unknown": "알 수 없음",

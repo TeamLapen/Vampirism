@@ -384,7 +384,6 @@
   "dialogue.vampirism.hunter_minion.start_serving": "Dziękuję za sprzęt, teraz będę ci służył i wykonywał twoje polecenia",
   "dialogue.vampirism.hunter_minion.no_free_slot": "Myślę jednak, że nie masz dość doświadczenia, aby zarządzać dodatkowym łowcą",
   "dialogue.vampirism.hunter_minion.require_equipment": "Jeśli zapewnisz mi odpowiedni sprzęt, w postaci %s, będę dla ciebie pracować",
-  "dialogue.vampirism.hunter_minion.unavailable": "Wydajesz się być szanowanym łowcą wampirów, jednakże ja nie służę nikomu poza sobą",
   "dialogue.vampirism.hunter_minion.upgrade": "Dziękuję za ulepszony sprzęt. Proszę wybrać, w jakim obszarze powinienem szkolić.",
   "dialogue.vampirism.hunter_minion.wrong_upgrade": "Nie mogę użyć tej aktualizacji",
   "misc.vampirism.unknown": "Nieznane",
