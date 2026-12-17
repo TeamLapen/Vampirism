@@ -23,13 +23,13 @@ import java.awt.*;
 
 public class BlessingRecipeCategory implements IRecipeCategory<BlessableRecipe> {
 
-    private static final int BACKGROUND_WIDTH = 83;
+    private static final int BACKGROUND_WIDTH = 84;
 
     private final IDrawable background;
     private final IDrawable icon;
 
     public BlessingRecipeCategory(IGuiHelper guiHelper) {
-        this.background = guiHelper.drawableBuilder(VIdentifier.mod("textures/gui/blessing_recipe_jei.png"), 0, 0, BACKGROUND_WIDTH, 49).setTextureSize(83, 49).addPadding(10, 20, 20, 20).build();
+        this.background = guiHelper.drawableBuilder(VIdentifier.mod("textures/gui/blessing_recipe_jei.png"), 0, 0, BACKGROUND_WIDTH, 49).setTextureSize(BACKGROUND_WIDTH, 49).build();
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(ModBlocks.ALTAR_CLEANSING.get()));
     }
 
@@ -70,6 +70,6 @@ public class BlessingRecipeCategory implements IRecipeCategory<BlessableRecipe> 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BlessableRecipe recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 22, 17).add(recipe.item().asItem().getDefaultInstance());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 74, 17).add(recipe.output().getDefaultInstance());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 75, 17).add(recipe.output().getDefaultInstance());
     }
 }
