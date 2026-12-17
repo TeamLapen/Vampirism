@@ -20,6 +20,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
+import org.apache.maven.artifact.versioning.ArtifactVersion;
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Type;
 
@@ -51,6 +53,7 @@ public class Integrations {
                             .stream()
                             .flatMap(scan -> scan.getAnnotatedBy(Integration.class, ElementType.TYPE))
                             .filter(data -> requiredModIds(data).stream().allMatch(modId -> ModList.get().isLoaded(modId)))
+                            .filter(Integrations::matchesVersions)
                             .filter(x -> AutomaticEventSubscriber.getSides(x.annotationData().get("dist")).contains(FMLLoader.getCurrent().getDist())).toList();
                     if (!list.isEmpty()) {
                         return list.stream().map(data -> new IntegrationProvider(container.getModId(), String.join("_", requiredModIds(data)), data.clazz()));
@@ -60,9 +63,46 @@ public class Integrations {
     }
 
     /// Although the {@link Integration#modIds()} field is of type {@code String[]} is is read by the mod file scanner as {@code ArrayList<String>}
-    @SuppressWarnings("unchecked")
     private static List<String> requiredModIds(ModFileScanData.AnnotationData data) {
-        return data.annotationData().get("modIds") instanceof List<?> list ? (List<String>) list : List.of();
+        return stringList(data, "modIds");
+    }
+
+    /// Default values are not part of the scan data, so missing entries are treated as empty lists
+    @SuppressWarnings("unchecked")
+    private static List<String> stringList(ModFileScanData.AnnotationData data, String key) {
+        return data.annotationData().get(key) instanceof List<?> list ? (List<String>) list : List.of();
+    }
+
+    /// Checks the loaded versions of the required mods against {@link Integration#minVersions()} (inclusive) and {@link Integration#maxVersions()} (exclusive)
+    private static boolean matchesVersions(ModFileScanData.AnnotationData data) {
+        List<String> modIds = requiredModIds(data);
+        List<String> minVersions = stringList(data, "minVersions");
+        List<String> maxVersions = stringList(data, "maxVersions");
+        if (minVersions.size() > modIds.size() || maxVersions.size() > modIds.size()) {
+            LOGGER.warn(INTEGRATIONS_MARKER, "Integration {} declares more version bounds than mod ids. Extra bounds are ignored", data.clazz().getClassName());
+        }
+        for (int i = 0; i < modIds.size(); i++) {
+            String modId = modIds.get(i);
+            String min = i < minVersions.size() ? minVersions.get(i) : "";
+            String max = i < maxVersions.size() ? maxVersions.get(i) : "";
+            if (min.isBlank() && max.isBlank()) {
+                continue;
+            }
+            Optional<ArtifactVersion> loaded = ModList.get().getModContainerById(modId).map(c -> c.getModInfo().getVersion());
+            if (loaded.isEmpty()) {
+                return false;
+            }
+            ArtifactVersion version = loaded.get();
+            if (!min.isBlank() && version.compareTo(new DefaultArtifactVersion(min)) < 0) {
+                LOGGER.debug(INTEGRATIONS_MARKER, "Skipping integration {}: {} version {} is below minimum {}", data.clazz().getClassName(), modId, version, min);
+                return false;
+            }
+            if (!max.isBlank() && version.compareTo(new DefaultArtifactVersion(max)) >= 0) {
+                LOGGER.debug(INTEGRATIONS_MARKER, "Skipping integration {}: {} version {} is not below maximum {}", data.clazz().getClassName(), modId, version, max);
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Function<FMLModContainer, Optional<ModFileScanData>> scanDataProvider() {
