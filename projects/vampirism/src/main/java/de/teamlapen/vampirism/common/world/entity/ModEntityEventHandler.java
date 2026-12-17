@@ -44,8 +44,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
-import net.minecraft.world.entity.monster.skeleton.Skeleton;
-import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -175,9 +173,9 @@ public class ModEntityEventHandler {
             }
 
             if (ModConfig.balance().skeletonIgnoreVampire.get()) {
-                if (event.getEntity() instanceof Skeleton || event.getEntity() instanceof Stray) {
+                if (event.getEntity() instanceof AbstractSkeleton skeleton) {
                     //noinspection unchecked
-                    makeVampireFriendly("skeleton", (AbstractSkeleton) event.getEntity(), NearestAttackableTargetGoal.class, Player.class, 2, type -> type == EntityType.SKELETON);
+                    makeVampireFriendly("skeleton", skeleton, NearestAttackableTargetGoal.class, Player.class, 2, type -> type == EntityType.SKELETON || type == EntityType.STRAY || type == EntityType.BOGGED || type == EntityType.WITHER_SKELETON || type == EntityType.PARCHED);
                 }
             }
 

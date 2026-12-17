@@ -55,7 +55,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -444,7 +444,7 @@ public class ModPlayerEventHandler {
                             List<Monster> monsters = player.level().getEntitiesOfClass(Monster.class, new AABB(bedCenter.x() - (double)8.0F, bedCenter.y() - (double)5.0F, bedCenter.z() - (double)8.0F, bedCenter.x() + (double)8.0F, bedCenter.y() + (double)5.0F, bedCenter.z() + (double)8.0F), (monster) -> {
                                 return monster.isPreventingPlayerRest(player.level(), player)
                                         && (!(monster instanceof Zombie) || !zombie)
-                                        && (!(monster instanceof Skeleton) || !skeleton)
+                                        && (!(monster instanceof AbstractSkeleton) || !skeleton)
                                         && (!(monster instanceof Creeper) || !creeper);
                             });
                             if (!monsters.isEmpty()) {
