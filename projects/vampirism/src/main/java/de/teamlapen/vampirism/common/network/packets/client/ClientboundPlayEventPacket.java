@@ -35,5 +35,6 @@ public record ClientboundPlayEventPacket(Event event, Optional<BlockPos> pos) im
 
     public enum Event {
         STOP_MUSIC,
+        SHOW_APPEARANCE_HINT,
     }
 }
