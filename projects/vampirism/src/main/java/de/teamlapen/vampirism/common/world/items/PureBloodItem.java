@@ -92,10 +92,6 @@ public class PureBloodItem extends Item {
         return stack.getOrDefault(ModDataComponents.PURE_LEVEL, PureLevel.LOW).level();
     }
 
-    public Component getCustomName(ItemStack stack) {
-        return Component.translatable(this.getDescriptionId().replaceAll("_\\d", "")).append(Component.literal(" " + (getLevel(stack) + 1)));
-    }
-
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 30;
