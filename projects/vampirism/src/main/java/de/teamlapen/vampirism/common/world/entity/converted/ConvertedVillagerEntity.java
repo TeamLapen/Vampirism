@@ -23,6 +23,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,6 +87,15 @@ public class ConvertedVillagerEntity extends VampirismVillagerEntity implements 
     @Override
     public @NotNull EntityType<Villager> getCuredEntityType() {
         return EntityType.VILLAGER;
+    }
+
+    /**
+     * The breeding behavior only accepts a vanilla villager as partner, so the vampire villager is always the one creating the child here
+     */
+    @Override
+    public @Nullable Villager getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob partner) {
+        Villager child = super.getBreedOffspring(level, partner);
+        return child == null ? null : (Villager) CurableConvertedCreature.convertOffspring(child);
     }
 
     @Override

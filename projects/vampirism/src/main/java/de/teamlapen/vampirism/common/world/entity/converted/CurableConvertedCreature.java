@@ -6,6 +6,7 @@ import de.teamlapen.library.api.world.EnumStrength;
 import de.teamlapen.vampirism.api.VampirismApi;
 import de.teamlapen.vampirism.api.event.BloodDrinkEvent;
 import de.teamlapen.vampirism.common.events.VampirismEventFactory;
+import de.teamlapen.vampirism.api.world.entity.convertible.IConvertedCreature;
 import de.teamlapen.vampirism.api.world.entity.convertible.ICurableConvertedCreature;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDrinkBloodContext;
 import de.teamlapen.vampirism.common.core.*;
@@ -25,6 +26,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.*;
@@ -37,6 +39,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -301,6 +304,24 @@ public interface CurableConvertedCreature<T extends PathfinderMob, Z extends Pat
      * implement as super call for {@link PathfinderMob#hurt(DamageSource, float)}
      */
     boolean hurtSuper(ServerLevel level, DamageSource damageSource, float amount);
+
+    /**
+     * Converts the offspring of a breeding pair where at least one parent is a vampire into its vampire counterpart.
+     *
+     * @param child the proposed (not yet spawned) child
+     * @return the converted child or the original child if it cannot be converted
+     */
+    @Contract("null -> null; !null -> !null")
+    static @Nullable AgeableMob convertOffspring(@Nullable AgeableMob child) {
+        if (child == null || child instanceof IConvertedCreature<?>) return child;
+        IConvertedCreature<?> converted = VampirismApi.services().entityRegistry().convert(child);
+        if (converted instanceof AgeableMob convertedChild) {
+            convertedChild.removeEffect(MobEffects.WEAKNESS);
+            convertedChild.setHealth(convertedChild.getMaxHealth());
+            return convertedChild;
+        }
+        return child;
+    }
 
     static <T extends PathfinderMob, Z extends PathfinderMob & ICurableConvertedCreature<T>> void createFrom() {
 

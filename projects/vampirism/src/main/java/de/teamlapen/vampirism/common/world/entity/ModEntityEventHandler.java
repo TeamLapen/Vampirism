@@ -7,6 +7,8 @@ import de.teamlapen.vampirism.api.VEnums;
 import de.teamlapen.library.api.difficulty.Difficulty;
 import de.teamlapen.library.api.difficulty.IAdjustableLevel;
 import de.teamlapen.vampirism.api.world.entity.IExtendedCreatureVampirism;
+import de.teamlapen.vampirism.api.world.entity.convertible.IConvertedCreature;
+import de.teamlapen.vampirism.common.world.entity.converted.CurableConvertedCreature;
 import de.teamlapen.vampirism.api.world.items.oil.IWeaponOil;
 import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.*;
@@ -100,6 +102,19 @@ public class ModEntityEventHandler {
     }
 
     private boolean warnAboutGolem = true;
+
+    /**
+     * Breeding with at least one vampire parent produces a vampire child
+     */
+    @SubscribeEvent
+    public void onBabySpawn(BabyEntitySpawnEvent event) {
+        if (event.getParentA() instanceof IConvertedCreature<?> || event.getParentB() instanceof IConvertedCreature<?>) {
+            AgeableMob child = event.getChild();
+            if (child != null && !child.level().isClientSide()) {
+                event.setChild(CurableConvertedCreature.convertOffspring(child));
+            }
+        }
+    }
 
     @SubscribeEvent
     public void onFinalizeSpawn(FinalizeSpawnEvent event) {
