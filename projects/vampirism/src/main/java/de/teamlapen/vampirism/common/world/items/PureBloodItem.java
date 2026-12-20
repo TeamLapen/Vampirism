@@ -19,6 +19,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class PureBloodItem extends Item {
@@ -44,11 +46,16 @@ public class PureBloodItem extends Item {
         super(properties.stacksTo(16).overrideDescription(Util.makeDescriptionId("item", VIdentifier.mod("pure_blood")))
                 .factions$factionFood(new FactionFoodList(
                         new FoodProperties.Builder().build(),
-                        new FactionFoodEntry(VampirismTags.Factions.IS_VAMPIRE, new FoodProperties.Builder().nutrition(50).saturationModifier(0.4f + (0.15f * level)).build(), ModFoodBehaviours.VAMPIRE_FOOD)
+                        new FactionFoodEntry(VampirismTags.Factions.IS_VAMPIRE, new FoodProperties.Builder().nutrition(50).saturationModifier(0.4f + (0.15f * level)).build(), ModFoodBehaviours.VAMPIRE_FOOD),
+                        // hunters gain no nutrition, but are allowed to drink it for the effects below
+                        new FactionFoodEntry(VampirismTags.Factions.IS_HUNTER, new FoodProperties.Builder().alwaysEdible().build())
                 ), Consumables.defaultDrink()
                         .onConsume(FactionBasedConsumeEffect
                                 .builder(VampirismTags.Factions.IS_VAMPIRE)
                                 .add(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(ModEffects.SATURATION))).build())
+                        .onConsume(FactionBasedConsumeEffect
+                                .builder(VampirismTags.Factions.IS_HUNTER)
+                                .add(new ApplyStatusEffectsConsumeEffect(List.of(new MobEffectInstance(MobEffects.WEAKNESS, 600 + level * 300, level / 2)))).build())
                         .onConsume(PlayerFactionConsumeEffect
                                 .when(PlayerFactionPredicate.builder()
                                         .lordLevelRange(IntRange.lowerBound(1)))
