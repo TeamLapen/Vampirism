@@ -115,6 +115,7 @@ public class AlchemicalFireBlock extends Block {
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!this.canSurvive(state, level, pos)) {
             level.removeBlock(pos, this.hasCollision);
+            return;
         }
 
         int age = (state.getValue(AGE));
@@ -124,6 +125,7 @@ public class AlchemicalFireBlock extends Block {
             level.setBlock(pos, state, 4);
         } else if (age == 14) {
             level.removeBlock(pos, this.hasCollision);
+            return;
         }
         level.scheduleTick(pos, this, 30 + random.nextInt(10));
     }

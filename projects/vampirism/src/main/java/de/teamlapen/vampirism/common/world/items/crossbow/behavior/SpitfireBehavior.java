@@ -40,6 +40,9 @@ public class SpitfireBehavior extends QuarrelBehavior {
      * @param surfaceDepth the depth that the alchemical fire can reach. Blocks below + center + blocks above
      */
     public static void createAlchemicalFireSplash(Level level, BlockPos pos, Direction direction, double radius, int surfaceDepth) {
+        // Projectile hits are also processed on the client. Placing blocks there creates client-only ghost fire
+        // that the server never knows about, so it is never removed (e.g. when the supporting block is mined)
+        if (level.isClientSide()) return;
         RandomSource random = level.getRandom();
         int ceilRadius = (int) Math.ceil(radius);
 
@@ -84,6 +87,7 @@ public class SpitfireBehavior extends QuarrelBehavior {
             if (fireState.getBlock() instanceof BaseFireBlock) {
                 fireState = ModBlocks.ALCHEMICAL_FIRE.get().defaultBlockState();
             }
+            if (!fireState.canSurvive(level, targetPos)) return;
             level.setBlock(targetPos, fireState, Block.UPDATE_ALL_IMMEDIATE);
             return;
         }
