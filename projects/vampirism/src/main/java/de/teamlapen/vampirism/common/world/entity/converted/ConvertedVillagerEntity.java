@@ -1,5 +1,16 @@
 package de.teamlapen.vampirism.common.world.entity.converted;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.util.Pair;
+import de.teamlapen.vampirism.common.world.blocks.CoffinBlock;
+import de.teamlapen.vampirism.common.world.entity.ai.behavior.SleepInBedOrCoffin;
+import net.minecraft.world.entity.ai.ActivityData;
+import net.minecraft.world.entity.ai.behavior.*;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.schedule.Activity;
 import de.teamlapen.faction.api.world.entities.ICaptureStrengthProvider;
 import de.teamlapen.faction.common.util.TotemHelper;
 import de.teamlapen.library.api.world.EnumStrength;
@@ -44,6 +55,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
@@ -68,7 +80,50 @@ public class ConvertedVillagerEntity extends VampirismVillagerEntity implements 
         List<SensorType<? extends Sensor<? super Villager>>> sensorTypes = new ArrayList<>(old.sensorTypes);
         sensorTypes.remove(SensorType.VILLAGER_HOSTILES);
         sensorTypes.add(ModAi.VAMPIRE_VILLAGER_HOSTILES.get());
-        BRAIN_PROVIDER = Brain.provider(sensorTypes,old.activities);
+        BRAIN_PROVIDER = Brain.provider(sensorTypes, body -> old.activities.createActivities(body).stream().map(ConvertedVillagerEntity::adaptActivity).toList());
+    }
+
+    /**
+     * Lets vampire villagers use coffins as well as beds as their home
+     */
+    private static ActivityData<Villager> adaptActivity(ActivityData<Villager> data) {
+        if (data.activityType() == Activity.CORE) {
+            ImmutableList.Builder<Pair<Integer, ? extends BehaviorControl<? super Villager>>> behaviors = ImmutableList.builder();
+            behaviors.addAll(data.behaviorPriorityPairs());
+            behaviors.add(Pair.of(10, AcquirePoi.create(p -> p.is(ModVillage.COFFIN.getKey()), MemoryModuleType.HOME, false, Optional.of((byte) 14), SleepInBedOrCoffin::isFreeCoffin)));
+            return ActivityData.create(data.activityType(), behaviors.build(), data.conditions(), data.memoriesToEraseWhenStopped());
+        } else if (data.activityType() == Activity.REST) {
+            return ActivityData.create(data.activityType(), getRestPackage(0.5f), data.conditions(), data.memoriesToEraseWhenStopped());
+        }
+        return data;
+    }
+
+    /**
+     * Copy of {@link VillagerGoalPackages#getRestPackage(float)} that accepts coffins as home
+     */
+    private static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super Villager>>> getRestPackage(float speedModifier) {
+        return ImmutableList.of(
+                Pair.of(2, SetWalkTargetFromBlockMemory.create(MemoryModuleType.HOME, speedModifier, 1, 150, 1200)),
+                Pair.of(3, ValidateNearbyPoi.create(p -> p.is(PoiTypes.HOME) || p.is(ModVillage.COFFIN.getKey()), MemoryModuleType.HOME)),
+                Pair.of(3, new SleepInBedOrCoffin()),
+                Pair.of(5, new RunOne<>(
+                        ImmutableMap.of(MemoryModuleType.HOME, MemoryStatus.VALUE_ABSENT),
+                        ImmutableList.of(
+                                Pair.of(SetClosestHomeAsWalkTarget.create(speedModifier), 1),
+                                Pair.of(InsideBrownianWalk.create(speedModifier), 4),
+                                Pair.of(GoToClosestVillage.create(speedModifier, 4), 2),
+                                Pair.of(new DoNothing(20, 40), 2)
+                        )
+                )),
+                Pair.of(5, new RunOne<>(
+                        ImmutableList.of(
+                                Pair.of(SetEntityLookTarget.create(EntityType.VILLAGER, 8.0F), 2),
+                                Pair.of(SetEntityLookTarget.create(EntityType.PLAYER, 8.0F), 2),
+                                Pair.of(new DoNothing(30, 60), 8)
+                        )
+                )),
+                Pair.of(99, UpdateActivityFromSchedule.create())
+        );
     }
 
     public static AttributeSupplier.@NotNull Builder getAttributeBuilder() {
@@ -275,6 +330,39 @@ public class ConvertedVillagerEntity extends VampirismVillagerEntity implements 
         Brain<Villager> brain = BRAIN_PROVIDER.makeBrain(this, packedBrain);
         this.registerBrainGoals(brain);
         return brain;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // Vanilla places sleeping entities on top of the bed block (and the client resets to it when the sleeping position syncs), so move into the coffin on both sides like players do
+        if (this.isSleeping()) {
+            this.getSleepingPos().ifPresent(pos -> {
+                BlockState state = this.level().getBlockState(pos);
+                if (state.getBlock() instanceof CoffinBlock) {
+                    CoffinBlock.setCoffinSleepPosition(this, pos, state);
+                }
+            });
+        }
+    }
+
+    @Override
+    public void stopSleeping() {
+        Optional<BlockPos> coffinPos = this.getSleepingPos().filter(pos -> this.level().hasChunkAt(pos) && this.level().getBlockState(pos).getBlock() instanceof CoffinBlock);
+        super.stopSleeping();
+        // the vanilla stand up position search does not know about vertical coffins
+        coffinPos.filter(pos -> this.level().getBlockState(pos).getBlock() instanceof CoffinBlock).flatMap(pos -> CoffinBlock.findStandUpPosition(this.getType(), this.level(), pos, this.getYRot())).ifPresent(standUp -> this.setPos(standUp.x, standUp.y, standUp.z));
+    }
+
+    /**
+     * {@link Villager#refreshBrain(ServerLevel)} uses the static {@link Villager#BRAIN_PROVIDER}, which would replace the custom brain (on load, profession change, growing up)
+     */
+    @Override
+    public void refreshBrain(@NotNull ServerLevel level) {
+        Brain<Villager> oldBrain = this.getBrain();
+        oldBrain.stopAll(level, this);
+        this.brain = BRAIN_PROVIDER.makeBrain(this, oldBrain.pack());
+        this.registerBrainGoals(this.getBrain());
     }
 
     @Override

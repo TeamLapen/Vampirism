@@ -131,6 +131,10 @@ public class RenderHandler implements IMinecraftAccessor {
                 event.setCanceled(true);
             }
         }
+        if (event.getRenderState().getRenderDataOrDefault(ModEntityRenderStates.VAMPIRE_SLEEPING_IN_COFFIN, false) && !event.getRenderState().getRenderDataOrDefault(ModEntityRenderStates.VAMPIRE_DBNO, false)) {
+            //Shrink entity, so they fit into the coffin model. Also covers players
+            event.getPoseStack().scale(0.8f, 0.95f, 0.8f);
+        }
     }
 
     /**
@@ -180,9 +184,6 @@ public class RenderHandler implements IMinecraftAccessor {
             m.leftLeg.visible = false;
             m.rightPants.visible = false;
             m.leftPants.visible = false;
-        } else if (event.getRenderState().getRenderDataOrDefault(ModEntityRenderStates.VAMPIRE_SLEEPING_IN_COFFIN, false)) {
-            //Shrink player, so they fit into the coffin model
-            event.getPoseStack().scale(0.8f, 0.95f, 0.8f);
         }
     }
 

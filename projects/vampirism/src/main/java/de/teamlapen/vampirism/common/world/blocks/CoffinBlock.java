@@ -90,6 +90,13 @@ public class CoffinBlock extends BaseContainerBlock {
         return state.getBlock() instanceof CoffinBlock && state.getValue(PART) == CoffinPart.HEAD;
     }
 
+    /**
+     * @return whether this is the part of the coffin that is the point of interest for villager homes: the head of horizontal coffins and the foot of vertical coffins (which can be reached from the ground)
+     */
+    public static boolean isHomePart(BlockState state) {
+        return state.getBlock() instanceof CoffinBlock && state.getValue(PART) == (state.getValue(VERTICAL) ? CoffinPart.FOOT : CoffinPart.HEAD);
+    }
+
     private static Direction getDirectionToOther(CoffinPart type, Direction facing) {
         return type == CoffinPart.FOOT ? facing : facing.getOpposite();
     }
@@ -246,7 +253,7 @@ public class CoffinBlock extends BaseContainerBlock {
         }
     }
 
-    public static void setCoffinSleepPosition(Player player, BlockPos blockPos, BlockState state) {
+    public static void setCoffinSleepPosition(LivingEntity player, BlockPos blockPos, BlockState state) {
         if (state.getValue(VERTICAL)) {
             player.setPose(Pose.STANDING);
             double x;

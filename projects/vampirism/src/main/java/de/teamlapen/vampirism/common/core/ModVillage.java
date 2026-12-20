@@ -5,9 +5,11 @@ import de.teamlapen.faction.common.core.FactionBlocks;
 import de.teamlapen.vampirism.REFERENCE;
 import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.common.tags.ModPoiTypeTags;
+import de.teamlapen.vampirism.common.world.blocks.CoffinBlock;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
@@ -38,6 +40,7 @@ public class ModVillage {
     public static final DeferredHolder<PoiType, PoiType> HUNTER_TOTEM = POI_TYPES.register("hunter_totem", () -> new PoiType(getAllStates(ModBlocks.TOTEM_TOP_VAMPIRISM_HUNTER.get(), ModBlocks.TOTEM_TOP_VAMPIRISM_HUNTER_CRAFTED.get()), 1, 1));
     public static final DeferredHolder<PoiType, PoiType> VAMPIRE_TOTEM = POI_TYPES.register("vampire_totem", () -> new PoiType(getAllStates(ModBlocks.TOTEM_TOP_VAMPIRISM_VAMPIRE.get(), ModBlocks.TOTEM_TOP_VAMPIRISM_VAMPIRE_CRAFTED.get()), 1, 1));
     public static final DeferredHolder<PoiType, PoiType> NO_FACTION_TOTEM = POI_TYPES.register("no_faction_totem", () -> new PoiType(getAllStates(FactionBlocks.TOTEM_TOP.get(), FactionBlocks.TOTEM_TOP_CRAFTED.get()), 1, 1));
+    public static final DeferredHolder<PoiType, PoiType> COFFIN = POI_TYPES.register("coffin", () -> new PoiType(getCoffinHomeStates(), 1, 1));
     public static final DeferredHolder<PoiType, PoiType> ALTAR_CLEANSING = POI_TYPES.register("altar_cleansing", () -> new PoiType(getAllStates(ModBlocks.ALTAR_CLEANSING.get()), 1, 1));
     public static final DeferredHolder<PoiType, PoiType> CREEPER_REPELLENT = POI_TYPES.register("creeper_repellent", () -> new PoiType(getAllStates(ModBlocks.VAMPIRE_SOUL_LANTERN.get()), 1, 1));
 
@@ -90,6 +93,13 @@ public class ModVillage {
                                 .addKeyframe(23000, Activity.IDLE)
                 )
                 .build());
+    }
+
+    /**
+     * The head of horizontal coffins and the foot of vertical coffins, so vampire villagers can reach their home from the ground
+     */
+    private static Set<BlockState> getCoffinHomeStates() {
+        return BuiltInRegistries.BLOCK.stream().filter(block -> block instanceof CoffinBlock).flatMap(block -> block.getStateDefinition().getPossibleStates().stream()).filter(CoffinBlock::isHomePart).collect(ImmutableSet.toImmutableSet());
     }
 
     private static Set<BlockState> getAllStates(Block... blocks) {

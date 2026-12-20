@@ -1,6 +1,7 @@
 package de.teamlapen.vampirism.data.provider.tags;
 
 import de.teamlapen.vampirism.REFERENCE;
+import de.teamlapen.vampirism.common.core.ModVillage;
 import de.teamlapen.vampirism.common.tags.ModTimelineTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -21,5 +22,6 @@ public class ModTimelineTagProvider extends KeyTagProvider<Timeline> {
     @Override
     protected void addTags(HolderLookup.@NotNull Provider pProvider) {
         this.tag(ModTimelineTags.IN_VELMORRA).addTag(TimelineTags.UNIVERSAL);
+        this.tag(TimelineTags.UNIVERSAL).add(ModVillage.VAMPIRE_VILLAGER_SCHEDULE);
     }
 }
