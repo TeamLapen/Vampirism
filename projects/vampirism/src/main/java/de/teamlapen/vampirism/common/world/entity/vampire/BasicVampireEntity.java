@@ -425,7 +425,9 @@ public class BasicVampireEntity extends VampireBaseEntity implements IBasicVampi
                         }
                     } else {
                         boolean freeSlot = MinionWorldData.getData(player.level()).map(data -> data.getOrCreateController(lord)).map(c -> c.hasFreeMinionSlot()).orElse(false);
-                        player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.available"));
+                        if (freeSlot) {
+                            player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.available"));
+                        }
                         if (heldItem.getItem() == ModItems.VAMPIRE_MINION_BINDING.get()) {
                             if (!freeSlot) {
                                 player.sendOverlayMessage(Component.translatable("dialogue.vampirism.vampire_minion.no_free_slot"));

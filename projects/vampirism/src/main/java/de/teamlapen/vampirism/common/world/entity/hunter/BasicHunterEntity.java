@@ -395,7 +395,9 @@ public class BasicHunterEntity extends HunterBaseEntity implements IBasicHunter,
                             }
                         } else {
                             boolean freeSlot = MinionWorldData.getData(player.level()).map(data -> data.getOrCreateController(lord)).map(PlayerMinionController::hasFreeMinionSlot).orElse(false);
-                            player.sendSystemMessage(Component.translatable("dialogue.vampirism.hunter_minion.available"));
+                            if (freeSlot) {
+                                player.sendSystemMessage(Component.translatable("dialogue.vampirism.hunter_minion.available"));
+                            }
                             if (heldItem.getItem() == ModItems.HUNTER_MINION_EQUIPMENT.get()) {
                                 if (!freeSlot) {
                                     player.sendSystemMessage(Component.translatable("dialogue.vampirism.hunter_minion.no_free_slot"));
