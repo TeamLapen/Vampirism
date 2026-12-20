@@ -7,6 +7,7 @@ import de.teamlapen.vampirism.common.core.ModEntities;
 import de.teamlapen.vampirism.common.core.ModItems;
 import de.teamlapen.vampirism.common.datamaps.*;
 import de.teamlapen.vampirism.common.tags.ModItemTags;
+import de.teamlapen.vampirism.common.world.items.BloodSyringeFluidHandler;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -84,8 +85,9 @@ public class ModDataMapProvider extends DataMapProvider {
         itemBlood.add(Items.COOKED_MUTTON.builtInRegistryHolder(), new ItemBlood(), false);
         itemBlood.add(Items.COOKED_PORKCHOP.builtInRegistryHolder(), new ItemBlood(), false);
         itemBlood.add(Items.COOKED_RABBIT.builtInRegistryHolder(), new ItemBlood(), false);
-        itemBlood.add(ModItems.HUMAN_HEART, new ItemBlood(200), false);
-        itemBlood.add(ModItems.WEAK_HUMAN_HEART, new ItemBlood(100), false);
+        itemBlood.add(ModItems.HUMAN_HEART, new ItemBlood(1500), false);
+        itemBlood.add(ModItems.WEAK_HUMAN_HEART, new ItemBlood(750), false);
+        itemBlood.add(ModItems.SYRINGE_BLOOD, new ItemBlood(BloodSyringeFluidHandler.CAPACITY), false);
     }
 
     protected void gatherFluidBloodConversion(Builder<IFluidBloodConversion, Fluid> fluidConversions) {

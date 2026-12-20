@@ -31,10 +31,13 @@
       "blood": 0
     },
     "vampirism:human_heart": {
-      "blood": 200
+      "blood": 1500
+    },
+    "vampirism:syringe_blood": {
+      "blood": 100
     },
     "vampirism:weak_human_heart": {
-      "blood": 100
+      "blood": 750
     }
   }
 }

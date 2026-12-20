@@ -5,11 +5,14 @@ import de.teamlapen.vampirism.api.VampirismDataMaps;
 import de.teamlapen.vampirism.api.datamaps.IFluidBloodConversion;
 import de.teamlapen.vampirism.api.datamaps.IItemBlood;
 import de.teamlapen.vampirism.api.general.IBloodConversionRegistry;
+import de.teamlapen.vampirism.api.world.items.components.IBottleBlood;
+import de.teamlapen.vampirism.common.core.ModDataComponents;
 import de.teamlapen.vampirism.common.core.ModDataMaps;
 import de.teamlapen.vampirism.common.core.ModFluids;
 import de.teamlapen.vampirism.common.datamaps.FluidBloodConversion;
 import de.teamlapen.vampirism.common.datamaps.ItemBlood;
 import de.teamlapen.vampirism.common.tags.ModFluidTags;
+import de.teamlapen.vampirism.common.world.items.component.BottleBlood;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -42,6 +45,10 @@ public class BloodConversionRegistry implements IBloodConversionRegistry {
 
     @Override
     public @NotNull IItemBlood getItemBlood(@NotNull ItemStack stack) {
+        BottleBlood bottleBlood = stack.get(ModDataComponents.BOTTLE_BLOOD);
+        if (bottleBlood != null) {
+            return new ItemBlood(bottleBlood.blood() * IBottleBlood.MULTIPLIER);
+        }
         IItemBlood data = stack.typeHolder().getData(ModDataMaps.ITEM_BLOOD_MAP);
         if (data == null) {
             data = CALCULATED.get(stack.getItem());
