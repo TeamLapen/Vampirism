@@ -84,8 +84,8 @@ public class VampireFaceEditorScreen extends AppearanceScreen<Player> {
     @Override
     protected void init() {
         var customization = VampirePlayer.get(player()).getCustomization();
-        this.eyeType = customization.eyeType();
-        this.fangType = customization.fangType();
+        this.eyeType = this.eyeTextures.containsKey(customization.eyeType()) ? customization.eyeType() : Customization.NONE;
+        this.fangType = this.fangTextures.containsKey(customization.fangType()) ? customization.fangType() : Customization.NONE;
         this.eyePosition = customization.eyePosition();
         this.fangPosition = customization.fangPosition();
         this.hoveredType = null;

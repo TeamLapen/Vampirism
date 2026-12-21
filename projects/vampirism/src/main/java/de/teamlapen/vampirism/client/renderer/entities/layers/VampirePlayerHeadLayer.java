@@ -2,7 +2,6 @@ package de.teamlapen.vampirism.client.renderer.entities.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.client.core.ModEntityRenderStates;
 import de.teamlapen.vampirism.client.renderer.TextureLoader;
 import de.teamlapen.vampirism.client.renderer.VampireFaceOverlay;
@@ -20,13 +19,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.SequencedMap;
 
 public class VampirePlayerHeadLayer<T extends AvatarRenderState, Q extends PlayerModel> extends RenderLayer<T, Q> {
-
-    private static final Identifier FALLBACK_EYE = VIdentifier.mod("textures/entity/eyes/eyes0.png");
-    private static final Identifier FALLBACK_FANG = VIdentifier.mod("textures/entity/fangs/fangs0.png");
 
     private static final float SURFACE_GAP = 0.01f;
 
@@ -48,14 +43,14 @@ public class VampirePlayerHeadLayer<T extends AvatarRenderState, Q extends Playe
             Identifier fangType = renderState.getRenderData(ModEntityRenderStates.VAMPIRE_FANG_TYPE);
             ModelPart head = this.getParentModel().head;
 
-            if (!Objects.equals(Customization.NONE, eyeType)) {
-                Identifier eye = this.eyeOverlays.getOrDefault(eyeType, FALLBACK_EYE);
+            Identifier eye = this.eyeOverlays.get(eyeType);
+            if (eye != null) {
                 boolean glowing = renderState.getRenderDataOrDefault(ModEntityRenderStates.VAMPIRE_GLOWING_EYES, false);
                 RenderType type = glowing ? RenderTypes.eyes(eye) : RenderTypes.entityTranslucentEmissive(eye);
                 submitOverlay(poseStack, nodeCollector, head, eye, true, type, renderState.getRenderDataOrDefault(ModEntityRenderStates.VAMPIRE_EYE_POSITION, Customization.DEFAULT_POSITION), packedLight);
             }
-            if (!Objects.equals(Customization.NONE, fangType)) {
-                Identifier fang = this.fangOverlays.getOrDefault(fangType, FALLBACK_FANG);
+            Identifier fang = this.fangOverlays.get(fangType);
+            if (fang != null) {
                 submitOverlay(poseStack, nodeCollector, head, fang, false, RenderTypes.entityTranslucentEmissive(fang), renderState.getRenderDataOrDefault(ModEntityRenderStates.VAMPIRE_FANG_POSITION, Customization.DEFAULT_POSITION), packedLight);
             }
         }
