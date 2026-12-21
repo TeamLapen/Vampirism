@@ -8,7 +8,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class ModPacketDispatcher {
 
-    private static final String PROTOCOL_VERSION = String.format("%s/%s", de.teamlapen.faction.api.util.REFERENCE.MOD_ID, 3);
+    private static final String PROTOCOL_VERSION = String.format("%s/%s", de.teamlapen.faction.api.util.REFERENCE.MOD_ID, 2);
 
 
     public static void registerHandler(RegisterPayloadHandlersEvent event) {
