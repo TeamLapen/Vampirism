@@ -1192,6 +1192,7 @@
   "message.vampirism.velmorra_altar.no_portal": "祭坛附近没有传送门框架",
   "message.vampirism.velmorra_altar.knives_locked": "这把刀将开启的传送门固定在原位",
   "message.vampirism.chalice_empty": "空圣杯的回声久久不息",
+  "message.vampirism.chalice_count": "%s/%s 个圣杯已盛满了血液",
   "message.vampirism.village_raid.attacked.vampire": "%s 袭击了附近的吸血鬼村庄",
   "message.vampirism.village_raid.attacked.hunter": "%s 袭击了附近的猎人村庄",
   "message.vampirism.village_raid.vampire": "吸血鬼袭击",
