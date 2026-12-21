@@ -17,7 +17,7 @@ import de.teamlapen.vampirism.common.world.attachments.LevelFog;
 import de.teamlapen.vampirism.common.world.attachments.LevelGarlic;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.VampirePlayer;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.properties.Customization;
-import de.teamlapen.vampirism.misc.extension.client.IGui;
+import de.teamlapen.vampirism.misc.mixin.client.accessor.GuiAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -69,7 +69,7 @@ public class ClientPayloadHandler {
                 : Component.translatable("message.vampirism.appearance_hint", key.getTranslatedKeyMessage());
         Gui gui = Minecraft.getInstance().gui;
         gui.setOverlayMessage(hint, false);
-        ((IGui) gui).vampirism$setOverlayMessageTime(APPEARANCE_HINT_TICKS);
+        ((GuiAccessor) gui).vampirism$setOverlayMessageTime(APPEARANCE_HINT_TICKS);
     }
 
     /**
