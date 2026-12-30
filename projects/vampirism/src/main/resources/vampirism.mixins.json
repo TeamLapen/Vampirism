@@ -78,6 +78,7 @@
     "client.SplashManagerMixin",
     "client.StatsScreenMixin",
     "client.accessor.FeatureRenderDispatcherAccessor",
+    "client.accessor.GuiAccessor",
     "client.accessor.ItemInHandRendererAccessor",
     "client.accessor.ItemStackRenderStateAccessor",
     "client.accessor.LevelRendererAccessor",
