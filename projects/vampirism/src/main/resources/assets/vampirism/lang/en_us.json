@@ -1113,6 +1113,8 @@
   "gui.vampirism.appearance.no_fangs": "No fangs",
   "gui.vampirism.appearance.position_eyes": "Click or drag to place the eyes",
   "gui.vampirism.appearance.position_fangs": "Click or drag to place the fangs",
+  "message.vampirism.appearance_hint": "You can now change your vampire appearance in the Vampirism menu (%s)",
+  "message.vampirism.appearance_hint.no_key": "You can now change your vampire appearance in the Vampirism menu, available from your inventory",
   "gui.vampirism.dbno.title": "You Are Down!",
   "gui.vampirism.dbno.die": "Give Up",
   "gui.vampirism.dbno.resurrect": "Resurrect",
