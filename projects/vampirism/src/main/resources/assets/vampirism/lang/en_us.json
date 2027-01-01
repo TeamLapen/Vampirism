@@ -1131,6 +1131,8 @@
   "gui.vampirism.hunter_table.ritual_missing_pure_blood": "Missing %1$s Pure Blood of purity %2$s",
   "gui.vampirism.hunter_table.ritual_missing_vampire_book": "Missing %s Vampire Book(s) for this study",
   "gui.vampirism.weapon_table.missing_skills": "Missing Skills:",
+  "gui.vampirism.weapon_table.lava": "Lava: %s / %s",
+  "gui.vampirism.weapon_table.missing_lava": "This recipe needs %s lava",
   "gui.vampirism.alchemical_cauldron.level": "Required Hunter Level: %s",
   "gui.vampirism.alchemical_cauldron.skill": "Required Skill: %s",
   "gui.vampirism.alchemical_cauldron.missing_skills": "Missing Skills:",

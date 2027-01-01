@@ -11,6 +11,8 @@ import de.teamlapen.vampirism.common.world.inventory.WeaponTableMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -36,6 +38,7 @@ import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,13 +73,26 @@ public class WeaponTableBlock extends BaseHorizontalBlock {
         var capability = heldItem.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forPlayerInteraction(player, hand));
         if (capability != null && ResourceHandlerUtil.contains(capability, FluidResource.of(Fluids.LAVA))) {
             var moved = ResourceHandlerUtil.move(capability, level.getCapability(Capabilities.Fluid.BLOCK, pos, null), x -> x.is(Fluids.LAVA), MAX_LAVA * MB_PER_META, null);
-            if (moved > 0) {
+            if (moved > 0 || fillWithOverflow(capability, state, level, pos)) {
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
                 return InteractionResult.SUCCESS_SERVER;
-            } else {
-                return InteractionResult.CONSUME;
             }
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    /**
+     * Buckets can only be emptied completely. If the table is partially filled, the lava that does not fit is lost.
+     */
+    private static boolean fillWithOverflow(ResourceHandler<FluidResource> source, BlockState state, Level level, BlockPos pos) {
+        int missing = (MAX_LAVA - state.getValue(LAVA)) * MB_PER_META;
+        if (missing <= 0) return false;
+        try (Transaction transaction = Transaction.openRoot()) {
+            if (source.extract(FluidResource.of(Fluids.LAVA), MAX_LAVA * MB_PER_META, transaction) < missing) return false;
+            transaction.commit();
+        }
+        level.setBlockAndUpdate(pos, state.setValue(LAVA, MAX_LAVA));
+        return true;
     }
 
     @Override

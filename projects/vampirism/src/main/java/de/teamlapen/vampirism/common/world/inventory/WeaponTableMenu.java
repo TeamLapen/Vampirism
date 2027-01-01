@@ -27,7 +27,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.IContainerFactory;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,7 +39,10 @@ public class WeaponTableMenu extends AbstractContainerMenu {
     private final Player player;
     private final CraftingContainer craftMatrix = new TransientCraftingContainer(this, 4, 4);
     private final ResultContainer craftResult = new ResultContainer();
-    private final BooleanDataSlot missingLava = new BooleanDataSlot();
+    /**
+     * The lava required by the current recipe if there is not enough, otherwise 0
+     */
+    private final DataSlot missingLava = DataSlot.standalone();
     private final RecipeManager.CachedCheck<CraftingInput, IWeaponTableRecipe> quickCheck;
 
     public WeaponTableMenu(int id, Inventory playerInventory, ContainerLevelAccess worldPosCallable) {
@@ -79,8 +81,8 @@ public class WeaponTableMenu extends AbstractContainerMenu {
         return slotIn.container != this.craftResult && super.canTakeItemForPickAll(stack, slotIn);
     }
 
-    public boolean hasLava() {
-        return worldPos.evaluate(((world, blockPos) -> world.getBlockState(blockPos).getValue(WeaponTableBlock.LAVA) > 0), false);
+    public int getLava() {
+        return worldPos.evaluate((world, blockPos) -> world.getBlockState(blockPos).getOptionalValue(WeaponTableBlock.LAVA).orElse(0), 0);
     }
 
     public ItemStack quickMoveStack(Player playerIn, int index) {
@@ -125,10 +127,10 @@ public class WeaponTableMenu extends AbstractContainerMenu {
     }
 
     /**
-     * @return if there's a recipe available for the given setup, which requires more lava
+     * @return the lava required by the recipe for the given setup if the table does not contain enough, otherwise 0
      */
-    public boolean isMissingLava() {
-        return missingLava.getAsBoolean();
+    public int getMissingLava() {
+        return missingLava.get();
     }
 
     @Override
@@ -143,7 +145,7 @@ public class WeaponTableMenu extends AbstractContainerMenu {
                     playerIn.drop(itemstack, false);
                 }
             }
-            missingLava.set(false);
+            missingLava.set(0);
         });
     }
 
@@ -166,10 +168,7 @@ public class WeaponTableMenu extends AbstractContainerMenu {
             } else {
                 recipe = VampirismMod.services().recipes().getRecipes().getRecipesFor(ModRecipes.WEAPONTABLE_CRAFTING_TYPE.get(), input, world).findFirst();
             }
-            if (world instanceof ServerLevel serverLevel) {
-                return recipe.stream().flatMap(s -> s.value().getRequiredSkills().stream()).filter(s -> !hunterPlayer.getSkillHandler().isSkillEnabled(s)).toList();
-            }
-            return Collections.emptyList();
+            return recipe.stream().flatMap(s -> s.value().getRequiredSkills().stream()).filter(s -> !hunterPlayer.getSkillHandler().isSkillEnabled(s)).toList();
         });
     }
 
@@ -181,7 +180,7 @@ public class WeaponTableMenu extends AbstractContainerMenu {
             } else {
                 optional = VampirismMod.services().recipes().getRecipes().getRecipesFor(ModRecipes.WEAPONTABLE_CRAFTING_TYPE.get(), craftMatrixIn, worldIn).findFirst();
             }
-            this.missingLava.set(false);
+            this.missingLava.set(0);
             craftResultIn.setItem(0, ItemStack.EMPTY);
             if (optional.isPresent()) {
                 RecipeHolder<IWeaponTableRecipe> recipe = optional.get();
@@ -190,7 +189,7 @@ public class WeaponTableMenu extends AbstractContainerMenu {
                         if (world.getBlockState(pos).getValue(WeaponTableBlock.LAVA) >= recipe.value().getRequiredLavaUnits()) {
                             craftResultIn.setItem(0, recipe.value().assemble(craftMatrixIn));
                         } else {
-                            this.missingLava.set(true);
+                            this.missingLava.set(recipe.value().getRequiredLavaUnits());
                         }
                     });
                 }
