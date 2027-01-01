@@ -27,6 +27,7 @@ public class ModSoundDefinitionsProvider extends SoundDefinitionsProvider {
         this.add(ModSounds.VAMPIRE_FOREST_AMBIENT, definition().with(sound(mod("reserved/ambient/vampire_forest")).stream()));
         this.add(ModSounds.COFFIN_LID, definition().subtitle("subtitles.vampirism.coffin_lid").with(sound(mod("cc/block/coffin_lid_slide"))));
         this.add(ModSounds.BAT_SWARM, definition().subtitle("subtitles.vampirism.bat_swarm").with(sound(mod("cc/fx/bat_swarm"))));
+        addVariedSound(ModSounds.BAT_WINGS.get(), "cc/entity/bat_wings/wing_flap", 8, true);
         this.add(ModSounds.BOILING, definition().subtitle("subtitles.vampirism.boiling").with(sound(mod("cc/block/boiling"))));
         this.add(ModSounds.BLOOD_SQUEEZE, definition().subtitle("subtitles.vampirism.blood_squeeze").with(sound(mod("cc/block/blood_squeeze"))));
         this.add(ModSounds.BLESSING_MUSIC, definition().subtitle("subtitles.vampirism.blessing_music").with(sound(mod("cc/block/church_organ")).stream()));

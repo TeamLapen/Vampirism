@@ -1373,6 +1373,7 @@
   "subtitles.vampirism.ambient.blood_drip": "Blood drips",
   "subtitles.vampirism.coffin_lid": "Coffin lid slides",
   "subtitles.vampirism.bat_swarm": "Bat swarm swoops",
+  "subtitles.vampirism.entity.bat_wings": "Bat wings flap",
   "subtitles.vampirism.boiling": "Liquid boils",
   "subtitles.vampirism.blood_squeeze": "Blood squeezed",
   "subtitles.vampirism.blessing_music": "Blessing chimes",
@@ -1544,6 +1545,8 @@
 
   "vampirism.configuration.garlicFinderAuraColor": "Garlic Finder Aura Color",
   "vampirism.configuration.garlicFinderAuraColor.tooltip": "The color used by the garlic finder to highlight blocks, in HEX without an alpha channel.",
+  "vampirism.configuration.playBatFormWingSounds": "Play Bat Form Wing Sounds",
+  "vampirism.configuration.playBatFormWingSounds.tooltip": "When enabled, plays wing flapping sounds for players in bat form, including yourself.",
   "vampirism.configuration.chargeBarDisplayType": "Charge Bar Display Type",
   "vampirism.configuration.chargeBarDisplayType.tooltip": "How the charge overlay of items (e.g. oiled weapons and vampire swords) should be displayed.\n\n§lCorner§r\nThe overlays are displayed as a big bar in the bottom right corner of the screen.\n\n§lItem§r\nThe overlays are drawn over the item similar to the vanilla durability bar.",
   "vampirism.configuration.chargeBarDisplayType.corner": "Corner",

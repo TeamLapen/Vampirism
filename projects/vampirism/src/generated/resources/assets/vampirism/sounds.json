@@ -110,6 +110,19 @@
     ],
     "subtitle": "subtitles.vampirism.bat_swarm"
   },
+  "entity.bat_wings": {
+    "sounds": [
+      "vampirism:cc/entity/bat_wings/wing_flap_1",
+      "vampirism:cc/entity/bat_wings/wing_flap_2",
+      "vampirism:cc/entity/bat_wings/wing_flap_3",
+      "vampirism:cc/entity/bat_wings/wing_flap_4",
+      "vampirism:cc/entity/bat_wings/wing_flap_5",
+      "vampirism:cc/entity/bat_wings/wing_flap_6",
+      "vampirism:cc/entity/bat_wings/wing_flap_7",
+      "vampirism:cc/entity/bat_wings/wing_flap_8"
+    ],
+    "subtitle": "subtitles.vampirism.entity.bat_wings"
+  },
   "entity.dracula.ambient": {
     "sounds": [
       {

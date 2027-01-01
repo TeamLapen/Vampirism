@@ -28,6 +28,7 @@ public class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOOD_DRIP = create("ambient.blood_drip");
     public static final DeferredHolder<SoundEvent, SoundEvent> COFFIN_LID = create("block.coffin_lid");
     public static final DeferredHolder<SoundEvent, SoundEvent> BAT_SWARM = create("entity.bat_swarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BAT_WINGS = create("entity.bat_wings");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOILING = create("block.boiling");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOOD_SQUEEZE = create("block.blood_squeeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> VAMPIRE_FEEDING = create("entity.vampire_feeding");

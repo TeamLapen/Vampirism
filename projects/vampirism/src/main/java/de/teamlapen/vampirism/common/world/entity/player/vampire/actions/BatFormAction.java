@@ -10,10 +10,16 @@ import de.teamlapen.vampirism.common.config.ModConfig;
 import de.teamlapen.vampirism.common.core.ModAttachments;
 import de.teamlapen.vampirism.common.core.ModEffects;
 import de.teamlapen.vampirism.common.core.ModItems;
+import de.teamlapen.vampirism.common.core.ModParticles;
+import de.teamlapen.vampirism.common.core.ModSounds;
 import de.teamlapen.vampirism.common.world.entity.player.vampire.VampirePlayer;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,6 +29,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
@@ -37,6 +44,9 @@ public class BatFormAction extends DefaultVampireAction implements ILastingActio
     private static final float PLAYER_WIDTH = 0.6F;
     private static final float PLAYER_HEIGHT = 1.8F;
 
+    private static final int FLAP_LENGTH_MILLIS = (int) (Bat.FLAP_LENGTH_SECONDS * 1000);
+    private static final float FLAP_VOLUME = 0.12F;
+
     public BatFormAction() {
         super();
     }
@@ -44,6 +54,7 @@ public class BatFormAction extends DefaultVampireAction implements ILastingActio
     @Override
     public IActionResult activateServer(IVampirePlayer vampire, ActivationContext context) {
         Player player = vampire.asEntity();
+        playTransformEffects(player);
         setModifier(player, true);
         updatePlayer((VampirePlayer) vampire, true);
         IDraculaPlayer.get(player).ifPresent(d -> d.closeWings(true));
@@ -110,6 +121,7 @@ public class BatFormAction extends DefaultVampireAction implements ILastingActio
         //player.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, 20, 0, false, false));
         updatePlayer((VampirePlayer) vampire, false);
         player.removeData(ModAttachments.VAMPIRE_BAT);
+        playTransformEffects(player);
     }
 
     @Override
@@ -140,8 +152,29 @@ public class BatFormAction extends DefaultVampireAction implements ILastingActio
                 if (exhaustion > 0) vampire.addExhaustion(exhaustion);
                 return player.isInWater();
             }
+        } else if (vampire.isRemote()) {
+            playFlapSound(vampire.asEntity());
         }
         return false;
+    }
+
+    /**
+     * Plays the wing sound in sync with the flying animation of the rendered bat
+     */
+    private void playFlapSound(Player player) {
+        if (!ModConfig.client().playBatFormWingSounds.get()) return;
+        if (player.getData(ModAttachments.VAMPIRE_BAT).flyAnimationState.getTimeInMillis(player.tickCount) % FLAP_LENGTH_MILLIS == 0) {
+            player.level().playLocalSound(player, ModSounds.BAT_WINGS.get(), SoundSource.PLAYERS, FLAP_VOLUME, 1F);
+        }
+    }
+
+    private void playTransformEffects(Player player) {
+        if (player.level() instanceof ServerLevel level) {
+            double y = player.getY() + PLAYER_HEIGHT / 2;
+            ModParticles.spawnParticlesServer(level, ParticleTypes.SQUID_INK, player.getX(), y, player.getZ(), 40, 0.3, 0.5, 0.3, 0.04);
+            ModParticles.spawnParticlesServer(level, ParticleTypes.LARGE_SMOKE, player.getX(), y, player.getZ(), 15, 0.3, 0.5, 0.3, 0.02);
+            level.playSound(null, player.getX(), y, player.getZ(), SoundEvents.BAT_TAKEOFF, SoundSource.PLAYERS, 0.2F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+        }
     }
 
     /**
