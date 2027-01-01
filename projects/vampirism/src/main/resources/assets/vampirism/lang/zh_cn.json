@@ -1083,6 +1083,8 @@
   "gui.vampirism.appearance.no_fangs": "无尖牙",
   "gui.vampirism.appearance.position_eyes": "点击或拖动以设置血瞳",
   "gui.vampirism.appearance.position_fangs": "点击或拖动以设置尖牙",
+  "message.vampirism.appearance_hint": "你可以在血族传说菜单中更改你的吸血鬼外观(%s)",
+  "message.vampirism.appearance_hint.no_key": "你可以在物品栏中的血族传说菜单中更改你的吸血鬼外观",
   "gui.vampirism.dbno.title": "你倒下了！",
   "gui.vampirism.dbno.die": "放弃",
   "gui.vampirism.dbno.resurrect": "涅槃",
