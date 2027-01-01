@@ -1098,6 +1098,7 @@
   "message.vampirism.heritage_run_away.success": "You have run away from your heritage.",
   "message.vampirism.heritage_run_away.requirements": "Only a vampire can run away from their heritage, with the researched book of their own heritage.",
   "message.vampirism.heritage_book.needs_name": "Name this book in an anvil to view a heritage.",
+  "message.vampirism.cure.needs_weakness": "This creature must be weakened before it can be cured",
   "gui.vampirism.appearance": "Change Your Appearance",
   "gui.vampirism.appearance.fang": "Fang Type",
   "gui.vampirism.appearance.eye": "Eye Type",
