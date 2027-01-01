@@ -3,18 +3,16 @@ package de.teamlapen.vampirism.common.world.entity.player.vampire.actions;
 import de.teamlapen.faction.api.factions.actions.IActionResult;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IVampirePlayer;
 import de.teamlapen.vampirism.common.config.ModConfig;
-import de.teamlapen.vampirism.common.core.ModEntities;
 import de.teamlapen.vampirism.common.core.ModRefinements;
 import de.teamlapen.vampirism.common.core.ModSounds;
 import de.teamlapen.vampirism.common.util.UtilLib;
-import de.teamlapen.vampirism.common.world.entity.AreaParticleCloud;
-import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.HitResult;
@@ -26,6 +24,10 @@ import java.util.Set;
 
 public class TeleportAction extends DefaultVampireAction {
 
+    private static final int SMOKE_COLOR = 0x101010;
+    private static final double SMOKE_SPACING = 0.15;
+    private static final int SMOKE_MAX_STEPS = 300;
+    private static final double SMOKE_END_GAP = 0.5;
 
     public TeleportAction() {
         super();
@@ -58,17 +60,31 @@ public class TeleportAction extends DefaultVampireAction {
         serverPlayer.teleport(new TeleportTransition((ServerLevel) serverPlayer.level(), destination, Vec3.ZERO, serverPlayer.getYRot(), serverPlayer.getXRot(), Set.of(), TeleportTransition.DO_NOTHING));
         serverPlayer.resetFallDistance();
 
-        AreaParticleCloud particleCloud = new AreaParticleCloud(ModEntities.PARTICLE_CLOUD.get(), serverPlayer.level());
-        particleCloud.setPos(origin.x(), origin.y(), origin.z());
-        particleCloud.setRadius(0.7F);
-        particleCloud.setHeight(serverPlayer.getBbHeight());
-        particleCloud.setDuration(5);
-        particleCloud.setSpawnRate(15);
-        particleCloud.setParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF500000));
-        serverPlayer.level().addFreshEntity(particleCloud);
+        spawnSmokeTrail(serverPlayer.level(), origin, serverPlayer.position(), serverPlayer.getBbWidth(), serverPlayer.getBbHeight());
         serverPlayer.level().playSound(null, origin.x(), origin.y(), origin.z(), ModSounds.TELEPORT_AWAY.get(), SoundSource.PLAYERS, 1f, 1f);
         serverPlayer.level().playSound(null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), ModSounds.TELEPORT_HERE.get(), SoundSource.PLAYERS, 1f, 1f);
         return IActionResult.SUCCESS;
+    }
+
+    /**
+     * Draws smoke in the size of the player along the path of the teleport. It grows from faint at the origin to dense
+     * at the destination, relative to the distance, so short and long teleports show the whole gradient.
+     */
+    private static void spawnSmokeTrail(ServerLevel level, Vec3 origin, Vec3 destination, float width, float height) {
+        double distance = origin.distanceTo(destination);
+        // ends behind the player to keep their view clear
+        Vec3 end = destination.lerp(origin, Math.min(1, SMOKE_END_GAP / Math.max(distance, SMOKE_END_GAP)));
+        int steps = Mth.clamp(Mth.ceil(distance / SMOKE_SPACING), 15, SMOKE_MAX_STEPS);
+        for (int i = 0; i <= steps; i++) {
+            float strength = (float) i / steps;
+            // the golden ratio spreads consecutive steps evenly over the height of the player
+            double y = Mth.lerp(Mth.frac(i * 0.618034), 0.15, height - 0.15);
+            Vec3 pos = origin.lerp(end, strength).add(0, y, 0);
+            DustParticleOptions smoke = new DustParticleOptions(SMOKE_COLOR, Mth.lerp(strength, 0.6F, 2.6F));
+            int count = Math.round(Mth.lerp(strength, 1, 5));
+            // overrides the limiter, otherwise the start of long trails is too far away to be shown
+            level.sendParticles(smoke, true, false, pos.x(), pos.y(), pos.z(), count, width / 4, 0.1, width / 4, 0);
+        }
     }
 
     @Override
