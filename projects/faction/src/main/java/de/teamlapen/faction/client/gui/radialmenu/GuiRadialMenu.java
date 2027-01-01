@@ -270,13 +270,20 @@ public abstract class GuiRadialMenu<T> extends Screen implements IMinecraftAcces
         if (mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             this.onClose();
         } else if (mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            if (this.selectedItem != -1) {
-                radialMenu.setCurrentSlot(selectedItem, selectedSecondaryItem);
-                //noinspection DataFlowIssue
-                minecraft.player.closeContainer();
-            }
+            this.triggerSelectedItem();
         }
         return true;
+    }
+
+    /**
+     * Triggers the currently selected item and closes the menu. Does nothing if no item is selected.
+     */
+    protected void triggerSelectedItem() {
+        if (this.selectedItem != -1) {
+            radialMenu.setCurrentSlot(selectedItem, selectedSecondaryItem);
+            //noinspection DataFlowIssue
+            minecraft.player.closeContainer();
+        }
     }
 
     public void drawSlice(IRadialMenuSlot<T> slot, boolean highlighted, GuiGraphicsExtractor GuiGraphicsExtractor, float x, float y, float z, float radiusIn, float radiusOut, float startAngle, float endAngle, int r, int g, int b, int a) {
