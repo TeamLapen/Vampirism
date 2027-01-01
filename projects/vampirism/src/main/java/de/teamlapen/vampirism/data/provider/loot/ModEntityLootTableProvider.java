@@ -125,7 +125,6 @@ public class ModEntityLootTableProvider extends EntityLootSubProvider {
                 DARK_BLOOD_PROJECTILE,
                 SOUL_ORB,
                 HUNTER_TRAINER_DUMMY,
-                PARTICLE_CLOUD,
                 REMAINS_DEFENDER,
                 VULNERABLE_REMAINS_DUMMY,
                 BLOOD_PROJECTILE,
