@@ -1,0 +1,17 @@
+{
+  "credit": "Written by Señor Mind Drone, translation by pangbaijun",
+  "contents": [
+    "\n此人中年，肤色黝黑，面部布满皱纹，留着长长的黑发与胡须；其双臂及面部皆有烧伤痕迹。身高约五“埃尔”。\n\n上周“明萨之日”，此人举止开始变得怪异，口中不断念叨着“母亲”，且显得焦躁不安。到了“劳格之日”，他突然动身，向西南偏西方向行进。\n沿途之中，凡试图阻拦他的人，皆遭其杀害——其中包括他的女儿、他的狗，以及集市上的一名商贩。\n此人现已被列为不受法律保护的“法外之徒”。若有人能将其击杀，或发现其行踪并向卫兵报告，即可获得三“米纳”白银作为奖赏。\n\n请务必向萨马斯祈祷，祈求您的亲友平安健康，神智清醒。"
+  ],
+  "images": [
+    {
+      "id": 1,
+      "texture": "vampirism:textures/gui/vampire_books/images/wanted_ru.png",
+      "page": 0,
+      "xOffset": 14,
+      "yOffset": 14,
+      "width": 149,
+      "height": 39
+    }
+  ]
+}
