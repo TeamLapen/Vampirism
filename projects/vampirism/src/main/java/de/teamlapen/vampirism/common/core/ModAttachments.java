@@ -7,6 +7,7 @@ import de.teamlapen.sync.PropertySync;
 import de.teamlapen.sync.api.IAttachmentSync;
 import de.teamlapen.vampirism.REFERENCE;
 import de.teamlapen.vampirism.api.VampirismAttachments;
+import de.teamlapen.vampirism.common.features.heritage.HeritageResearchStatus;
 import de.teamlapen.vampirism.common.util.supporter.Supporter;
 import de.teamlapen.vampirism.common.world.attachments.LevelDamage;
 import de.teamlapen.vampirism.common.world.attachments.LevelFog;
@@ -61,6 +62,7 @@ public class ModAttachments {
 
     //Blocks Attachments
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<NearestVillage>> NEAREST_VILLAGE = ATTACHMENT_TYPES.register(VampirismAttachments.Keys.NEAREST_VILLAGE.getPath(), () -> AttachmentType.builder(new NearestVillage.Factory()).build());
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<HeritageResearchStatus>> HERITAGE_RESEARCH_STATUS = ATTACHMENT_TYPES.register("heritage_research_status", () -> AttachmentType.builder(() -> new HeritageResearchStatus(0, false)).sync(HeritageResearchStatus.STREAM_CODEC).build());
 
     static void register(IEventBus bus) {
         ATTACHMENT_TYPES.register(bus);

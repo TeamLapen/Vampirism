@@ -70,6 +70,8 @@
     "client.GuiGraphicsExtractorMixin",
     "client.HumanoidArmorLayerMixin",
     "client.ItemInHandRendererMixin",
+    "client.LecternRenderStateMixin",
+    "client.LecternRendererMixin",
     "client.LivingEntityRendererAccessor",
     "client.MinecraftMixin",
     "client.MutableSpriteSetMixin",

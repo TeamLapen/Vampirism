@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.teamlapen.vampirism.api.util.VIdentifier;
 import de.teamlapen.vampirism.common.core.ModAdvancements;
+import de.teamlapen.vampirism.common.core.ModAttachments;
 import de.teamlapen.vampirism.common.core.ModParticles;
 import de.teamlapen.vampirism.common.world.items.HeritageBookItem;
 import net.minecraft.core.BlockPos;
@@ -41,8 +42,8 @@ import java.util.UUID;
  * research takes one Minecraft day and only runs while the lectern's chunk ticks and enough bookshelves are around.
  * Progress is stored in the book, so taking the book from the lectern pauses the research.
  * <p>
- * The progress shows at the bookshelves: more and more of them have been read, in a random order that stays the same
- * for a lectern. Bookshelves that were already read send purple glyphs to the book like an enchanting table. Once the
+ * The progress shows in runes above the lectern and at the bookshelves: more and more of them have been read, in a
+ * random order that stays the same for a lectern. Bookshelves that were already read send purple glyphs to the book like an enchanting table. Once the
  * research is complete, the lectern gives off the particles of an ender chest until someone reads the book or it is
  * taken away.
  * <p>
@@ -60,7 +61,7 @@ public final class HeritageLibrary {
     /**
      * The bookshelf power an enchanting table needs for the highest enchantments
      */
-    private static final float REQUIRED_SHELF_POWER = 15;
+    private static final int REQUIRED_SHELF_POWER = 15;
     private static final int UPDATE_INTERVAL = 10;
     /**
      * Height above the lectern's position where the glyphs fly to
@@ -110,6 +111,20 @@ public final class HeritageLibrary {
         }
     }
 
+    /**
+     * @param lectern the lectern the book lies on, or null if a player holds it
+     * @return tells the reader of a book that is not researched yet what to do
+     */
+    public static Component getResearchNotice(ItemStack book, @Nullable LecternBlockEntity lectern) {
+        if (lectern != null) {
+            HeritageResearchStatus status = lectern.getExistingDataOrNull(ModAttachments.HERITAGE_RESEARCH_STATUS);
+            return status == null || status.active()
+                    ? Component.translatable("gui.vampirism.heritage.research_running")
+                    : Component.translatable("gui.vampirism.heritage.research_paused", REQUIRED_SHELF_POWER);
+        }
+        return Component.translatable(HeritageBookItem.getResearchProgress(book) > 0 ? "gui.vampirism.heritage.research_unfinished" : "gui.vampirism.heritage.blank");
+    }
+
     public static void tick(ServerLevel level) {
         LibraryData data = level.getDataStorage().get(LibraryData.TYPE);
         if (data == null || data.isEmpty()) {
@@ -149,12 +164,14 @@ public final class HeritageLibrary {
         String subject = HeritageBookItem.getTargetName(book);
         int progress = HeritageBookItem.getResearchProgress(book);
         if (subject == null || progress >= RESEARCH_DURATION) {
+            lectern.removeData(ModAttachments.HERITAGE_RESEARCH_STATUS);
             return false;
         }
 
         List<BlockPos> shelves = findShelves(level, pos);
         if (getShelfPower(level, pos, shelves) < REQUIRED_SHELF_POWER) {
             // paused until enough bookshelves are around
+            updateStatus(lectern, progress, false);
             return true;
         }
 
@@ -165,10 +182,19 @@ public final class HeritageLibrary {
             completeResearch(level, pos, shelves);
             HeritageBookItem.getResearcher(book).map(level.getServer().getPlayerList()::getPlayer).ifPresent(ModAdvancements.TRIGGER_HERITAGE_RESEARCHED.get()::trigger);
             data.unread.add(pos);
+            lectern.removeData(ModAttachments.HERITAGE_RESEARCH_STATUS);
             return false;
         }
+        updateStatus(lectern, progress, true);
         data.readShelves.put(pos, getReadShelves(shelves, progress, pos.asLong() * 31 + subject.hashCode()));
         return true;
+    }
+
+    private static void updateStatus(LecternBlockEntity lectern, int progress, boolean active) {
+        HeritageResearchStatus status = new HeritageResearchStatus(progress * HeritageResearchStatus.STEPS / RESEARCH_DURATION, active);
+        if (!status.equals(lectern.getExistingDataOrNull(ModAttachments.HERITAGE_RESEARCH_STATUS))) {
+            lectern.setData(ModAttachments.HERITAGE_RESEARCH_STATUS, status);
+        }
     }
 
     /**

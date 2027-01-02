@@ -7,6 +7,7 @@ import de.teamlapen.vampirism.VampirismMod;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDraculaPlayer;
 import de.teamlapen.vampirism.api.world.items.IHunterCrossbow;
 import de.teamlapen.vampirism.common.core.ModAdvancements;
+import de.teamlapen.vampirism.common.features.heritage.HeritageLibrary;
 import de.teamlapen.vampirism.common.network.packets.client.ClientboundHeritagePacket;
 import de.teamlapen.vampirism.common.network.packets.server.*;
 import de.teamlapen.vampirism.common.util.supporter.Supporter;
@@ -136,8 +137,9 @@ public class ServerPayloadHandler {
             ServerPlayer player = (ServerPlayer) context.player();
             HeritageWorldData heritageData = HeritageWorldData.getData(player.level().getServer());
             if (msg.lecternPos() != null || msg.targetName() != null) {
+                Optional<LecternBlockEntity> lectern = Optional.ofNullable(msg.lecternPos()).flatMap(pos -> HeritageLectern.getReadableLectern(player, pos));
                 ItemStack book = msg.lecternPos() != null
-                        ? HeritageLectern.getReadableLectern(player, msg.lecternPos()).map(LecternBlockEntity::getBook).orElse(ItemStack.EMPTY)
+                        ? lectern.map(LecternBlockEntity::getBook).orElse(ItemStack.EMPTY)
                         : findHeldHeritageBook(player, msg.targetName());
                 String bookName = HeritageBookItem.getTargetName(book);
                 if (bookName == null) {
@@ -145,8 +147,7 @@ public class ServerPayloadHandler {
                     return;
                 }
                 if (!HeritageBookItem.isResearched(book)) {
-                    String notice = HeritageBookItem.getResearchProgress(book) > 0 ? "gui.vampirism.heritage.researching" : "gui.vampirism.heritage.blank";
-                    sendUnavailableHeritagePacket(player, List.of(), Component.translatable(notice));
+                    sendUnavailableHeritagePacket(player, List.of(), HeritageLibrary.getResearchNotice(book, lectern.orElse(null)));
                     return;
                 }
                 // in case the researcher was offline when the research completed
