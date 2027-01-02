@@ -11,6 +11,7 @@ public class ClientConfig {
     public final ColorConfigValue appliedOilColor;
     public final ColorConfigValue vampireSwordChargeColor;
     public final ColorConfigValue vampireSwordTrainingColor;
+    public final ModConfigSpec.BooleanValue playBatFormWingSounds;
 
     // Rendering
     public final ModConfigSpec.BooleanValue renderAdvancedMobPlayerFaces;
@@ -46,6 +47,9 @@ public class ClientConfig {
         this.vampireSwordTrainingColor = ColorConfigValue.define(builder,
                 "vampireSwordTrainingColor", "#3c7c0c",
                 "The color of the vampire sword charge bar that displays its training progress (gets applied only when the display type is set to 'Item'");
+        this.playBatFormWingSounds = builder
+                .comment("When enabled, plays wing flapping sounds for players in bat form, including yourself.")
+                .define("playBatFormWingSounds", true);
 
         builder.push("rendering");
         this.renderAdvancedMobPlayerFaces = builder
