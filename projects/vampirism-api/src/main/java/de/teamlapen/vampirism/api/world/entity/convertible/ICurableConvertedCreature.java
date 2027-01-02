@@ -1,6 +1,7 @@
 package de.teamlapen.vampirism.api.world.entity.convertible;
 
 import de.teamlapen.vampirism.api.VampirismApi;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -121,14 +122,19 @@ public interface ICurableConvertedCreature<T extends PathfinderMob> extends ICon
      */
     default @NotNull InteractionResult interactWithCureItem(@NotNull Player player, @NotNull ItemStack stack, @NotNull PathfinderMob entity) {
         if (isConverting(entity)) return InteractionResult.CONSUME;
-        if (!entity.hasEffect(MobEffects.WEAKNESS)) return InteractionResult.CONSUME;
+        if (!entity.hasEffect(MobEffects.WEAKNESS)) {
+            if (!entity.level().isClientSide()) {
+                player.sendOverlayMessage(Component.translatable("message.vampirism.cure.needs_weakness"));
+            }
+            return InteractionResult.CONSUME;
+        }
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
         if (!entity.level().isClientSide()) {
             this.startConverting(player.getUUID(), entity.getRandom().nextInt(2400) + 2400, entity);
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS_SERVER;
     }
 
     /**

@@ -2,6 +2,7 @@ package de.teamlapen.vampirism.client.core;
 
 import de.teamlapen.faction.api.util.SafeCast;
 import de.teamlapen.vampirism.api.util.VIdentifier;
+import de.teamlapen.vampirism.api.world.entity.convertible.ICurableConvertedCreature;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IDraculaPlayer;
 import de.teamlapen.vampirism.api.world.entity.player.vampire.IWingsEntity;
 import de.teamlapen.library.api.world.items.IItemWithTier;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -86,6 +88,7 @@ public class ModEntityRenderStates {
         event.registerEntityModifier(SafeCast.<Class<? extends EntityRenderer<? extends Avatar, ? extends AvatarRenderState>>>cast(AvatarRenderer.class), ModEntityRenderStates::extractVampirePlayer);
         event.registerEntityModifier(SafeCast.<Class<? extends EntityRenderer<? extends LivingEntity, ? extends LivingEntityRenderState>>>cast(LivingEntityRenderer.class), ModEntityRenderStates::extractCoffinSleepPosition);
         event.registerEntityModifier(SafeCast.<Class<? extends EntityRenderer<? extends LivingEntity, ? extends LivingEntityRenderState>>>cast(LivingEntityRenderer.class), ModEntityRenderStates::extractSunBurning);
+        event.registerEntityModifier(SafeCast.<Class<? extends EntityRenderer<? extends LivingEntity, ? extends LivingEntityRenderState>>>cast(LivingEntityRenderer.class), ModEntityRenderStates::extractCuring);
         event.registerEntityModifier(SafeCast.<Class<? extends EntityRenderer<? extends LivingEntity, ? extends LivingEntityRenderState>>>cast(LivingEntityRenderer.class), ModEntityRenderStates::extractAuraOfDarkness);
         event.registerEntityModifier(VampireBaronRenderer.class, ModEntityRenderStates::extractWings);
         event.registerEntityModifier(SafeCast.<Class<? extends EntityRenderer<? extends AggressiveVillagerEntity, ? extends VillagerRenderState>>>cast(HunterVillagerRenderer.class), ModEntityRenderStates::extractHunterVillager);
@@ -196,6 +199,19 @@ public class ModEntityRenderStates {
     public static void markSunBurning(EntityRenderState renderState) {
         renderState.displayFireAnimation = true;
         renderState.setRenderData(VAMPIRE_BURNING_IN_SUN, true);
+    }
+
+    private static void extractCuring(LivingEntity entity, LivingEntityRenderState renderState) {
+        if (entity instanceof PathfinderMob mob && mob instanceof ICurableConvertedCreature<?> curable && curable.isConverting(mob)) {
+            markCuring(renderState);
+        }
+    }
+
+    /**
+     * Lets the creature shake like a zombie villager that is being cured. The frozen flag is only used for the shaking.
+     */
+    public static void markCuring(LivingEntityRenderState renderState) {
+        renderState.isFullyFrozen = true;
     }
 
     private static void extractCoffinSleepPosition(LivingEntity entity, LivingEntityRenderState renderState) {
