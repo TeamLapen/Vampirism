@@ -22,6 +22,9 @@ public record KeyBindings(List<KeyConfig> bindings) {
                     break;
                 }
             }
+        } else if (action == InputConstants.REPEAT) {
+            // Held keys keep queueing clicks, which would otherwise run on the next press of any key
+            this.bindings.forEach(KeyConfig::discardClicks);
         }
     }
 
@@ -37,6 +40,11 @@ public record KeyBindings(List<KeyConfig> bindings) {
 
         public void run() {
             this.action.run();
+        }
+
+        public void discardClicks() {
+            //noinspection StatementWithEmptyBody
+            while (this.mapping.consumeClick()) ;
         }
     }
 
